@@ -2,6 +2,9 @@
 <dirs>
     <entry loc="C:\eclipse\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_25.0.4.v20260826-0822\jre" stamp="1791766520139"/>
     <entry loc="C:\eclipse\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_25.0.4.v20260826-0822" stamp="1791766517846"/>
+    <entry loc="C:\studentjava\jdk-11.0.32.1" stamp="1789966025479"/>
+    <entry loc="C:\studentjava\eclipse\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_25.0.4.v20260826-0822" stamp="1793163931349"/>
+    <entry loc="C:\studentjava\eclipse\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_25.0.4.v20260826-0822\jre" stamp="1793163932959"/>
     <entry loc="C:\test\jdk-11.0.32.1" stamp="1788746589300"/>
     <entry loc="C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot" stamp="1779945917962"/>
 </dirs>
