@@ -1,5 +1,0 @@
-INDEX VERSION 1.134
-C:\studentjava\Semi2\.metadata\.plugins\org.eclipse.jst.jsp.core\jspsearch\964777177.index
-\Semi2-eSports\src\main\java
-C:\studentjava\Semi2\.metadata\.plugins\org.eclipse.jst.jsp.core\jspsearch\398634948.index
-\Semi2-eSports\src\main\java

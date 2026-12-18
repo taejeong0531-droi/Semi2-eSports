@@ -1,7 +1,0 @@
-INDEX VERSION 1.4+C:\studentjava\Semi2\.metadata\.plugins\org.eclipse.wst.jsdt.core\indexes
-2722069824.index
-3298725194.index
-2890379242.index
-3665816855.index
-944565799.index
-282801741.index
