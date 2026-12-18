@@ -1,0 +1,224 @@
+<%@ page language="java" contentType="text/css; charset=UTF-8" pageEncoding="UTF-8"%>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: '맑은 고딕', sans-serif;
+    background-color: #0b0e14;
+    color: white;
+}
+
+a {
+    text-decoration: none;
+    color: white;
+}
+
+/* 전체 게임 화면 느낌의 메인 컨테이너 (배경에 v5.jpg) */
+.game-screen {
+    position: relative;
+    width: 1200px;
+    height: 675px;
+    margin: 20px auto;
+    border: 2px solid #444;
+    background-image: url('<%= request.getContextPath() %>/img/v5.jpg');
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+}
+
+.overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.25);
+    z-index: 1;
+}
+
+.ui-box {
+    position: absolute;
+    z-index: 2;
+}
+
+/* 1. 왼쪽 상단: 로그인 폼 / 내 정보 */
+.login-area {
+    top: 20px;
+    left: 20px;
+    background-color: rgba(0, 0, 0, 0.8);
+    border: 1px solid #c8aa6e;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.login-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.login-form input[type="text"],
+.login-form input[type="password"] {
+    width: 110px;
+    padding: 5px 8px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background-color: #161a24;
+    color: white;
+    font-size: 12px;
+}
+
+.login-form button {
+    padding: 5px 12px;
+    background-color: #c8aa6e;
+    color: #111;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-form button:hover {
+    background-color: #e0c385;
+}
+
+.login-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.login-info a,
+.login-form a {
+    font-weight: bold;
+    color: #f0e6d2;
+}
+
+.login-info a:hover,
+.login-form a:hover {
+    color: #c8aa6e;
+}
+
+.admin-badge {
+    background-color: #e2012d;
+    color: white;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.error-msg {
+    color: #ff6b6b;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* 2. 오른쪽 상단: 마이페이지 / 관리자 메뉴 */
+.mypage-area {
+    top: 20px;
+    right: 20px;
+    background-color: rgba(0, 0, 0, 0.75);
+    border: 1px solid #c8aa6e;
+    padding: 10px 16px;
+    border-radius: 6px;
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+}
+
+.mypage-area a:hover {
+    color: #c8aa6e;
+}
+
+.admin-link {
+    color: #ff6b6b;
+    font-weight: bold;
+}
+
+/* 3. 왼쪽 중단: 세로 메뉴 */
+.menu-area {
+    top: 110px;
+    left: 20px;
+    width: 230px;
+    background-color: rgba(0, 0, 0, 0.7);
+    border: 1px solid #555;
+    border-radius: 6px;
+    padding: 10px 0;
+}
+
+.menu-area a {
+    display: block;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #e2e8f0;
+}
+
+.menu-area a:hover {
+    background-color: rgba(200, 170, 110, 0.35);
+    color: #fff;
+    border-left: 4px solid #c8aa6e;
+}
+
+.admin-menu-title {
+    margin-top: 8px;
+    padding: 8px 20px 4px;
+    border-top: 1px solid #555;
+    font-size: 12px;
+    color: #ff6b6b;
+    font-weight: bold;
+}
+
+/* 4. 오른쪽 중단: 시간마다 변경되는 일정 배너 */
+.banner-area {
+    top: 110px;
+    right: 20px;
+    width: 300px;
+    height: 180px;
+    border: 2px solid #c8aa6e;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.banner-area img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.banner-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    padding: 6px 10px;
+    font-size: 13px;
+    text-align: center;
+    color: #f0e6d2;
+}
+
+/* 5. 오른쪽 하단: 좌석 예매 버튼 */
+.play-area {
+    bottom: 30px;
+    right: 20px;
+}
+
+.btn-play {
+    display: inline-block;
+    padding: 14px 42px;
+    background-color: #1e88e5;
+    border: 2px solid #c8aa6e;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+}
+
+.btn-play:hover {
+    background-color: #1565c0;
+}
