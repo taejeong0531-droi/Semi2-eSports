@@ -1,0 +1,254 @@
+/* 전체 래퍼 */
+.es-comm-wrap {
+    max-width: 1120px;
+    margin: 36px auto;
+    padding: 0 20px 60px;
+    color: #e6edf7;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+}
+
+/* 상단 히어로 카드 */
+.es-hero-card {
+    background: radial-gradient(circle at 85% 20%, rgba(163, 255, 18, 0.12), transparent 45%), #131924;
+    border: 1px solid #222b3a;
+    border-radius: 14px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.es-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #a3ff12;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.es-hero-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.es-hero-sub {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #8f9bb3;
+}
+
+/* 네온 라임 기본 버튼 */
+.es-btn-lime {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 8px;
+    border: 1px solid #a3ff12;
+    background: #a3ff12;
+    color: #0b0f17;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.es-btn-lime:hover {
+    background: #b8ff42;
+}
+
+/* 툴바 (카테고리 탭 + 검색) */
+.es-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.es-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.es-tab {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #131924;
+    border: 1px solid #222b3a;
+    color: #9aa6bd;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.es-tab:hover {
+    color: #ffffff;
+    border-color: #364359;
+}
+
+.es-tab.active {
+    background: #a3ff12;
+    border-color: #a3ff12;
+    color: #0b0f17;
+}
+
+.es-search {
+    display: flex;
+    gap: 8px;
+}
+
+.es-search select,
+.es-search input {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #222b3a;
+    background: #131924;
+    color: #e6edf7;
+    font-size: 13px;
+}
+
+/* 게시판 테이블 영역 */
+.es-board-box {
+    background: #131924;
+    border: 1px solid #222b3a;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.es-board-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.es-board-table th {
+    background: #18202e;
+    color: #8f9bb3;
+    font-weight: 700;
+    padding: 13px 12px;
+    border-bottom: 1px solid #222b3a;
+    text-align: center;
+}
+
+.es-board-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #1d2534;
+    text-align: center;
+    color: #d5deee;
+}
+
+.es-board-table tr:last-child td {
+    border-bottom: none;
+}
+
+.es-board-table tbody tr:hover {
+    background: #182130;
+}
+
+.es-board-table tr.notice-item {
+    background: rgba(163, 255, 18, 0.05);
+}
+
+.es-board-table td.title-col {
+    text-align: left;
+}
+
+.es-board-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.es-board-link:hover {
+    color: #a3ff12;
+}
+
+.es-reply-cnt {
+    color: #a3ff12;
+    font-weight: 700;
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+.es-match-chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #1d2636;
+    border: 1px solid #2d3b52;
+    color: #a3ff12;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 6px;
+}
+
+/* 말머리 배지 */
+.es-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.es-badge-notice {
+    background: rgba(163, 255, 18, 0.16);
+    color: #a3ff12;
+}
+
+.es-badge-cheer {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+}
+
+.es-badge-qna {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+}
+
+/* 페이징 */
+.es-pagination {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+.es-pagination a,
+.es-pagination span {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #131924;
+    border: 1px solid #222b3a;
+    color: #9aa6bd;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.es-pagination a:hover {
+    color: #ffffff;
+    border-color: #364359;
+}
+
+.es-pagination .current {
+    background: #a3ff12;
+    border-color: #a3ff12;
+    color: #0b0f17;
+}
