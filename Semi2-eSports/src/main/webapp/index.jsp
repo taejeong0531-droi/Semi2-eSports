@@ -14,6 +14,10 @@
 <head>
 <meta charset="UTF-8">
 <title>Semi2 eSports</title>
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
 <style>
     * {
         margin: 0;
@@ -239,10 +243,20 @@
         background-color: #1565c0;
 	}
 </style>
+<<<<<<< Updated upstream
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
 </head>
 <body>
+=======
+
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
+
+</head>
+<body>
+
+>>>>>>> Stashed changes
 
     <div class="game-screen">
         <div class="overlay"></div>
