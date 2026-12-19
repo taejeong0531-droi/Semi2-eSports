@@ -6,6 +6,7 @@ public class TeamDAO {
 	ResultSet rs;
 	PreparedStatement ps;
 	
+	//**IDX로 LCK 팀 불러오기**(미완성)
 	public TeamDTO selectTeamByIdx(int teamIdx) {
 		try {
 			TeamDTO dto = null;
