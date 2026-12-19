@@ -1,7 +1,11 @@
 package com.project2.servlet;
 
 import java.io.IOException;
-import java.sql.*;
+import java.net.URLEncoder;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -10,13 +14,14 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+
+import com.project2.db.Project2DB;
 
 @WebServlet("/reservationCreate")
 public class ReservationCreateServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
-    private static final int MAX_SEATS_PER_BOOKING = 4; // í•„ìš”ì— ë”°ë¼ ì¡°ì •
+    private static final int MAX_SEATS = 2;
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -24,33 +29,23 @@ public class ReservationCreateServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        // 1. ë¡œê·¸ì¸ ì—¬ë¶€ í™•ì¸
-        HttpSession session = request.getSession(false);
-        Object loginUserIdObj = (session != null) ? session.getAttribute("userId") : null;
-        if (loginUserIdObj == null) {
-            response.sendRedirect(request.getContextPath() + "/login.jsp?redirect=seatSelect");
-            return;
-        }
-        long userId = Long.parseLong(String.valueOf(loginUserIdObj));
-
-        // 2. íŒŒë¼ë¯¸í„° ìˆ˜ì‹  ë° ê²€ì¦
-        String matchIdParam = request.getParameter("matchId");
-        String selectedSeatsParam = request.getParameter("selectedSeats");
+        // [ÀÓ½Ã] ·Î±×ÀÎ ¿¬µ¿ Àü Å×½ºÆ®¿ë È¸¿ø ¹øÈ£ (reservation.member_idx NOT NULL ´ëÀÀ)
+        long memberIdx = 1L;
 
         int matchId;
         try {
-            matchId = Integer.parseInt(matchIdParam);
+            matchId = Integer.parseInt(request.getParameter("matchId"));
         } catch (Exception e) {
-            redirectWithError(request, response, 1, "ê²½ê¸° ì •ë³´ê°€ ì˜¬ë°”ë¥´ì§€ ì•ŠìŠµë‹ˆë‹¤.");
+            redirectWithError(request, response, 1, "°æ±â Á¤º¸°¡ ¿Ã¹Ù¸£Áö ¾Ê½À´Ï´Ù.");
             return;
         }
 
+        String selectedSeatsParam = request.getParameter("selectedSeats");
         if (selectedSeatsParam == null || selectedSeatsParam.trim().isEmpty()) {
-            redirectWithError(request, response, matchId, "ì˜ˆë§¤í•  ì¢Œì„ì„ ì„ íƒí•´ ì£¼ì„¸ìš”.");
+            redirectWithError(request, response, matchId, "¿¹¸ÅÇÒ ÁÂ¼®À» ¼±ÅÃÇØ ÁÖ¼¼¿ä.");
             return;
         }
 
-        // ì¤‘ë³µ ì½”ë“œ ì œê±°ë¥¼ ìœ„í•´ Set ì‚¬ìš©
         Set<String> seatCodes = new LinkedHashSet<>();
         for (String raw : selectedSeatsParam.split(",")) {
             String code = raw.trim();
@@ -59,84 +54,81 @@ public class ReservationCreateServlet extends HttpServlet {
             }
         }
 
-        if (seatCodes.isEmpty()) {
-            redirectWithError(request, response, matchId, "ì˜ˆë§¤í•  ì¢Œì„ì„ ì„ íƒí•´ ì£¼ì„¸ìš”.");
+        if (seatCodes.isEmpty() || seatCodes.size() > MAX_SEATS) {
+            redirectWithError(
+                    request,
+                    response,
+                    matchId,
+                    "ÁÂ¼®Àº 1¼® ÀÌ»ó " + MAX_SEATS + "¼® ÀÌÇÏ·Î ¼±ÅÃÇØ ÁÖ¼¼¿ä."
+            );
             return;
         }
 
-        if (seatCodes.size() > MAX_SEATS_PER_BOOKING) {
-            redirectWithError(request, response, matchId,
-                    "í•œ ë²ˆì— ìµœëŒ€ " + MAX_SEATS_PER_BOOKING + "ì„ê¹Œì§€ë§Œ ì˜ˆë§¤í•  ìˆ˜ ìˆìŠµë‹ˆë‹¤.");
-            return;
-        }
-
-        // 3. íŠ¸ëœì­ì…˜ ê¸°ë°˜ ì¤‘ë³µ ì²´í¬ ë° ì˜ˆë§¤ INSERT
-        String findSeatSql =
-                "SELECT seat_id, is_usable FROM seats WHERE seat_code = ?";
+        String selectSeatSql = "SELECT seat_idx, is_usable FROM seat WHERE seat_code = ?";
         String checkReservedSql =
-                "SELECT COUNT(*) FROM reservations WHERE match_id = ? AND seat_id = ? AND status = 'RESERVED'";
-        String insertResSql =
-                "INSERT INTO reservations (match_id, seat_id, user_id, status, reserved_at) " +
-                "VALUES (?, ?, ?, 'RESERVED', CURRENT_TIMESTAMP)";
+                "SELECT COUNT(*) FROM reservation WHERE match_idx = ? AND seat_idx = ?";
+        String insertReservationSql =
+                "INSERT INTO reservation (reservation_id, match_idx, seat_idx, member_idx, reserved_at) " +
+                "VALUES (seq_reservation.NEXTVAL, ?, ?, ?, SYSDATE)";
 
         Connection conn = null;
+        Boolean prevAutoCommit = null;
+
         try {
-            conn = getConnection();
+            conn = Project2DB.getConn();
+            prevAutoCommit = conn.getAutoCommit();
             conn.setAutoCommit(false);
 
             for (String seatCode : seatCodes) {
-                long seatId;
+                long seatIdx;
                 String isUsable;
 
-                try (PreparedStatement pstmt = conn.prepareStatement(findSeatSql)) {
+                try (PreparedStatement pstmt = conn.prepareStatement(selectSeatSql)) {
                     pstmt.setString(1, seatCode);
                     try (ResultSet rs = pstmt.executeQuery()) {
                         if (!rs.next()) {
                             conn.rollback();
-                            redirectWithError(request, response, matchId,
-                                    "ì¡´ì¬í•˜ì§€ ì•ŠëŠ” ì¢Œì„(" + seatCode + ")ì´ í¬í•¨ë˜ì–´ ìˆìŠµë‹ˆë‹¤.");
+                            redirectWithError(request, response, matchId, "Á¸ÀçÇÏÁö ¾Ê´Â ÁÂ¼®ÀÔ´Ï´Ù: " + seatCode);
                             return;
                         }
-                        seatId = rs.getLong("seat_id");
+                        seatIdx = rs.getLong("seat_idx");
                         isUsable = rs.getString("is_usable");
                     }
                 }
 
                 if (!"Y".equalsIgnoreCase(isUsable)) {
                     conn.rollback();
-                    redirectWithError(request, response, matchId,
-                            seatCode + " ì¢Œì„ì€ ì˜ˆë§¤í•  ìˆ˜ ì—†ëŠ” ì¢Œì„ì…ë‹ˆë‹¤.");
+                    redirectWithError(request, response, matchId, seatCode + " ÁÂ¼®Àº ¿¹¸ÅÇÒ ¼ö ¾ø´Â ÁÂ¼®ÀÔ´Ï´Ù.");
                     return;
                 }
 
                 try (PreparedStatement pstmt = conn.prepareStatement(checkReservedSql)) {
                     pstmt.setInt(1, matchId);
-                    pstmt.setLong(2, seatId);
+                    pstmt.setLong(2, seatIdx);
                     try (ResultSet rs = pstmt.executeQuery()) {
                         rs.next();
                         if (rs.getInt(1) > 0) {
                             conn.rollback();
-                            redirectWithError(request, response, matchId,
-                                    seatCode + " ì¢Œì„ì€ ì´ë¯¸ ë‹¤ë¥¸ ì‚¬ìš©ìê°€ ì˜ˆë§¤í–ˆìŠµë‹ˆë‹¤.");
+                            redirectWithError(request, response, matchId, seatCode + " ÁÂ¼®Àº ÀÌ¹Ì ¿¹¸ÅµÈ ÁÂ¼®ÀÔ´Ï´Ù.");
                             return;
                         }
                     }
                 }
 
-                try (PreparedStatement pstmt = conn.prepareStatement(insertResSql)) {
+                try (PreparedStatement pstmt = conn.prepareStatement(insertReservationSql)) {
                     pstmt.setInt(1, matchId);
-                    pstmt.setLong(2, seatId);
-                    pstmt.setLong(3, userId);
+                    pstmt.setLong(2, seatIdx);
+                    pstmt.setLong(3, memberIdx);
                     pstmt.executeUpdate();
                 }
             }
 
             conn.commit();
+            response.sendRedirect(
+                    request.getContextPath() + "/seatSelect?matchId=" + matchId + "&booked=1"
+            );
 
-            // ì˜ˆë§¤ ì„±ê³µ í›„ ë‚´ ì˜ˆë§¤ ë‚´ì—­ ë˜ëŠ” ì™„ë£Œ í˜ì´ì§€ë¡œ ì´ë™ (PRG íŒ¨í„´)
-            response.sendRedirect(request.getContextPath() + "/myReservations?booked=success");
-
-        } catch (SQLException e) {
+        } catch (Exception e) {
             if (conn != null) {
                 try {
                     conn.rollback();
@@ -145,12 +137,13 @@ public class ReservationCreateServlet extends HttpServlet {
                 }
             }
             e.printStackTrace();
-            redirectWithError(request, response, matchId,
-                    "ì˜ˆë§¤ ì²˜ë¦¬ ì¤‘ ì˜¤ë¥˜ê°€ ë°œìƒí–ˆìŠµë‹ˆë‹¤. ë‹¤ì‹œ ì‹œë„í•´ ì£¼ì„¸ìš”.");
+            redirectWithError(request, response, matchId, "¿¹¸Å Ã³¸® Áß ¿À·ù°¡ ¹ß»ıÇß½À´Ï´Ù.");
         } finally {
             if (conn != null) {
                 try {
-                    conn.setAutoCommit(true);
+                    if (prevAutoCommit != null) {
+                        conn.setAutoCommit(prevAutoCommit);
+                    }
                     conn.close();
                 } catch (SQLException e) {
                     e.printStackTrace();
@@ -159,14 +152,15 @@ public class ReservationCreateServlet extends HttpServlet {
         }
     }
 
-    private void redirectWithError(HttpServletRequest request, HttpServletResponse response,
-                                   int matchId, String msg) throws IOException {
-        String encodedMsg = java.net.URLEncoder.encode(msg, "UTF-8");
-        response.sendRedirect(request.getContextPath() + "/seatSelect?matchId=" + matchId + "&error=" + encodedMsg);
-    }
-
-    // ì‹¤ì œ í”„ë¡œì íŠ¸ì˜ DB ì»¤ë„¥ì…˜ ìœ í‹¸ë¡œ êµì²´í•˜ì„¸ìš”.
-    private Connection getConnection() throws SQLException {
-        throw new SQLException("DB ì—°ê²° ë©”ì„œë“œë¥¼ í”„ë¡œì íŠ¸ ì„¤ì •ì— ë§ê²Œ êµ¬í˜„í•˜ì„¸ìš”.");
+    private void redirectWithError(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            int matchId,
+            String message
+    ) throws IOException {
+        String encoded = URLEncoder.encode(message, "UTF-8");
+        response.sendRedirect(
+                request.getContextPath() + "/seatSelect?matchId=" + matchId + "&error=" + encoded
+        );
     }
 }
