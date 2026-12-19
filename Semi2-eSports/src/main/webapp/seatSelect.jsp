@@ -1,37 +1,18 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.*" %>
 <%
-    // [테스트용 더미 데이터] 실제로는 Servlet에서 DB(Oracle) 조회 후 request.setAttribute로 넘겨받으세요.
-    String matchId = request.getParameter("matchId") != null ? request.getParameter("matchId") : "1";
+    Object matchIdAttr = request.getAttribute("matchId");
+    String matchId = (matchIdAttr != null)
+            ? String.valueOf(matchIdAttr)
+            : (request.getParameter("matchId") != null ? request.getParameter("matchId") : "1");
 
-    // 다른 사람이 이미 예매한 좌석 (reservations 테이블 status = 'RESERVED')
-    Set<String> reservedSeats = new HashSet<>(Arrays.asList(
-        "F-11", "F-12", "F-13", "F-14",
-        "G-11", "G-12", "G-13", "G-14",
-        "H-11", "H-12", "H-13", "H-14",
-        "I-11", "I-12", "I-13", "I-14",
-        "J-11", "J-12", "J-13", "J-14",
-        "K-11", "K-12", "K-13", "K-14",
-        "L-11", "L-12", "L-13", "L-14",
-        "M-11", "M-12", "M-13", "M-14"
-    ));
+    @SuppressWarnings("unchecked")
+    Set<String> reservedSeats = (Set<String>) request.getAttribute("reservedSeats");
+    if (reservedSeats == null) reservedSeats = new HashSet<>();
 
-    // 운영상 예매 불가 좌석 (시야제한, 관계자석 등 seats.is_usable = 'N')
-    Set<String> blockedSeats = new HashSet<>(Arrays.asList(
-        "A-2","A-3","A-4","A-5","A-6",
-        "B-2","B-3","B-4","B-5","B-6",
-        "C-2","C-3","C-4","C-5","C-6",
-        "D-2","D-3","D-4","D-5","D-6",
-        "A-19","A-20","A-21","A-22","A-23",
-        "B-19","B-20","B-21","B-22","B-23",
-        "C-19","C-20","C-21","C-22","C-23",
-        "D-19","D-20","D-21","D-22","D-23"
-    ));
-
-    // N행 전체도 이미지처럼 예매 불가(회색) 처리 예시
-    for (int c = 1; c <= 24; c++) {
-        blockedSeats.add("N-" + c);
-    }
+    @SuppressWarnings("unchecked")
+    Set<String> blockedSeats = (Set<String>) request.getAttribute("blockedSeats");
+    if (blockedSeats == null) blockedSeats = new HashSet<>();
 
     String[] rows = {"A","B","C","D","E"," ","F","G","H","I","J","K","L","M"};
 %>
@@ -69,11 +50,11 @@
         background: #ff6b35; /* 내가 선택한 좌석 */
         box-shadow: 0 0 0 2px #1f1930 inset;
     }
-    .seat.reserved {
+   .seat reserved {
         background: #9ca3af; /* 다른 사람이 예매한 좌석 */
         cursor: not-allowed;
     }
-    .seat.blocked {
+    .seat blocked {
         background: #cbd5e1; /* 운영상 예매 불가 좌석 */
         cursor: not-allowed;
     }
@@ -181,11 +162,11 @@
                                 disabledAttr = "disabled";
                             }
             %>
-                            <button type="button"
-                                    class="seat <%= statusClass %>"
-                                    data-seat="<%= seatCode %>"
-                                    title="<%= seatCode %>"
-                                    <%= disabledAttr %>></button>
+						<button type="button"
+       						 	class="seat <%= statusClass %>"
+        						data-seat="<%= seatCode %>"
+        						title="<%= seatCode %>"
+        				<%= disabledAttr %>></button>
             <%
                         }
                     }
