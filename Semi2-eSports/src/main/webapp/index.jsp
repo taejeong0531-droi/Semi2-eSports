@@ -237,7 +237,7 @@
 
     .btn-play:hover {
         background-color: #1565c0;
-	}
+    }
 </style>
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
@@ -278,7 +278,7 @@
                 <a href="myPage.jsp">마이페이지</a>
             <% } %>
             <% if (isAdmin) { %>
-                <a href="admin.jsp" class="admin-link">관리자 페이지</a>
+                <a href="<%= request.getContextPath() %>/admin/matches/admin.jsp" class="admin-link">관리자 페이지</a>
             <% } %>
             <a href="matchList.jsp">예매확인</a>
             <a href="bbsList.jsp">공지사항</a>
@@ -297,11 +297,6 @@
         <div class="ui-box banner-area">
             <img id="slideImg" src="<%= request.getContextPath() %>/img/banner1.jpg" alt="일정 배너">
             <div class="banner-label" id="slideText">2026 스프링 결승전 안내</div>
-        </div>
-
-        <!-- 5. 오른쪽 하단 버튼 -->
-        <div class="ui-box play-area">
-            <a href="seatReserve.jsp" class="btn-play">좌석 예매하기</a>
         </div>
     </div>
 
