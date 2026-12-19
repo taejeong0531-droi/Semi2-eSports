@@ -1,15 +1,45 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="com.project2.board.*" %>
+<%@ page import="com.project2.board.*, com.project2.member.memberDAO, com.project2.member.memberDTO" %>
 <%
 	request.setCharacterEncoding("UTF-8");
 
-	Integer loginMemberIdx = (Integer) session.getAttribute("loginMemberIdx");
-	String loginRole = (String) session.getAttribute("loginRole");
-	if (loginMemberIdx == null) {
+	String loginMemberId = (String) session.getAttribute("memberId");
+	String loginRole = (String) session.getAttribute("role");
+	if (loginMemberId == null || loginMemberId.trim().isEmpty()) {
 %>
 <script>
 	alert("로그인 후 글을 작성할 수 있습니다.");
-	location.href = "<%= request.getContextPath() %>/login.jsp";
+	location.href = "<%= request.getContextPath() %>/index.jsp";
+</script>
+<%
+		return;
+	}
+
+	Integer loginMemberIdx = null;
+	Object sessionIdx = session.getAttribute("memberIdx");
+	if (sessionIdx instanceof Integer) {
+		loginMemberIdx = (Integer) sessionIdx;
+	} else if (sessionIdx != null) {
+		try {
+			loginMemberIdx = Integer.parseInt(sessionIdx.toString());
+		} catch (NumberFormatException ignored) {
+			loginMemberIdx = null;
+		}
+	}
+
+	if (loginMemberIdx == null) {
+		memberDAO mDao = new memberDAO();
+		loginMemberIdx = mDao.getMemberIdxByUserId(loginMemberId);
+		if (loginMemberIdx != null) {
+			session.setAttribute("memberIdx", loginMemberIdx);
+		}
+	}
+
+	if (loginMemberIdx == null || loginMemberIdx <= 0) {
+%>
+<script>
+	alert("회원 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
+	location.href = "<%= request.getContextPath() %>/index.jsp";
 </script>
 <%
 		return;

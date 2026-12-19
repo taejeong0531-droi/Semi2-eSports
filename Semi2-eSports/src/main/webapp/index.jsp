@@ -289,7 +289,7 @@
             <a href="matchList.jsp">대회 / 경기 일정</a>
             <a href="teamList.jsp">팀 / 순위표</a>
             <a href="seatReserve.jsp">관람석 예매</a>
-            <a href="bbsList.jsp">커뮤니티 게시판</a>
+            <a href="board/boardList.jsp">커뮤니티 게시판</a>
 
         </div>
 

@@ -94,4 +94,30 @@ public class memberDAO {
 
         return isDup;
     }
+ // 아이디로 MEMBER_IDX 조회 (없으면 null 반환)
+    public Integer getMemberIdxByUserId(String userId) throws Exception {
+        Integer memberIdx = null;
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+
+        String sql = "SELECT MEMBER_IDX FROM MEMBER WHERE USER_ID = ?";
+
+        try {
+            conn = getConnection();
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setString(1, userId);
+            rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                memberIdx = rs.getInt("MEMBER_IDX");
+            }
+        } finally {
+            if (rs != null) try { rs.close(); } catch (Exception e) {}
+            if (pstmt != null) try { pstmt.close(); } catch (Exception e) {}
+            if (conn != null) try { conn.close(); } catch (Exception e) {}
+        }
+
+        return memberIdx;
+    }
 }

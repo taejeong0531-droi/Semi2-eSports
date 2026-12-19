@@ -1,164 +1,117 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.List, com.project2.board.*" %>
+<%@ page import="java.util.List, java.net.URLEncoder, com.project2.board.BoardDAO, com.project2.board.BoardDTO" %>
 <%
-	request.setCharacterEncoding("UTF-8");
+    request.setCharacterEncoding("UTF-8");
+    String category = request.getParameter("category");
+    if (category == null) category = "";
 
-	Integer loginMemberIdx=(Integer)session.getAttribute("loginMemberIdx");
-	if(loginMemberIdx==null) {
-%>
-<script>
-	alert("로그인 후 커뮤니티를 이용할 수 있습니다.");
-	location.href="<%=request.getContextPath() %>/login.jsp";
-</script>
-<%
-		return;
-	}
+    int pageSize = 10;
+    int pageBlock = 5;
+    int currentPage = 1;
+    try {
+        if (request.getParameter("page") != null) {
+            currentPage = Integer.parseInt(request.getParameter("page"));
+        }
+    } catch (NumberFormatException e) {
+        currentPage = 1;
+    }
 
-	String category=request.getParameter("category");
-	if(category==null||category.trim().isEmpty()) category="ALL";
+    BoardDAO dao = new BoardDAO();
+    int totalCount = dao.getTotalCount(category);
+    int totalPage = (totalCount == 0) ? 1 : ((totalCount - 1) / pageSize + 1);
+    if (currentPage < 1) currentPage = 1;
+    if (currentPage > totalPage) currentPage = totalPage;
 
-	String searchType = request.getParameter("searchType");
-	if(searchType==null||searchType.trim().isEmpty()) searchType="title";
+    int startRow = (currentPage - 1) * pageSize + 1;
+    int endRow = currentPage * pageSize;
+    List<BoardDTO> list = dao.getBoardList(startRow, endRow, category);
 
-	String keyword=request.getParameter("keyword");
-	if(keyword==null) keyword="";
+    int startPage = ((currentPage - 1) / pageBlock) * pageBlock + 1;
+    int endPage = Math.min(startPage + pageBlock - 1, totalPage);
+    String encodedCategory = URLEncoder.encode(category, "UTF-8");
 
-	int currentPage=1;
-	try {
-		if(request.getParameter("page")!=null) {
-			currentPage=Integer.parseInt(request.getParameter("page"));
-		}
-	} catch (Exception e) {
-		currentPage=1;
-	}
-	if (currentPage<1) currentPage=1;
-
-	int pageSize=10;
-	int startRow=(currentPage-1)*pageSize+1;
-	int endRow=currentPage*pageSize;
-
-	BoardDAO boardDAO=new BoardDAO();
-	int totalCount=boardDAO.getBoardCount(category, searchType, keyword);
-	int totalPage=(int) Math.ceil((double) totalCount/pageSize);
-	if(totalPage<1) totalPage=1;
-
-	List<BoardDTO> list=boardDAO.getBoardList(category, searchType, keyword, startRow, endRow);
-	String encodedKeyword=java.net.URLEncoder.encode(keyword, "UTF-8");
+    String loginMemberId = (String) session.getAttribute("memberId");
+    String loginNickname = (String) session.getAttribute("nickname");
+    String loginRole = (String) session.getAttribute("role");
+    boolean isLoggedIn = (loginMemberId != null && !loginMemberId.isEmpty());
 %>
 <!DOCTYPE html>
-<html lang="ko">
+<html>
 <head>
-	<meta charset="UTF-8">
-	<title>통합 커뮤니티 - eSports</title>
-	<link rel="stylesheet" href="<%= request.getContextPath() %>/css/community.css">
-	<style>
-		.es-pagination { display:flex; justify-content:center; gap:6px; margin-top:22px; flex-wrap:wrap; }
-		.es-pagination a, .es-pagination span {
-			min-width:34px; height:34px; padding:0 10px; display:inline-flex; align-items:center; justify-content:center;
-			border-radius:8px; background:#131924; border:1px solid #222b3a; color:#9aa6bd; text-decoration:none; font-size:13px; font-weight:700;
-		}
-		.es-pagination .current { background:#a3ff12; border-color:#a3ff12; color:#0b0f17; }
-	</style>
+<meta charset="UTF-8">
+<title>게시판 목록</title>
 </head>
-<body style="background:#0b0f17; margin:0;">
-	<div class="es-comm-wrap">
-		<div class="es-hero-card">
-			<div>
-				<div class="es-eyebrow">SEASON 2026 · INTEGRATED COMMUNITY</div>
-				<h2 class="es-hero-title">통합 커뮤니티</h2>
-				<p class="es-hero-sub">모든 멤버가 익명(<%="익명"+loginMemberIdx %>)으로 참여하는 공지·경기응원·문의 공간입니다.</p>
-			</div>
-			<a href="boardWrite.jsp" class="es-btn-lime">+ 글쓰기</a>
-		</div>
+<body>
+  <h2>게시판</h2>
 
-		<div class="es-toolbar">
-			<div class="es-tabs">
-				<a href="boardList.jsp?category=ALL" class="es-tab <%= "ALL".equalsIgnoreCase(category)?"active":"" %>">전체</a>
-				<a href="boardList.jsp?category=NOTICE" class="es-tab <%="NOTICE".equalsIgnoreCase(category)?"active":"" %>">공지</a>
-				<a href="boardList.jsp?category=CHEER" class="es-tab <%="CHEER".equalsIgnoreCase(category)?"active":"" %>">경기응원</a>
-				<a href="boardList.jsp?category=QNA" class="es-tab <%="QNA".equalsIgnoreCase(category)?"active":"" %>">문의</a>
-			</div>
+  <form action="boardList.jsp" method="get">
+    <select name="category">
+      <option value="" <%= category.isEmpty() ? "selected" : "" %>>전체</option>
+      <option value="FREE" <%= "FREE".equals(category) ? "selected" : "" %>>자유</option>
+      <option value="MATCH" <%= "MATCH".equals(category) ? "selected" : "" %>>경기</option>
+      <option value="NOTICE" <%= "NOTICE".equals(category) ? "selected" : "" %>>공지</option>
+    </select>
+    <button type="submit">조회</button>
 
-			<form action="boardList.jsp" method="get" class="es-search">
-				<input type="hidden" name="category" value="<%= category %>">
-				<select name="searchType">
-					<option value="title" <%="title".equals(searchType)?"selected":"" %>>제목</option>
-					<option value="content" <%="content".equals(searchType)?"selected":"" %>>내용</option>
-					<option value="writer" <%="writer".equals(searchType)?"selected":"" %>>작성자(익명)</option>
-				</select>
-				<input type="text" name="keyword" value="<%=keyword %>" placeholder="검색어 입력">
-				<button type="submit" class="es-btn-lime">검색</button>
-			</form>
-		</div>
+    <% if (isLoggedIn) { %>
+      <a href="boardWrite.jsp">글쓰기</a>
+    <% } else { %>
+      <a href="../login.jsp">로그인 후 글쓰기</a>
+    <% } %>
+  </form>
 
-		<div class="es-board-box">
-			<table class="es-board-table">
-				<thead>
-					<tr>
-						<th style="width:70px;">번호</th>
-						<th style="width:105px;">말머리</th>
-						<th>제목</th>
-						<th style="width:110px;">작성자</th>
-						<th style="width:135px;">작성일</th>
-						<th style="width:75px;">좋아요</th>
-						<th style="width:75px;">조회</th>
-					</tr>
-				</thead>
-				<tbody>
-					<%if(list==null||list.isEmpty()) { %>
-						<tr>
-							<td colspan="7" style="padding:36px 12px; color:#8f9bb3;">등록된 게시글이 없습니다.</td>
-						</tr>
-						<% }else {
-						    for(int i=0;i<list.size();i++) {
-						        BoardDTO dto=list.get(i);
-						
-						        boolean isNotice="NOTICE".equalsIgnoreCase(dto.getCategory());
-						        String badgeClass="es-badge-cheer";
-						        String badgeLabel="경기응원";
-						
-						        if(isNotice) {
-						            badgeClass="es-badge-notice";
-						            badgeLabel="공지";
-						        }else if("QNA".equalsIgnoreCase(dto.getCategory())) {
-						            badgeClass="es-badge-qna";
-						            badgeLabel="문의";
-						        }
-						%>
-						<tr class="<%=isNotice?"notice-item":"" %>">
-							<td><%=dto.getBoardIdx() %></td>
-							<td><span class="es-badge <%=badgeClass %>"><%=badgeLabel %></span></td>
-							<td class="title-col">
-								<%if(dto.getMatchTitle()!=null&&!dto.getMatchTitle().trim().isEmpty()) { %>
-									<span class="es-match-chip"><%=dto.getMatchTitle() %></span>
-								<%} %>
-								<a href="boardView.jsp?board_idx=<%=dto.getBoardIdx() %>" class="es-board-link">
-									<%=dto.getTitle() %>
-								</a>
-								<%if(dto.getCommentCount()>0) { %>
-									<span class="es-reply-cnt">[<%=dto.getCommentCount() %>]</span>
-								<%} %>
-							</td>
-							<td>익명<%=dto.getMemberIdx() %></td>
-							<td><%=dto.getRegDate() %></td>
-							<td>♥ <%=dto.getLikeCount() %></td>
-							<td><%=dto.getHitCnt() %></td>
-						</tr>
-					<%} } %>
-				</tbody>
-			</table>
-		</div>
+  <table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+      <tr>
+        <th>번호</th>
+        <th>말머리</th>
+        <th>제목</th>
+        <th>작성자</th>
+        <th>조회수</th>
+        <th>좋아요</th>
+        <th>작성일</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (list == null || list.isEmpty()) { %>
+        <tr><td colspan="7" align="center">등록된 게시글이 없습니다.</td></tr>
+      <% } else {
+           for (BoardDTO dto : list) { %>
+        <tr>
+          <td><%= dto.getBoardIdx() %></td>
+          <td><%= dto.getCategory() != null ? dto.getCategory() : "-" %></td>
+          <td>
+            <a href="boardContent.jsp?boardIdx=<%= dto.getBoardIdx() %>&page=<%= currentPage %>&category=<%= encodedCategory %>">
+              <%= dto.getTitle() %>
+            </a>
+            <% if (dto.getMatchIdx() != null) { %>
+              <span>[경기 #<%= dto.getMatchIdx() %>]</span>
+            <% } %>
+          </td>
+          <td><%= dto.getMemberIdx() %></td>
+          <td><%= dto.getHitCnt() %></td>
+          <td><%= dto.getLikeCnt() %></td>
+          <td><%= dto.getRegDate() %></td>
+        </tr>
+      <%   }
+         } %>
+    </tbody>
+  </table>
 
-		<div class="es-pagination">
-			<%for(int p=1;p<=totalPage;p++) {
-				String qs="?category="+category+"&searchType="+searchType+"&keyword="+encodedKeyword+"&page="+p;
-				if(p==currentPage) {
-			%>
-				<span class="current"><%=p %></span>
-			<%}else { %>
-				<a href="boardList.jsp<%=qs %>"><%=p %></a>
-			<%} } %>
-		</div>
-	</div>
+  <div style="margin-top:12px;">
+    <% if (startPage > 1) { %>
+      <a href="boardList.jsp?page=<%= startPage - 1 %>&category=<%= encodedCategory %>">[이전]</a>
+    <% } %>
+    <% for (int p = startPage; p <= endPage; p++) { %>
+      <% if (p == currentPage) { %>
+        <strong>[<%= p %>]</strong>
+      <% } else { %>
+        <a href="boardList.jsp?page=<%= p %>&category=<%= encodedCategory %>">[<%= p %>]</a>
+      <% } %>
+    <% } %>
+    <% if (endPage < totalPage) { %>
+      <a href="boardList.jsp?page=<%= endPage + 1 %>&category=<%= encodedCategory %>">[다음]</a>
+    <% } %>
+  </div>
 </body>
 </html>
