@@ -1,64 +1,10 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.sql.*" %>
 <%
-    request.setCharacterEncoding("UTF-8");
-
-    // 1. 로그아웃 요청 처리 (?action=logout)
-    String action = request.getParameter("action");
-    if ("logout".equals(action)) {
-        session.invalidate();
-        response.sendRedirect("index.jsp");
-        return;
-    }
-
-    // 2. 로그인 폼 제출 처리 (POST)
-    String loginError = null;
-    if ("POST".equalsIgnoreCase(request.getMethod()) && "login".equals(action)) {
-        String inputId = request.getParameter("userid");
-        String inputPw = request.getParameter("userpwd");
-
-        // Oracle DB 접속 정보 (SQL Tools 하단 기준: 192.168.0.20:1521:xe)
-        String url    = "jdbc:oracle:thin:@192.168.0.20:1521:xe";
-        String dbUser = "project1"; // 만약 안 되면 "project01" 로 바꿔보세요
-        String dbPass = "project1"; // 만약 안 되면 "project01" 로 바꿔보세요
-
-        Connection conn = null;
-        PreparedStatement pstmt = null;
-        ResultSet rs = null;
-
-        try {
-            Class.forName("oracle.jdbc.driver.OracleDriver");
-            conn = DriverManager.getConnection(url, dbUser, dbPass);
-
-            // 실제 MEMBER 테이블 컬럼명 반영 (USER_ID, USER_PW, USER_NAME, ROLE)
-            String sql = "SELECT USER_ID, USER_NAME, ROLE FROM MEMBER WHERE USER_ID = ? AND USER_PW = ?";
-            pstmt = conn.prepareStatement(sql);
-            pstmt.setString(1, inputId);
-            pstmt.setString(2, inputPw);
-            rs = pstmt.executeQuery();
-
-            if (rs.next()) {
-                session.setAttribute("memberId", rs.getString("USER_ID"));
-                session.setAttribute("nickname", rs.getString("USER_NAME"));
-                session.setAttribute("role", rs.getString("ROLE"));
-                response.sendRedirect("index.jsp");
-                return;
-            } else {
-                loginError = "아이디 또는 비밀번호가 일치하지 않습니다.";
-            }
-        } catch (Exception e) {
-            loginError = "DB 오류: " + e.getMessage();
-        } finally {
-            if (rs != null) try { rs.close(); } catch (Exception e) {}
-            if (pstmt != null) try { pstmt.close(); } catch (Exception e) {}
-            if (conn != null) try { conn.close(); } catch (Exception e) {}
-        }
-    }
-
-    // 3. 현재 로그인 상태 및 권한 확인
-    String memberId = (String) session.getAttribute("memberId");
-    String nickname = (String) session.getAttribute("nickname");
-    String role     = (String) session.getAttribute("role");
+    // 현재 로그인 상태 및 권한 확인
+    String memberId   = (String) session.getAttribute("memberId");
+    String nickname   = (String) session.getAttribute("nickname");
+    String role       = (String) session.getAttribute("role");
+    String loginError = (String) request.getAttribute("loginError");
 
     boolean isLogin = (memberId != null);
     boolean isAdmin = "ADMIN".equals(role);
@@ -68,6 +14,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Semi2 eSports</title>
+<<<<<<< HEAD
 <style>
     * {
         margin: 0;
@@ -336,6 +283,10 @@
         color: #d4f82e;
     }
 </style>
+=======
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
+>>>>>>> origin/moonkyu
 </head>
 <body>
 <<<<<<< HEAD
@@ -346,8 +297,7 @@
         <!-- 1. 왼쪽 상단: 인라인 로그인 / 로그인 정보 -->
         <div class="ui-box login-area">
             <% if (!isLogin) { %>
-                <form class="login-form" action="index.jsp" method="post">
-                    <input type="hidden" name="action" value="login">
+                <form class="login-form" action="login.jsp" method="post">
                     <input type="text" name="userid" placeholder="아이디" required>
                     <input type="password" name="userpwd" placeholder="비밀번호" required>
                     <button type="submit">로그인</button>
@@ -364,7 +314,7 @@
                     <% } %>
                     <span><strong><%= (nickname != null ? nickname : memberId) %></strong>님</span>
                     <span>|</span>
-                    <a href="index.jsp?action=logout">로그아웃</a>
+                    <a href="logout.jsp">로그아웃</a>
                 </div>
             <% } %>
         </div>
@@ -377,7 +327,7 @@
             <% if (isAdmin) { %>
                 <a href="admin.jsp" class="admin-link">관리자 페이지</a>
             <% } %>
-            <a href="matchList.jsp">경기일정</a>
+            <a href="matchList.jsp">예매확인</a>
             <a href="bbsList.jsp">공지사항</a>
         </div>
 
@@ -388,14 +338,6 @@
             <a href="seatReserve.jsp">관람석 예매</a>
             <a href="bbsList.jsp">커뮤니티 게시판</a>
 
-            <% if (isAdmin) { %>
-                <div class="admin-menu-title">관리자 메뉴</div>
-                <a href="admin.jsp">관리자 대시보드</a>
-                <a href="matchManage.jsp">경기 관리 / 결과 입력</a>
-                <a href="teamEquipManage.jsp">팀 / 장비 관리</a>
-                <a href="reserveManage.jsp">좌석 예매 현황</a>
-                <a href="memberManage.jsp">회원 관리</a>
-            <% } %>
         </div>
 
         <!-- 4. 오른쪽 배너 (3초마다 자동 변경) -->
