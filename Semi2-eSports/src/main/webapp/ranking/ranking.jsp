@@ -1,5 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%@ page import = "java.util.*" %>
+<%@ page import = "com.project2.team.*" %>
+<%@ page import = "com.project2.matchresult.*" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -67,7 +70,7 @@
         <tr>
             <td>01</td>
             <td class="team-name">
-                <img src="images/Geng.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="team/team_detail.jsp?team_idx = 2">Gen.G(젠지)</a>
+                <img src="../images/Geng.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../team/team_detail.jsp?team_idx=2">Gen.G(젠지)</a>
             </td>
             <td>96<!-- 점수띠 --></td>
             <td class="lime">+1</td>
@@ -75,7 +78,7 @@
         <tr>
             <td>02</td>
             <td class="team-name">
-                <img src="images/T1.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="team/team_detail.jsp?team_idx=1">T1 (티원)</a>
+                <img src="../images/T1.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../team/team_detail.jsp?team_idx=1">T1 (티원)</a>
             </td>
             <td>93</td>
             <td style="color: red;">-1</td>
@@ -83,7 +86,7 @@
         <tr>
             <td>03</td>
             <td class="team-name">
-                <img src="images/Hanwa.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="team/team_detail.jsp?team_idx=3">Hanwha Life Esports (한화생명)</a>
+                <img src="../images/Hanwa.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../team/team_detail.jsp?team_idx=3">Hanwha Life Esports (한화생명)</a>
             </td>
             <td>89</td>
             <td>-</td>
@@ -91,7 +94,7 @@
         <tr>
             <td>04</td>
             <td class="team-name">
-                <img src="images/DplusKia.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="team/team_detail.jsp?team_idx=6">Dplus Kia (디플러스기아)</a>
+                <img src="../images/DplusKia.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../team/team_detail.jsp?team_idx=6">Dplus Kia (디플러스기아)</a>
             </td>
             <td>89</td>
             <td>-</td>
@@ -99,7 +102,7 @@
         <tr>
             <td>05</td>
             <td class="team-name">
-               <img src="images/Kt.png" width="28" height="26" style="vertical-align: middle;">&nbsp; <a href="team/team_detail.jsp?team_idx=9">kt Rolster (케이티롤스터)</a>
+               <img src="../images/Kt.png" width="28" height="26" style="vertical-align: middle;">&nbsp; <a href="../team/team_detail.jsp?team_idx=9">kt Rolster (케이티롤스터)</a>
             </td>
             <td>89</td>
             <td>-</td>
@@ -107,7 +110,7 @@
         <tr>
             <td>06</td>
             <td class="team-name">
-                <img src="images/Brion.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="team/team_detail.jsp?team_idx=7">Hanjin Brion (한진브리온)</a>
+                <img src="../images/Brion.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../team/team_detail.jsp?team_idx=7">Hanjin Brion (한진브리온)</a>
             </td>
             <td>89</td>
             <td>-</td>
@@ -115,7 +118,7 @@
         <tr>
             <td>07</td>
             <td class="team-name">
-                <img src="images/NongShim.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="teamDetail.jsp?team_idx=10">Nongshim redforce (농심레드포스)</a>
+                <img src="../images/NongShim.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../teamDetail.jsp?team_idx=10">Nongshim redforce (농심레드포스)</a>
             </td>
             <td>96<!-- 점수띠 --></td>
             <td class="lime">+1</td>
@@ -123,7 +126,7 @@
         <tr>
             <td>08</td>
             <td class="team-name">
-                <img src="images/Bnk.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="team/team_detail.jsp?team_idx=4">BNK FEARX  (BNK피어엑스)</a>
+                <img src="../images/Bnk.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../team/team_detail.jsp?team_idx=4">BNK FEARX  (BNK피어엑스)</a>
             </td>
             <td>96<!-- 점수띠 --></td>
             <td class="lime">+1</td>
@@ -131,7 +134,7 @@
         <tr>
             <td>09</td>
             <td class="team-name">
-                <img src="images/Kiwoom.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="team/team_detail.jsp?team_idx=9">KIWOOM DRX (키움디알엑스)</a>
+                <img src="../images/Kiwoom.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../team/team_detail.jsp?team_idx=9">KIWOOM DRX (키움디알엑스)</a>
             </td>
             <td>96<!-- 점수띠 --></td>
             <td class="lime">+1</td>
@@ -139,7 +142,7 @@
         <tr>
             <td>10</td>
             <td class="team-name">
-                <img src="images/DnSoop.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="team/team_detail.jsp?team_idx=5">DN Soopers (디엔수퍼스)</a>
+                <img src="../images/DnSoop.png" width="28" height="26" style="vertical-align: middle;">&nbsp;<a href="../team/team_detail.jsp?team_idx=5">DN Soopers (디엔수퍼스)</a>
             </td>
             <td>96<!-- 점수띠 --></td>
             <td class="lime">+1</td>
