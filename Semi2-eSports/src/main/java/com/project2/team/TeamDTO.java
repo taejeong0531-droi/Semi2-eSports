@@ -1,4 +1,4 @@
-package team;
+package com.project2.team;
 
 public class TeamDTO {
 	int team_idx;

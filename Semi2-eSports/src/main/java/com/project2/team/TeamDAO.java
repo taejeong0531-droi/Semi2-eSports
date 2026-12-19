@@ -1,4 +1,4 @@
-package team;
+package com.project2.team;
 import java.sql.*;
 
 public class TeamDAO {
