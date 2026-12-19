@@ -14,7 +14,6 @@
 <head>
 <meta charset="UTF-8">
 <title>Semi2 eSports</title>
-<<<<<<< HEAD
 <style>
     * {
         margin: 0;
@@ -238,58 +237,12 @@
 
     .btn-play:hover {
         background-color: #1565c0;
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<title>E-Sports Power Rankings</title>
-<style>
-    body {
-        background-color: #111317;
-        color: white;
-        font-family: sans-serif;
-        max-width: 500px;
-        margin: 0 auto; /* 가운데 정렬 */
-        padding: 20px;
-    }
-    .banner {
-        background-color: #1c221d;
-        padding: 20px;
-        border-radius: 10px;
-        margin-bottom: 25px;
-    }
-    .lime { color: #d4f82e; }
-    
-    table {
-        width: 100%;
-        border-collapse: collapse; /* 테두리 한 줄로 합치기 */
-        background-color: #1a1d24;
-        margin-bottom: 30px;
-    }
-    th, td {
-        padding: 12px;
-        border-bottom: 1px solid #2c313c;
-        text-align: center;
-    }
-    .team-name {
-        text-align: left;
-    }
-    a {
-        color: white;
-        text-decoration: none; /* 링크 밑줄 제거 */
-        font-weight: bold;
-    }
-    a:hover {
-        color: #d4f82e;
-    }
+	}
 </style>
-=======
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
->>>>>>> origin/moonkyu
 </head>
 <body>
-<<<<<<< HEAD
 
     <div class="game-screen">
         <div class="overlay"></div>
