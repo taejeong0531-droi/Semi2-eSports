@@ -8,8 +8,12 @@ public class TeamDAO {
 	Connection conn;
 	ResultSet rs;
 	PreparedStatement ps;
-	
+
 	//**IDX로 LCK 팀 불러오기**(미완성)
+	public TeamDAO() {
+		// TODO Auto-generated constructor stub
+	}
+
 	public TeamDTO selectTeamByIdx(int teamIdx) {
 		try {
 			TeamDTO dto = null;
@@ -38,7 +42,7 @@ public class TeamDAO {
 		
 	}
 	/**팀 목록출력*/
-	public ArrayList<TeamDTO> TeamNameList() { //다음에 teamlist로 업그레이드 필요
+	public ArrayList<TeamDTO> TeamNameList() { // teamlist로 업그레이드 필요
 
 		try {
 			conn = com.project2.db.Project2DB.getConn();		
