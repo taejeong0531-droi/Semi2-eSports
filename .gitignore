@@ -1,6 +1,17 @@
+# Eclipse / IDE 메타데이터
 .metadata/
-Servers/
-*.log
-*.dat
-.tmp0/
+.settings/
+.classpath
 .project
+
+# 컴파일 산출물 (충돌 주범)
+build/
+**/build/
+*.class
+
+# 로컬 Tomcat 서버 설정
+Servers/
+
+# OS 임시 파일
+Thumbs.db
+.DS_Store
