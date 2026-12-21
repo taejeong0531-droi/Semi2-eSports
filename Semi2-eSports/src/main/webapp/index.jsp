@@ -14,7 +14,6 @@
 <head>
 <meta charset="UTF-8">
 <title>Semi2 eSports</title>
-<<<<<<< HEAD
 <style>
     * {
         margin: 0;
@@ -238,58 +237,12 @@
 
     .btn-play:hover {
         background-color: #1565c0;
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<title>E-Sports Power Rankings</title>
-<style>
-    body {
-        background-color: #111317;
-        color: white;
-        font-family: sans-serif;
-        max-width: 500px;
-        margin: 0 auto; /* 가운데 정렬 */
-        padding: 20px;
-    }
-    .banner {
-        background-color: #1c221d;
-        padding: 20px;
-        border-radius: 10px;
-        margin-bottom: 25px;
-    }
-    .lime { color: #d4f82e; }
-    
-    table {
-        width: 100%;
-        border-collapse: collapse; /* 테두리 한 줄로 합치기 */
-        background-color: #1a1d24;
-        margin-bottom: 30px;
-    }
-    th, td {
-        padding: 12px;
-        border-bottom: 1px solid #2c313c;
-        text-align: center;
-    }
-    .team-name {
-        text-align: left;
-    }
-    a {
-        color: white;
-        text-decoration: none; /* 링크 밑줄 제거 */
-        font-weight: bold;
-    }
-    a:hover {
-        color: #d4f82e;
     }
 </style>
-=======
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
->>>>>>> origin/moonkyu
 </head>
 <body>
-<<<<<<< HEAD
 
     <div class="game-screen">
         <div class="overlay"></div>
@@ -325,7 +278,7 @@
                 <a href="myPage.jsp">마이페이지</a>
             <% } %>
             <% if (isAdmin) { %>
-                <a href="admin.jsp" class="admin-link">관리자 페이지</a>
+                <a href="<%= request.getContextPath() %>/admin/matches/admin.jsp" class="admin-link">관리자 페이지</a>
             <% } %>
             <a href="matchList.jsp">예매확인</a>
             <a href="bbsList.jsp">공지사항</a>
@@ -336,7 +289,7 @@
             <a href="matchList.jsp">대회 / 경기 일정</a>
             <a href="teamList.jsp">팀 / 순위표</a>
             <a href="seatReserve.jsp">관람석 예매</a>
-            <a href="bbsList.jsp">커뮤니티 게시판</a>
+            <a href="board/boardList.jsp">커뮤니티 게시판</a>
 
         </div>
 
@@ -344,11 +297,6 @@
         <div class="ui-box banner-area">
             <img id="slideImg" src="<%= request.getContextPath() %>/img/banner1.jpg" alt="일정 배너">
             <div class="banner-label" id="slideText">2026 스프링 결승전 안내</div>
-        </div>
-
-        <!-- 5. 오른쪽 하단 버튼 -->
-        <div class="ui-box play-area">
-            <a href="seatReserve.jsp" class="btn-play">좌석 예매하기</a>
         </div>
     </div>
 

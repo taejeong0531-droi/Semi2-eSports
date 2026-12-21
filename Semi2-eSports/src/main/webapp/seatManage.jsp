@@ -1,52 +1,46 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.*" %>
 <%
+    // POST/GET 한글 파라미터 깨짐 방지
     request.setCharacterEncoding("UTF-8");
 
+    // 1. 경기 번호(matchId) 결정
+    // SeatManageServlet에서 request.setAttribute("matchId", ...)로 넘긴 값을 우선 사용하고,
+    // 없으면 URL 파라미터(?matchId=...)를 확인하며, 둘 다 없으면 기본값 1경기("1")로 설정
     String matchIdParam = request.getParameter("matchId");
     Object matchIdAttr = request.getAttribute("matchId");
     String matchId = (matchIdAttr != null) ? String.valueOf(matchIdAttr)
                    : (matchIdParam != null && !matchIdParam.trim().isEmpty() ? matchIdParam.trim() : "1");
 
+    // 2. DB에서 조회된 예매 완료 좌석 목록 수신 (예: ["F-10", "F-11"])
+    // 더미 데이터를 넣지 않고 null일 경우 빈 Set으로 초기화 -> 서블릿 미경유 시 착시 방지
     @SuppressWarnings("unchecked")
     Set<String> reservedSeats = (Set<String>) request.getAttribute("reservedSeats");
     if (reservedSeats == null) {
-        // 테스트용 더미 데이터 (실제 운영 시 Servlet에서 request.setAttribute로 전달)
-        reservedSeats = new HashSet<>(Arrays.asList("F-11", "F-12", "G-11", "H-12"));
+        reservedSeats = new HashSet<>();
     }
 
+    // 3. DB에서 조회된 운영상 예매 불가 좌석 목록 수신 (seat.is_usable = 'N')
+    // 더미 데이터를 넣지 않고 null일 경우 빈 Set으로 초기화
     @SuppressWarnings("unchecked")
     Set<String> blockedSeats = (Set<String>) request.getAttribute("blockedSeats");
     if (blockedSeats == null) {
-        // 테스트용 더미 데이터 (실제 운영 시 Servlet에서 request.setAttribute로 전달)
-        blockedSeats = new HashSet<>(Arrays.asList(
-            "A-2","A-3","A-4","A-5","A-6",
-            "B-2","B-3","B-4","B-5","B-6",
-            "C-2","C-3","C-4","C-5","C-6",
-            "D-2","D-3","D-4","D-5","D-6",
-            "A-19","A-20","A-21","A-22","A-23",
-            "B-19","B-20","B-21","B-22","B-23",
-            "C-19","C-20","C-21","C-22","C-23",
-            "D-19","D-20","D-21","D-22","D-23"
-        ));
-        for (int c = 1; c <= 24; c++) {
-            blockedSeats.add("N-" + c);
-        }
+        blockedSeats = new HashSet<>();
     }
 
-    // 좌석코드 -> 예약자명 (실제 운영 시 Servlet에서 Map<String, String>으로 전달)
+    // 4. 좌석코드 -> 예약자명 매핑 수신 (취소 대기함 표시용)
+    // 아직 서블릿에서 reserverMap을 넘기지 않으므로 빈 Map으로 유지
     @SuppressWarnings("unchecked")
     Map<String, String> reserverMap = (Map<String, String>) request.getAttribute("reserverMap");
     if (reserverMap == null) {
         reserverMap = new HashMap<>();
-        reserverMap.put("F-11", "김민수");
-        reserverMap.put("F-12", "이지은");
-        reserverMap.put("G-11", "박서준");
-        reserverMap.put("H-12", "최유나");
     }
 
+    // 5. 처리 결과 안내 메시지(리다이렉트 시 ?msg=... 또는 ?err=...)
     String msg = request.getParameter("msg");
     String err = request.getParameter("err");
+
+    // 6. 좌석 행 배열 (공백 " "은 A~E행과 F~M행 사이의 통로 여백)
     String[] rows = {"A","B","C","D","E"," ","F","G","H","I","J","K","L","M"};
 %>
 <!DOCTYPE html>
@@ -56,7 +50,7 @@
 <title>관리자 좌석 관리 (seatManage)</title>
 <link rel="stylesheet" href="css/seat.css">
 <style>
-    * { box-sizing: border-box; }
+* { box-sizing: border-box; }
     body {
         margin: 0;
         padding: 24px 16px 48px;
@@ -148,15 +142,17 @@
     .box-blocked { background: #cbd5e1; }
     .box-reserved { background: #1e293b; }
     .box-staged { background: #f59e0b; border: 2px dashed #92400e; }
-   
+
     .seat:hover {
         transform: scale(1.08);
     }
     .seat.blocked {
         background: #cbd5e1; /* 예매 불가(N) - 관리자 화면에서는 클릭 가능 */
+        cursor: pointer;
     }
     .seat.reserved {
         background: #1e293b; /* 예매 완료 - 클릭 시 예약 취소 장바구니에 담김 */
+        cursor: pointer;
     }
     .seat.staged {
         background: #f59e0b; /* 미적용 상태 변경 대기 중 */
@@ -287,6 +283,7 @@
                     <option value="1" <%= "1".equals(matchId) ? "selected" : "" %>>1경기</option>
                     <option value="2" <%= "2".equals(matchId) ? "selected" : "" %>>2경기</option>
                     <option value="3" <%= "3".equals(matchId) ? "selected" : "" %>>3경기</option>
+                    <option value="9" <%= "9".equals(matchId) ? "selected" : "" %>>9경기</option>
                 </select>
             </form>
             <a href="<%= request.getContextPath() %>/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
@@ -333,9 +330,9 @@
                             if ( c == 7 || c == 8 || (c >= 15 && c <= 18)) {
                                 isEmptySpace = true;
                             }
-                        } else if(r==5){
-                            isEmptySpace = true;                           
-                        } else if (r >= 5 && r <= 13) {
+                        } else if (r == 5) {
+                            isEmptySpace = true;
+                        } else if (r >= 6 && r <= 13) {
                             if (c == 5 || c == 6 || c == 19 || c == 20) {
                                 isEmptySpace = true;
                             }
@@ -430,11 +427,9 @@
 
     function toggleStagedAvailability(seatCode, baseStatus, btn) {
         if (stagedMap.has(seatCode)) {
-            // 이미 임시 변경 큐에 있으면 원래대로 되돌림
             stagedMap.delete(seatCode);
             btn.classList.remove("staged");
         } else {
-            // AVAILABLE('Y') -> 'N', BLOCKED('N') -> 'Y'
             const nextUsable = (baseStatus === "AVAILABLE") ? "N" : "Y";
             stagedMap.set(seatCode, {
                 seatCode: seatCode,

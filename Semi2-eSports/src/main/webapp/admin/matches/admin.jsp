@@ -94,7 +94,7 @@
 
     <div class="header">
         <h1><span class="badge">ADMIN</span>Semi2 eSports 관리자 페이지</h1>
-        <a href="index.jsp">[ 메인 화면으로 돌아가기 ]</a>
+       <a href="<%= request.getContextPath() %>/index.jsp">[ 메인 화면으로 돌아가기 ]</a>
     </div>
 
     <div class="box">
