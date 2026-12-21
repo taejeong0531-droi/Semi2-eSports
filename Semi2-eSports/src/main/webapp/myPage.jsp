@@ -168,9 +168,7 @@
         </section>
     </main>
 
-    <footer class="common-footer">
-        &copy; 2026 Semi2 eSports. All rights reserved.
-    </footer>
+    <%@include file="/footer.jsp" %>
 
 </body>
 </html>

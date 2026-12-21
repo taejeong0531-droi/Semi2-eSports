@@ -14,7 +14,23 @@
 <head>
 <meta charset="UTF-8">
 <title>Semi2 eSports</title>
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
+
 <style>
+
+	.game-screen {
+        position: relative;
+        width: 1200px;
+        height: 675px;
+        margin: 20px auto;
+        border: 2px solid #444;
+        background-image: url('<%= request.getContextPath() %>/img/banner/v5.jpg') !important;
+        background-size: cover;
+        background-position: center;
+        overflow: hidden;
+    }
+    
     * {
         margin: 0;
         padding: 0;
@@ -30,19 +46,6 @@
     a {
         text-decoration: none;
         color: white;
-    }
-
-    /* 전체 게임 화면 느낌의 메인 컨테이너 (배경에 v5.jpg) */
-    .game-screen {
-        position: relative;
-        width: 1200px;
-        height: 675px;
-        margin: 20px auto;
-        border: 2px solid #444;
-        background-image: url('<%= request.getContextPath() %>/img/v5.jpg');
-        background-size: cover;
-        background-position: center;
-        overflow: hidden;
     }
 
     .overlay {
@@ -239,8 +242,7 @@
         background-color: #1565c0;
     }
 </style>
-<link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
-<link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
+
 </head>
 <body>
 
@@ -286,16 +288,16 @@
 
         <!-- 3. 왼쪽 메뉴 -->
         <div class="ui-box menu-area">
-            <a href="matchList.jsp">대회 / 경기 일정</a>
-            <a href="teamList.jsp">팀 / 순위표</a>
-            <a href="seatReserve.jsp">관람석 예매</a>
+            <a href="/Semi2-eSports/game/MatchSchedule.jsp">대회 / 경기 일정</a>
+            <a href="/Semi2-eSports/ranking/ranking.jsp">팀 / 순위표</a>
+            <a href="seatSelect.jsp">관람석 예매</a>
             <a href="board/boardList.jsp">커뮤니티 게시판</a>
 
         </div>
 
         <!-- 4. 오른쪽 배너 (3초마다 자동 변경) -->
         <div class="ui-box banner-area">
-            <img id="slideImg" src="<%= request.getContextPath() %>/img/banner1.jpg" alt="일정 배너">
+            <img id="slideImg" src="<%= request.getContextPath() %>/img/banner/banner1.jpg" alt="일정 배너">
             <div class="banner-label" id="slideText">2026 스프링 결승전 안내</div>
         </div>
     </div>
@@ -303,10 +305,10 @@
     <script>
         var ctx = '<%= request.getContextPath() %>';
         var banners = [
-            { img: ctx + '/img/banner1.jpg', text: '2026 스프링 결승전 안내' },
-            { img: ctx + '/img/banner2.jpg', text: '4강 1경기 (T1 vs GEN)' },
-            { img: ctx + '/img/banner3.jpg', text: '4강 2경기 (HLE vs DK)' },
-            { img: ctx + '/img/banner4.jpg', text: 'T1 월드 챔피언십 우승 기념' }
+            { img: ctx + '/img/banner/banner1.jpg', text: '2026 스프링 결승전 안내' },
+            { img: ctx + '/img/banner/banner2.jpg', text: '4강 1경기 (T1 vs GEN)' },
+            { img: ctx + '/img/banner/banner3.jpg', text: '4강 2경기 (HLE vs DK)' },
+            { img: ctx + '/img/banner/banner4.jpg', text: 'T1 월드 챔피언십 우승 기념' }
         ];
         var idx = 0;
 
