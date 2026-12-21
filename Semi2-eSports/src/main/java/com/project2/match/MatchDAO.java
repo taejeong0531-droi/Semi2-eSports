@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
-import java.util.List;
 
 public class MatchDAO {
 	Connection conn;
@@ -12,10 +11,19 @@ public class MatchDAO {
 	ResultSet rs;
 
 	public MatchDAO() {
-		// TODO Auto-generated constructor stub
+	}
+	
+	private void close() {
+		try {
+			if (rs != null) rs.close();
+			if (ps != null) ps.close();
+			if (conn != null) conn.close();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 
-	/**일정 추가*/
+	/** 일정 추가 */
 	public int MatchAdd(MatchDTO dto) {
 		try {
 			conn = com.project2.db.Project2DB.getConn();
@@ -35,159 +43,178 @@ public class MatchDAO {
 			ps.setString(6, dto.getRoundName());
 			ps.setInt(7, dto.getBestOf());
 
-			int count = ps.executeUpdate();
-			return count;
-
+			return ps.executeUpdate();
 		} catch (Exception e) {
 			e.printStackTrace();
 			return -1;
 		} finally {
-			try {
-				if (ps != null) ps.close();
-				if (conn != null) conn.close();
-			} catch (Exception e2) {
-				e2.printStackTrace();
-			}
+			close();
 		}
 	}
 
-	/**경기일정 전체 조회*/
+	/** 경기일정 전체 조회 */
 	public ArrayList<MatchDTO> MatchList() {
-		try {
-			conn = com.project2.db.Project2DB.getConn();		
-			String sql = "SELECT m.MATCH_IDX, g.GAME_NAME, v.VENUE_NAME,t1.TEAM_NAME AS TEAM1_NAME, t2.TEAM_NAME AS TEAM2_NAME, "
-					+ "m.MATCH_DATE,m.ROUND_NAME,m.BEST_OF,m.TEAM1_SCORE,m.TEAM2_SCORE, m.STATUS "
-					+ "FROM MATCH_SCHEDULE m "
-					+ "JOIN GAME g  ON m.GAME_IDX  = g.GAME_IDX "
-					+ "JOIN VENUE v ON m.VENUE_IDX = v.VENUE_IDX "
-					+ "JOIN TEAM t1 ON m.TEAM1_IDX = t1.TEAM_IDX "
-					+ "JOIN TEAM t2 ON m.TEAM2_IDX = t2.TEAM_IDX "
-					+ "ORDER BY m.MATCH_DATE DESC";
-			ps = conn.prepareStatement(sql);
-			rs = ps.executeQuery();
-
-			ArrayList<MatchDTO> arr = new ArrayList<MatchDTO>();
-			while (rs.next()) {
-				MatchDTO dto = new MatchDTO();
-				dto.setMatchIdx(rs.getInt("MATCH_IDX"));
-				dto.setGameName(rs.getString("GAME_NAME"));
-				dto.setVenueName(rs.getString("VENUE_NAME"));
-				dto.setTeam1Name(rs.getString("TEAM1_NAME"));
-				dto.setTeam2Name(rs.getString("TEAM2_NAME"));
-				dto.setMatchDate(rs.getTimestamp("MATCH_DATE"));
-				dto.setRoundName(rs.getString("ROUND_NAME"));
-				dto.setBestOf(rs.getInt("BEST_OF"));
-				dto.setTeam1Score(rs.getInt("TEAM1_SCORE"));
-				dto.setTeam2Score(rs.getInt("TEAM2_SCORE"));
-				dto.setStatus(rs.getString("STATUS"));
-				arr.add(dto);
-			}
-			
-			return arr;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return null;
-		} finally {
-			try {
-				if (rs != null) rs.close();
-				if (ps != null) ps.close();
-				if (conn != null) conn.close();
-			} catch (Exception e2) {
-				e2.printStackTrace();
-			}
-		}
-
-	}
-	/**경기일정 선택 조회*/ 
-	public ArrayList<MatchDTO> MatchSearch(String searchType, String keyword) {
-	   
-
-	    String sql =
-	        "SELECT m.MATCH_ID, m.MATCH_DATE, m.MATCH_TIME, m.STATUS, " +
-	        "       g.GAME_NAME, v.VENUE_NAME, " +
-	        "       t1.TEAM_NAME AS TEAM1_NAME, t2.TEAM_NAME AS TEAM2_NAME " +
-	        "FROM MATCH_SCHEDULE m " +
-	        "LEFT JOIN GAME g ON m.GAME_ID = g.GAME_ID " +
-	        "LEFT JOIN VENUE v ON m.VENUE_ID = v.VENUE_ID " +
-	        "LEFT JOIN TEAM t1 ON m.TEAM1_ID = t1.TEAM_ID " +
-	        "LEFT JOIN TEAM t2 ON m.TEAM2_ID = t2.TEAM_ID " +
-	        "WHERE 1=1 ";
-	  
-	    boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
-
-	    if (hasKeyword) {
-	        if ("game".equals(searchType)) {
-	            sql += "AND g.GAME_NAME LIKE ? ";
-	        } else if ("venue".equals(searchType)) {
-	            sql += "AND v.VENUE_NAME LIKE ? ";
-	        } else if ("team".equals(searchType)) {
-	            sql += "AND (t1.TEAM_NAME LIKE ? OR t2.TEAM_NAME LIKE ?) ";
-	        } else {
-	            sql += "AND (g.GAME_NAME LIKE ? OR v.VENUE_NAME LIKE ? " +
-	                   "OR t1.TEAM_NAME LIKE ? OR t2.TEAM_NAME LIKE ?) ";
-	        }
-	    }
-
-	    sql += "ORDER BY m.MATCH_DATE DESC, m.MATCH_TIME DESC";
 
 		ArrayList<MatchDTO> arr = new ArrayList<MatchDTO>();
-	    try {
-	    		conn = com.project2.db.Project2DB.getConn();	
-	    		ps=conn.prepareStatement(sql);
 
-	        int idx = 1;
-	        if (hasKeyword) {
-	            String pattern = "%" + keyword.trim() + "%";
-	            if ("game".equals(searchType) || "venue".equals(searchType)) {
-	            	ps.setString(idx++, pattern);
-	            } else if ("team".equals(searchType)) {
-	            	ps.setString(idx++, pattern);
-	            	ps.setString(idx++, pattern);
-	            } else {
-	            	ps.setString(idx++, pattern);
-	            	ps.setString(idx++, pattern);
-	                ps.setString(idx++, pattern);
-	                ps.setString(idx++, pattern);
-	            }
-	        }
-
-	        try (ResultSet rs = ps.executeQuery()) {
-	            while (rs.next()) {
-	                MatchDTO dto = new MatchDTO();
-	                // 실제 MatchDTO setter에 맞게 채우기
-	                arr.add(dto);
-	            }
-	        }
-	    } catch (Exception e) {
-	        e.printStackTrace();
-	    }
-
-	    return arr;
-	}
-
-	
-	
-	
-	
-	/**경기일정 업데이트*/ //쿼리 수정필요
-	public int MatchUpdate(MatchDTO dto) {
-
-
-		String sql = "Update m.MATCH_IDX, g.GAME_NAME, v.VENUE_NAME, "
-				+ "t1.TEAM_NAME AS TEAM1_NAME, t2.TEAM_NAME AS TEAM2_NAME, "
-				+ "m.MATCH_DATE, m.ROUND_NAME, m.BEST_OF, "
-				+ "m.TEAM1_SCORE, m.TEAM2_SCORE, m.STATUS "
-				+ "FROM MATCH_SCHEDULE m "
-				+ "JOIN GAME g  ON m.GAME_IDX  = g.GAME_IDX "
-				+ "JOIN VENUE v ON m.VENUE_IDX = v.VENUE_IDX "
-				+ "JOIN TEAM t1 ON m.TEAM1_IDX = t1.TEAM_IDX "
-				+ "JOIN TEAM t2 ON m.TEAM2_IDX = t2.TEAM_IDX "
-				+ "WHERE " + dto.getMatchIdx() + " LIKE ? "
-				+ "ORDER BY m.MATCH_DATE DESC";
+		String sql = "SELECT m.match_idx, m.game_idx, m.venue_idx, m.team1_idx, m.team2_idx, "
+		        + "       m.match_date, m.round_name, m.best_of, "
+		        + "       m.team1_score, m.team2_score, m.status, "
+		        + "       g.game_name, v.venue_name, "
+		        + "       t1.team_name AS team1_name, t2.team_name AS team2_name "
+		        + "FROM MATCH_SCHEDULE m "
+		        + "LEFT JOIN GAME g  ON m.game_idx  = g.game_idx "
+		        + "LEFT JOIN VENUE v ON m.venue_idx = v.venue_idx "
+		        + "LEFT JOIN TEAM t1 ON m.team1_idx = t1.team_idx "
+		        + "LEFT JOIN TEAM t2 ON m.team2_idx = t2.team_idx "
+		        + "ORDER BY m.match_date DESC, m.match_idx DESC";
 
 		try {
 			conn = com.project2.db.Project2DB.getConn();
 			ps = conn.prepareStatement(sql);
+			rs = ps.executeQuery();
+
+			while (rs.next()) {
+				MatchDTO dto = new MatchDTO();
+			    dto.setMatchIdx(rs.getInt("match_idx"));
+			    dto.setGameName(rs.getString("game_name"));
+			    dto.setVenueName(rs.getString("venue_name"));
+			    dto.setTeam1Name(rs.getString("team1_name"));
+			    dto.setTeam2Name(rs.getString("team2_name"));
+			    dto.setMatchDate(rs.getTimestamp("match_date"));
+			    dto.setRoundName(rs.getString("round_name"));
+			    dto.setBestOf(rs.getInt("best_of"));
+			    dto.setTeam1Score(rs.getInt("team1_score"));
+			    dto.setTeam2Score(rs.getInt("team2_score"));
+			    dto.setStatus(rs.getString("status"));
+
+				arr.add(dto);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			close();
+		}
+
+		return arr;
+	}
+
+	/** 경기일정 선택 조회 */
+	public ArrayList<MatchDTO> MatchSearch(String searchType, String keyword) {
+		ArrayList<MatchDTO> arr = new ArrayList<MatchDTO>();
+
+		StringBuilder sql = new StringBuilder(
+			"SELECT m.match_idx, m.match_date, m.round_name, m.best_of, " +
+			"       m.team1_score, m.team2_score, m.status, " +
+			"       g.game_name, v.venue_name, " +
+			"       t1.team_name AS team1_name, t2.team_name AS team2_name " +
+			"FROM MATCH_SCHEDULE m " +
+			"LEFT JOIN GAME g  ON m.game_idx  = g.game_idx " +
+			"LEFT JOIN VENUE v ON m.venue_idx = v.venue_idx " +
+			"LEFT JOIN TEAM t1 ON m.team1_idx = t1.team_idx " +
+			"LEFT JOIN TEAM t2 ON m.team2_idx = t2.team_idx " +
+			"WHERE 1=1 "
+		);
+
+		String type = (searchType == null) ? "" : searchType.trim();
+		boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+		String sqlplus = null;
+
+		if (hasKeyword) {
+			switch (type) {
+				case "MATCH_IDX":
+					sqlplus = "AND TO_CHAR(m.match_idx) LIKE ? ";
+					break;
+				case "GAME_NAME":
+					sqlplus = "AND g.game_name LIKE ? ";
+					break;
+				case "VENUE_NAME":
+					sqlplus = "AND v.venue_name LIKE ? ";
+					break;
+				case "TEAM1_NAME":
+					sqlplus = "AND t1.team_name LIKE ? ";
+					break;
+				case "TEAM2_NAME":
+					sqlplus = "AND t2.team_name LIKE ? ";
+					break;
+				case "MATCH_DATE":
+					sqlplus = "AND TO_CHAR(m.match_date, 'YYYY-MM-DD') LIKE ? ";
+					break;
+				case "ROUND_NAME":
+					sqlplus = "AND m.round_name LIKE ? ";
+					break;
+				case "BEST_OF":
+					sqlplus = "AND TO_CHAR(m.best_of) LIKE ? ";
+					break;
+				case "TEAM1_SCORE":
+					sqlplus = "AND TO_CHAR(m.team1_score) LIKE ? ";
+					break;
+				case "TEAM2_SCORE":
+					sqlplus = "AND TO_CHAR(m.team2_score) LIKE ? ";
+					break;
+				case "STATUS":
+					sqlplus = "AND m.status LIKE ? ";
+					break;
+			}
+		}
+
+		if (sqlplus != null) {
+			sql.append(sqlplus);
+		}
+		sql.append("ORDER BY m.match_date DESC, m.match_idx DESC");
+
+		try {
+			conn = com.project2.db.Project2DB.getConn();
+			ps = conn.prepareStatement(sql.toString());
+
+			if (sqlplus != null) {
+				ps.setString(1, "%" + keyword.trim() + "%");
+			}
+
+			rs = ps.executeQuery();
+			while (rs.next()) {
+				MatchDTO dto = new MatchDTO();
+			    dto.setMatchIdx(rs.getInt("match_idx"));
+			    dto.setGameName(rs.getString("game_name"));
+			    dto.setVenueName(rs.getString("venue_name"));
+			    dto.setTeam1Name(rs.getString("team1_name"));
+			    dto.setTeam2Name(rs.getString("team2_name"));
+			    dto.setMatchDate(rs.getTimestamp("match_date"));
+			    dto.setRoundName(rs.getString("round_name"));
+			    dto.setBestOf(rs.getInt("best_of"));
+			    dto.setTeam1Score(rs.getInt("team1_score"));
+			    dto.setTeam2Score(rs.getInt("team2_score"));
+			    dto.setStatus(rs.getString("status"));
+
+				arr.add(dto);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			close();
+		}
+
+		return arr;
+	}
+	
+
+	/** 경기일정 업데이트 */
+	public int MatchUpdate(MatchDTO dto) {
+		String sql = "UPDATE MATCH_SCHEDULE SET "
+		        + "    game_idx = ?, "
+		        + "    venue_idx = ?, "
+		        + "    team1_idx = ?, "
+		        + "    team2_idx = ?, "
+		        + "    match_date = ?, "
+		        + "    round_name = ?, "
+		        + "    best_of = ?, "
+		        + "    team1_score = ?, "
+		        + "    team2_score = ?, "
+		        + "    status = ? "
+		        + "WHERE match_idx = ?";
+
+		try {
+			conn = com.project2.db.Project2DB.getConn();
 			ps = conn.prepareStatement(sql);
 			ps.setInt(1, dto.getGameIdx());
 			ps.setInt(2, dto.getVenueIdx());
@@ -196,19 +223,43 @@ public class MatchDAO {
 			ps.setTimestamp(5, dto.getMatchDate());
 			ps.setString(6, dto.getRoundName());
 			ps.setInt(7, dto.getBestOf());
-			int count=ps.executeUpdate();
-			return count;
+			ps.setInt(8, dto.getTeam1Score());
+			ps.setInt(9, dto.getTeam2Score());
+			ps.setString(10, dto.getStatus());
+			ps.setInt(11, dto.getMatchIdx());
+
+			return ps.executeUpdate();
 		} catch (Exception e) {
 			e.printStackTrace();
 			return -1;
 		} finally {
-			try {
-				if (ps != null) ps.close();
-				if (conn != null) conn.close();
-			} catch (Exception e2) {
-				e2.printStackTrace();
-			}
+			close();
 		}
 	}
+	
+	public int MatchDel(int matchIdx) {
+		try {
+			conn=com.project2.db.Project2DB.getConn();
+			String sql="delete from match_schedule where match_idx=?";
+			ps=conn.prepareStatement(sql);
+			ps.setInt(1, matchIdx);
+			int count=ps.executeUpdate();
+			return count;
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			return -1;
+		}finally {
+			close();
+		}
+		
+		
+		
+		
+	}
+
+	
+	
+	
 
 }

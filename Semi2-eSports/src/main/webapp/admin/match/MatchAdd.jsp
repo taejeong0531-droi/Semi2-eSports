@@ -9,7 +9,6 @@
 <head>
 <meta charset="UTF-8">
 <title>MatchAdd</title>
-</head>
 <script>
 function check() {
 	var fm = document.fm;
@@ -29,6 +28,7 @@ function check() {
 		fm.venueIdx.focus();
 		return false;
 	}
+
 	if (!roundName) {
 		alert("라운드를 입력해 주세요.");
 		fm.roundName.focus();
@@ -44,7 +44,6 @@ function check() {
 		fm.time.focus();
 		return false;
 	}
-	
 
 	if (fm.team1Idx.value === fm.team2Idx.value) {
 		var firstOk = confirm("1팀과 2팀이 동일합니다. 정말 같은 팀 경기로 등록하시겠습니까?");
@@ -62,15 +61,13 @@ function check() {
 		sameTeamConfirmed.value = "Y";
 	}
 	return true;
-	
-	
 }
-
 </script>
+</head>
 <body>
 	<section>
 		<article>
-		<form name="fm" action="MatchAdd_ok.jsp"  onsubmit="return check()">
+		<form name="fm" action="MatchAdd_ok.jsp" method="post" onsubmit="return check()">
 		<input type="hidden" name="sameTeamConfirmed" value="N"><!-- 1,2팀 같다고 했을떄 2차 확인 -->
 			<fieldset>
 				<legend>MatchAdd</legend>
@@ -88,27 +85,33 @@ function check() {
 					<tr> 
 						<td>경기장 선택: </td>
 						<td>
-							<select name="vanueIdx">
+							<select name="venueIdx">
 								<option value="1">롤파크(LoL PARK)</option>
 								<option value="2">잠실 비타500 콜로세움</option>
 							</select>
 						</td>
 					</tr>
+					<%
+						ArrayList<TeamDTO> arr = teamdao.TeamNameList();
+					%>
 					<tr>
 						<td>1팀 :</td>
 						<td>
 							<select name="team1Idx">
-						<%
-							ArrayList<TeamDTO> arr=teamdao.TeamNameList();
-							if(arr != null){
-								for(int i=0;i<arr.size();i++){
-								%>
-									<option value="<%=arr.get(i).getTeam_idx() %>"><%=arr.get(i).getTeam_name() %></option>
-								<%
+							<%
+								if (arr != null && !arr.equals("")) {
+									for (int i = 0; i < arr.size(); i++) {
+							%>
+										<option value="<%= arr.get(i).getTeam_idx() %>"><%= arr.get(i).getTeam_name() %></option>
+							<%
+									}
+								} else {
+							%>
+									<option value="0">팀 없음</option>
+							<%
 								}
-							}
-						%>
-						</select>
+							%>
+							</select>
 						</td>
 					</tr>
 					<tr>
@@ -116,32 +119,29 @@ function check() {
 						<td>
 							<select name="team2Idx">
 							<%
-							if(arr!=null){
-								for(int i=0;i<arr.size();i++){
-								%>
-									<option value="<%=arr.get(i).getTeam_idx() %>"><%=arr.get(i).getTeam_name() %></option>
-								<%
+								if (arr != null && !arr.equals("")) {
+									for (int i = 0; i < arr.size(); i++) {
+							%>
+										<option value="<%= arr.get(i).getTeam_idx() %>"><%= arr.get(i).getTeam_name() %></option>
+							<%
+									}
+								} else {
+							%>
+									<option value="0">팀 없음</option>
+							<%
 								}
-							}
-						%>
+							%>
 							</select>
 						</td>
 					</tr>
 					<tr>
 						<td>경기 일자 :</td>
-						
-						<td>
-							<input type="date" name="date">
-							
-						</td>
+						<td><input type="date" name="date"></td>
 					</tr>
 					<tr>
 						<td>경기 시간 :</td>
-						<td>
-							<input type="time" name="time" step="300">
-						</td>
-					</tr> 
-
+						<td><input type="time" name="time" step="300"></td>
+					</tr>
 					<tr>
 						<td>라운드 선택 :</td>
 						<td>
@@ -160,7 +160,7 @@ function check() {
 						<td>
 							<select name="bestOf">
 								<option value="1">1</option>
-								<option value="3">3</option>
+								<option value="3" selected="selected">3</option>
 								<option value="5">5</option>
 							</select>
 						</td>
