@@ -43,22 +43,23 @@ public class TeamDAO {
 		}
 		
 	}
-	/**팀 목록출력*/
-	public ArrayList<TeamDTO> TeamNameList() { //다음에 teamlist로 업그레이드 필요
+	/** 팀 목록출력 */
+	public ArrayList<TeamDTO> TeamNameList() {
+		ArrayList<TeamDTO> arr = new ArrayList<TeamDTO>();
 
 		try {
-			conn = com.project2.db.Project2DB.getConn();		
-			String sql = "select team_name from team";
+			conn = com.project2.db.Project2DB.getConn();
+			String sql = "SELECT team_idx, team_name FROM team ORDER BY team_idx";
 			ps = conn.prepareStatement(sql);
 			rs = ps.executeQuery();
 
-			ArrayList<TeamDTO> arr = new ArrayList<TeamDTO>();
 			while (rs.next()) {
 				TeamDTO dto = new TeamDTO();
+				dto.setTeam_idx(rs.getInt("team_idx"));
 				dto.setTeam_name(rs.getString("team_name"));
 				arr.add(dto);
 			}
-			
+
 			return arr;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -72,8 +73,8 @@ public class TeamDAO {
 				e2.printStackTrace();
 			}
 		}
-
 	}
+
 	
 
 	

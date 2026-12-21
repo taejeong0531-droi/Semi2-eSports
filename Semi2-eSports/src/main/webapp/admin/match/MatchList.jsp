@@ -4,7 +4,7 @@
 <jsp:useBean id="matdao" class="com.project2.match.MatchDAO" scope="page" />
 <%@ page import="com.project2.match.*" %>
 <%
-	request.setCharacterEncoding("UTF-8");
+	request.setCharacterEncoding("UTF-8");	
 
 	String mode = request.getParameter("mode");
 	if (mode == null || mode.trim().isEmpty()) {//mode 기본값설정
@@ -33,12 +33,12 @@
 		<fieldset>
 			<legend>
 				<select onchange="location.href = this.value;">
-					<option value="MatchList.jsp?mode=all" <%= "all".equals(mode) ? "selected" : "" %>>전체 목록 보기</option>
-					<option value="MatchList.jsp?mode=search" <%= "search".equals(mode) ? "selected" : "" %>>검색 하기</option>
+					<option value="Match.jsp?mode=all" <%= "all".equals(mode) ? "selected" : "" %>>전체 목록 보기</option>
+					<option value="Match.jsp?mode=search" <%= "search".equals(mode) ? "selected" : "" %>>검색 하기</option>
 				</select>
 			</legend>
 
-			<form name="fm" action="MatchList.jsp" method="get">
+			<form name="fm" action="Match.jsp" method="get">
 				<input type="hidden" name="mode" value="search">
 				<table border="1">
 					<% if ("search".equals(mode)) { %>
@@ -59,7 +59,7 @@
 							</select>
 							<input type="text" name="searchText" size="25" value="<%= searchText %>">
 							<input type="submit" value="검색하기">
-							<a href="MatchList.jsp?mode=all">초기화</a>
+							<a href="Match.jsp?mode=all">초기화</a>
 						</td>
 					</tr>
 					<% } %>
