@@ -112,17 +112,7 @@ public class MatchDAO {
 	        "LEFT JOIN TEAM t1 ON m.TEAM1_ID = t1.TEAM_ID " +
 	        "LEFT JOIN TEAM t2 ON m.TEAM2_ID = t2.TEAM_ID " +
 	        "WHERE 1=1 ";
-	    <th>MATCH_IDX</th>
-		<th>GAME_NAME</th>
-		<th>VENUE_NAME</th>
-		<th>TEAM1_NAME</th>
-		<th>TEAM2_NAME</th>
-		<th>MATCH_DATE</th>
-		<th>ROUND_NAME</th>
-		<th>BEST_OF</th>
-		<th>TEAM1_SCORE</th>
-		<th>TEAM2_SCORE</th>
-		<th>STATUS</th>
+	  
 	    boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
 
 	    if (hasKeyword) {
