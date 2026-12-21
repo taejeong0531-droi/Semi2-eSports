@@ -1,8 +1,7 @@
 package com.project2.team;
 import java.sql.*;
-import java.util.ArrayList;
+import java.util.*;
 
-import com.project2.match.MatchDTO;
 
 public class TeamDAO {
 	Connection conn;
@@ -47,7 +46,7 @@ public class TeamDAO {
 	public ArrayList<TeamDTO> TeamNameList() { //다음에 teamlist로 업그레이드 필요
 
 		try {
-			conn = com.project2.db.Project2DB.getConn();		
+			conn = com.project2.db.Project2DB.getConn();
 			String sql = "select team_name from team";
 			ps = conn.prepareStatement(sql);
 			rs = ps.executeQuery();

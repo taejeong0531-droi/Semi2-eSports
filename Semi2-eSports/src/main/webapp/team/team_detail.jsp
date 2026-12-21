@@ -1,323 +1,326 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
-<%@ page import="java.util.*" %>
-<%@ page import="com.project2.team.*" %>
-<%@ page import="com.project2.matchresult.*" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<%
-    int teamIdx = 1;
-    try {
-        String p = request.getParameter("team_idx");
-        if (p != null && !p.isEmpty()) teamIdx = Integer.parseInt(p);
-    } catch (NumberFormatException ignored) {}
-
-    String gameIdxParam = request.getParameter("gameIdx");
-    int gameIdx = (gameIdxParam != null && !gameIdxParam.isEmpty())
-            ? Integer.parseInt(gameIdxParam) : 1;
-
-    // 랭킹에서 넘어온 순위/점수(없으면 기본값 또는 DB 조회로 대체)
-    String rankParam = request.getParameter("rank");
-    String scoreParam = request.getParameter("score");
-
-    List<TeamDTO> teamList = new ArrayList<>();
-    MatchResultDAO dao = new MatchResultDAO();
-    Map<Integer, int[]> statsMap = dao.getStatsByGame(gameIdx, teamList);
-
-    TeamDTO currentTeam = null;
-    int computedRank = 0;
-    for (int i = 0; i < teamList.size(); i++) {
-        if (teamList.get(i).getTeam_idx() == teamIdx) {
-            currentTeam = teamList.get(i);
-            computedRank = i + 1;
-            break;
-        }
-    }
-
-    int[] st = statsMap.get(teamIdx);
-    int wins = (st != null) ? st[0] : 0;
-    int score = (scoreParam != null && !scoreParam.isEmpty())
-            ? Integer.parseInt(scoreParam)
-            : ((st != null) ? st[1] : 0);
-
-    String displayRank = (rankParam != null && !rankParam.isEmpty())
-            ? rankParam
-            : (computedRank > 0 ? String.format("%02d", computedRank) : "--");
-
-    String teamName = (currentTeam != null) ? currentTeam.getTeam_name() : "Team #" + teamIdx;
-    String teamLogo = (currentTeam != null) ? currentTeam.getTeam_logo() : null;
-
-    // TODO: DB 테이블/DAO 연결 시 아래 샘플 리스트를 실제 조회 결과로 교체
-    List<String> formList = Arrays.asList("L", "W", "W", "L", "W");
-%>
-<html>
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<title><%= teamName %> - TEAM PROFILE</title>
-<style>
-    * { box-sizing: border-box; }
-    body {
-        margin: 0;
-        background: #0a090f;
-        color: #f4f3f8;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .wrap {
-        max-width: 480px;
-        margin: 0 auto;
-        padding: 18px 16px 36px;
-    }
-    .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 18px;
-        font-size: 12px;
-        letter-spacing: 0.08em;
-        color: #9a96ab;
-    }
-    .topbar a {
-        color: #e6e4ee;
-        text-decoration: none;
-        font-weight: 600;
-    }
-    .league-badge {
-        background: #221b36;
-        color: #b794f4;
-        padding: 5px 10px;
-        border-radius: 6px;
-        font-weight: 700;
-    }
-    .hero {
-        background: linear-gradient(145deg, #211734 0%, #141120 100%);
-        border: 1px solid #352754;
-        border-radius: 16px;
-        padding: 18px;
-        margin-bottom: 24px;
-    }
-    .hero-meta {
-        display: flex;
-        justify-content: space-between;
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        color: #b39ddb;
-        margin-bottom: 14px;
-    }
-    .hero-main {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 16px;
-    }
-    .logo-box {
-        width: 72px;
-        height: 72px;
-        border-radius: 14px;
-        background: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        flex-shrink: 0;
-    }
-    .logo-box img {
-        width: 58px;
-        height: 58px;
-        object-fit: contain;
-    }
-    .team-title {
-        margin: 0;
-        font-size: 22px;
-        font-weight: 800;
-        line-height: 1.2;
-    }
-    .team-sub {
-        margin-top: 4px;
-        font-size: 13px;
-        color: #b8b3c8;
-    }
-    .hero-foot {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-    }
-    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tag {
-        font-size: 11px;
-        padding: 5px 9px;
-        border-radius: 6px;
-        background: rgba(255,255,255,0.06);
-        color: #d6d1e6;
-    }
-    .score-box { text-align: right; }
-    .score-label { font-size: 10px; color: #9a96ab; display: block; }
-    .score-val { font-size: 24px; font-weight: 800; color: #c4b5fd; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Profile</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #0b0b12;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 0 16px 40px;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
 
-    .sec-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        margin: 22px 0 10px;
-    }
-    .sec-head h3 { margin: 0; font-size: 16px; }
-    .sec-head span { font-size: 11px; color: #8c879e; letter-spacing: 0.08em; }
+        /* 상단 헤더 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #1e1e2e;
+            margin-bottom: 20px;
+        }
+        .back-link {
+            color: #f3f4f6;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-title {
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+        .league-badge {
+            background-color: #1f1933;
+            color: #a78bfa;
+            border: 1px solid #3b2d63;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
 
-    .card {
-        background: #14131c;
-        border: 1px solid #242230;
-        border-radius: 14px;
-        overflow: hidden;
-    }
-    .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 13px 15px;
-        border-bottom: 1px solid #201e2b;
-        font-size: 14px;
-    }
-    .row:last-child { border-bottom: none; }
-    .muted { color: #8c879e; font-size: 12px; margin-right: 10px; }
-    .form-badges { display: flex; gap: 5px; }
-    .badge {
-        width: 22px;
-        height: 22px;
-        border-radius: 5px;
-        font-size: 11px;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .badge-w { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
-    .badge-l { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.35); }
+        /* 메인 히어로 카드 */
+        .hero-card {
+            background: linear-gradient(135deg, #1b142c 0%, #11101b 100%);
+            border: 1px solid #2a243d;
+            border-radius: 16px;
+            padding: 28px 24px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+        .hero-sub {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: #a78bfa;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .player-nick {
+            font-size: 46px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1.05;
+            margin-bottom: 14px;
+        }
+        .player-realname {
+            font-size: 18px;
+            color: #d1d5db;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .badge-group {
+            display: flex;
+            gap: 8px;
+        }
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: #262636;
+            color: #d1d5db;
+        }
+        .badge.pos {
+            background-color: #2d1f4e;
+            color: #c4b5fd;
+        }
+        .hero-deco {
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 150px;
+            height: 150px;
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .hero-deco-inner {
+            width: 46px;
+            height: 46px;
+            border: 2px solid rgba(167, 139, 250, 0.6);
+            box-shadow: 0 0 12px rgba(167, 139, 250, 0.35);
+        }
 
-    .role-pill {
-        font-size: 11px;
-        font-weight: 700;
-        padding: 4px 8px;
-        border-radius: 6px;
-        background: #231d35;
-        color: #c4b5fd;
-        margin-right: 8px;
-    }
-    .footer-note {
-        margin-top: 26px;
-        font-size: 11px;
-        color: #6d697d;
-        text-align: center;
-    }
-</style>
+        /* 섹션 공통 헤더 */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: 19px;
+            font-weight: 800;
+        }
+        .section-en {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: #8b5cf6;
+            font-weight: 600;
+        }
+
+        /* 지표 카드 3개 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background-color: #11111a;
+            border: 1px solid #222233;
+            border-radius: 12px;
+            padding: 16px 14px;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+        }
+        .stat-value.accent {
+            color: #a78bfa;
+        }
+
+        /* 선수 정보 리스트 박스 */
+        .info-box {
+            background-color: #11111a;
+            border: 1px solid #222233;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 18px;
+            border-bottom: 1px solid #1e1e2e;
+            font-size: 14px;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            color: #9ca3af;
+        }
+        .info-value {
+            font-weight: 700;
+            color: #f3f4f6;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .team-logo-box {
+            background-color: #ffffff;
+            color: #e11d48;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* 하단 요약 박스 */
+        .role-box {
+            background-color: #181426;
+            border: 1px solid #2d2547;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+        }
+        .role-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #a78bfa;
+            margin-bottom: 4px;
+        }
+        .role-desc {
+            font-size: 13px;
+            color: #9ca3af;
+            line-height: 1.4;
+        }
+
+        /* 푸터 */
+        .footer-note {
+            border-top: 1px solid #1e1e2e;
+            padding-top: 14px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+    </style>
 </head>
 <body>
-<div class="wrap">
-    <div class="topbar">
-        <a href="../ranking/ranking.jsp?gameIdx=<%= gameIdx %>">⇐ 랭킹</a>
-        <span>팀 프로파일</span>
-        <span class="league-badge">LCK</span>
-    </div>
+    <div class="container">
+        <!-- 상단 헤더 -->
+        <header class="top-bar">
+            <a href="../ranking/ranking.jsp" class="back-link">&larr; 팀 상세</a>
+            <span class="header-title">PLAYER PROFILE</span>
+            <span class="league-badge">LCK</span>
+        </header>
 
-    <section class="hero">
-        <div class="hero-meta">
-            <span>Team01 / KR</span>
-            <span>POWER RANK / <%= displayRank %></span>
-        </div>
-        <div class="hero-main">
-            <div class="logo-box">
-                <% if (teamLogo != null && !teamLogo.isEmpty()) { %>
-                    <img src="<%= teamLogo %>" alt="<%= teamName %>">
-                <% } else { %>
-                    <span style="color:#111;font-weight:800;"><%= teamIdx %></span>
-                <% } %>
+        <!-- 히어로 카드 -->
+        <section class="hero-card">
+            <div class="hero-sub">NEXUS / PLAYER &nbsp; 01</div>
+            <h1 class="player-nick">Doran</h1>
+            <div class="player-realname">최현준</div>
+            <div class="badge-group">
+                <span class="badge pos">TOP</span>
+                <span class="badge">KOR</span>
             </div>
-            <div>
-                <h1 class="team-title"><%= teamName %></h1>
-                <div class="team-sub">누적 승수: <%= wins %>승</div>
+            <div class="hero-deco">
+                <div class="hero-deco-inner"></div>
             </div>
-        </div>
-        <div class="hero-foot">
-            <div class="tags">
-                <span class="tag">KOR</span>
-                <span class="tag">LEAGUE OF LEGENDS</span>
-            </div>
-            <div class="score-box">
-                <span class="score-label">SCORE</span>
-                <span class="score-val"><%= score %></span>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- 최근 전적 -->
-    <div class="sec-head">
-        <h3>최근 전적</h3>
-        <span>RESULTS</span>
-    </div>
-    <div class="card">
-        <div class="row">
-            <div><strong>최근 5경기</strong> <span class="muted">· 집계 연동 전 예시</span></div>
-            <div class="form-badges">
-                <% for (String r : formList) { %>
-                    <span class="badge <%= "W".equals(r) ? "badge-w" : "badge-l" %>"><%= r %></span>
-                <% } %>
+        <!-- 선수 지표 -->
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">선수 지표</h2>
+                <span class="section-en">SAMPLE STATS</span>
             </div>
-        </div>
-        <div class="row">
-            <div><span class="muted">07.22</span> BNK FEARX</div>
-            <div><strong>2 : 0</strong> <span class="badge badge-w">W</span></div>
-        </div>
-        <div class="row">
-            <div><span class="muted">07.20</span> DN Freecs</div>
-            <div><strong>1 : 2</strong> <span class="badge badge-l">L</span></div>
-        </div>
-    </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">KDA</div>
+                    <div class="stat-value accent">4.2</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">CS / MIN</div>
+                    <div class="stat-value">8.1</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">킬 관여율</div>
+                    <div class="stat-value">63%</div>
+                </div>
+            </div>
+        </section>
 
-    <!-- 경기 일정 -->
-    <div class="sec-head">
-        <h3>경기 일정</h3>
-        <span>SCHEDULE</span>
-    </div>
-    <div class="card">
-        <div class="row">
-            <div><span class="muted">07.26</span> DRX</div>
-            <div style="color:#c4b5fd;font-weight:700;">17:00 KST</div>
-        </div>
-        <div class="row">
-            <div><span class="muted">07.29</span> KT Rolster</div>
-            <div style="color:#c4b5fd;font-weight:700;">19:00 KST</div>
-        </div>
-    </div>
+        <!-- 선수 정보 -->
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">선수 정보</h2>
+                <span class="section-en">PLAYER INFO</span>
+            </div>
+            <div class="info-box">
+                <div class="info-row">
+                    <span class="info-label">소속 팀</span>
+                    <a href="#" class="info-value">
+                        <span class="team-logo-box">T1</span>
+                        <span>T1 &rsaquo;</span>
+                    </a>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">포지션</span>
+                    <span class="info-value">탑</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">지역</span>
+                    <span class="info-value">대한민국</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">기준 시즌</span>
+                    <span class="info-value">2025 시즌 참고</span>
+                </div>
+            </div>
 
-    <!-- 선수 명단 -->
-    <div class="sec-head">
-        <h3>선수 명단</h3>
-        <span>ROSTER / 05</span>
-    </div>
-    <div class="card">
-        <div class="row">
-            <div><span class="muted">01</span> <strong>TOP</strong></div>
-            <div><span class="role-pill">TOP</span> &rsaquo;</div>
-        </div>
-        <div class="row">
-            <div><span class="muted">02</span> <strong>JGL</strong></div>
-            <div><span class="role-pill">JGL</span> &rsaquo;</div>
-        </div>
-        <div class="row">
-            <div><span class="muted">03</span> <strong>MID</strong></div>
-            <div><span class="role-pill">MID</span> &rsaquo;</div>
-        </div>
-        <div class="row">
-            <div><span class="muted">04</span> <strong>ADC</strong></div>
-            <div><span class="role-pill">ADC</span> &rsaquo;</div>
-        </div>
-        <div class="row">
-            <div><span class="muted">05</span> <strong>SUP</strong></div>
-            <div><span class="role-pill">SUP</span> &rsaquo;</div>
-        </div>
-    </div>
+            <div class="role-box">
+                <div class="role-title">포지션 한눈에 보기</div>
+                <div class="role-desc">사이드 라인을 맡고 한타에서 팀의 전방을 지원하는 포지션이에요.</div>
+            </div>
+        </section>
 
-    <p class="footer-note">//////////</p>
-    
- 
-</div>
+        <!-- 하단 안내 -->
+        <footer class="footer-note">
+            선수 지표는 예시이며 공식 기록이 아닙니다.
+        </footer>
+    </div>
 </body>
 </html>
