@@ -3,3 +3,4 @@ Servers/
 *.log
 *.dat
 .tmp0/
+.project
