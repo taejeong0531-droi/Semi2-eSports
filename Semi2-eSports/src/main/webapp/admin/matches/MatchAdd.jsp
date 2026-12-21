@@ -1,13 +1,14 @@
 <%@page import="java.util.ArrayList"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%@ page import="com.project2.team.*" %>
+<%@ page import="com.project2.team.TeamDTO" %>
 <jsp:useBean id="teamdao" class="com.project2.team.TeamDAO"></jsp:useBean>
+
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>AddMatch</title>
+<title>MatchAdd</title>
 </head>
 <script>
 function check() {
@@ -70,7 +71,7 @@ function check() {
 	<section>
 		<article>
 		<form name="fm" action="MatchAdd_ok.jsp"  onsubmit="return check()">
-		<input type="hidden" name="sameTeamConfirmed" value="N">
+		<input type="hidden" name="sameTeamConfirmed" value="N"><!-- 1,2팀 같다고 했을떄 2차 확인 -->
 			<fieldset>
 				<legend>MatchAdd</legend>
 				<table>
@@ -99,10 +100,12 @@ function check() {
 							<select name="team1Idx">
 						<%
 							ArrayList<TeamDTO> arr=teamdao.TeamNameList();
-							for(int i=0;i<arr.size();i++){
-							%>
-								<option value="<%=arr.get(i).getTeam_idx() %>"><%=arr.get(i).getTeam_name() %></option>
-							<%
+							if(arr != null){
+								for(int i=0;i<arr.size();i++){
+								%>
+									<option value="<%=arr.get(i).getTeam_idx() %>"><%=arr.get(i).getTeam_name() %></option>
+								<%
+								}
 							}
 						%>
 						</select>
@@ -113,10 +116,12 @@ function check() {
 						<td>
 							<select name="team2Idx">
 							<%
-							for(int i=0;i<arr.size();i++){
-							%>
-								<option value="<%=arr.get(i).getTeam_idx() %>"><%=arr.get(i).getTeam_name() %></option>
-							<%
+							if(arr!=null){
+								for(int i=0;i<arr.size();i++){
+								%>
+									<option value="<%=arr.get(i).getTeam_idx() %>"><%=arr.get(i).getTeam_name() %></option>
+								<%
+								}
 							}
 						%>
 							</select>
