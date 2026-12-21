@@ -105,7 +105,7 @@ public class BoardDAO {
     public int insertBoard(BoardDTO dto) {
         String sql =
             "INSERT INTO BOARD (BOARD_IDX, MEMBER_IDX, MATCH_IDX, CATEGORY, TITLE, CONTENT, HIT_CNT, REG_DATE) " +
-            "VALUES (BOARD_SEQ.NEXTVAL, ?, ?, ?, ?, ?, 0, SYSDATE)";
+            "VALUES (SEQ_BOARD.NEXTVAL, ?, ?, ?, ?, ?, 0, SYSDATE)";
 
         try (Connection conn = Project2DB.getConn();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {

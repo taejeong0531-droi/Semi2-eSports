@@ -46,15 +46,20 @@
 	}
 
 	String category = request.getParameter("category");
-	if (category == null || category.trim().isEmpty()) category = "CHEER";
+	if (category == null || category.trim().isEmpty()) {
+		category = "FREE";
+	}
 	category = category.trim().toUpperCase();
 
+	if (!"FREE".equals(category) && !"MATCH".equals(category) && !"NOTICE".equals(category)) {
+		category = "FREE";
+	}
 	if ("NOTICE".equals(category) && !"ADMIN".equalsIgnoreCase(loginRole)) {
-		category = "CHEER";
+		category = "FREE";
 	}
 
 	Integer matchIdx = null;
-	String matchIdxParam = request.getParameter("match_idx");
+	String matchIdxParam = request.getParameter("matchIdx");
 	if (matchIdxParam != null && !matchIdxParam.trim().isEmpty()) {
 		try {
 			int parsed = Integer.parseInt(matchIdxParam.trim());
@@ -77,11 +82,16 @@
 		return;
 	}
 
+	title = title.trim();
+	if (title.length() > 150) {
+		title = title.substring(0, 150);
+	}
+
 	BoardDTO dto = new BoardDTO();
 	dto.setMemberIdx(loginMemberIdx);
 	dto.setMatchIdx(matchIdx);
 	dto.setCategory(category);
-	dto.setTitle(title.trim());
+	dto.setTitle(title);
 	dto.setContent(content.trim());
 
 	int result = new BoardDAO().insertBoard(dto);
