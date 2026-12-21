@@ -42,7 +42,10 @@
 <title>게시판 목록</title>
 </head>
 <body>
-  <h2>게시판</h2>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <h2 style="margin:0;">게시판</h2>
+    <a href="../index.jsp">홈으로</a>
+  </div>
 
   <form action="boardList.jsp" method="get">
     <select name="category">

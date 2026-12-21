@@ -44,12 +44,12 @@
 
     <p>
       <label for="matchIdx">경기 번호 (선택)</label>
-      <input type="number" id="matchIdx" name="matchIdx" min="1" placeholder="예: 101">
+      <input type="number" id="matchIdx" name="matchIdx" min="1" placeholder="예: 1">
     </p>
 
     <p>
       <label for="title">제목</label><br>
-      <input type="text" id="title" name="title" required maxlength="200" style="width: 480px;">
+      <input type="text" id="title" name="title" required maxlength="150" style="width: 480px;">
     </p>
 
     <p>
