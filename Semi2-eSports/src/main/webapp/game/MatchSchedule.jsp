@@ -303,6 +303,7 @@ header nav {
 			<a href="#">리그</a>
 			<a href="#">팀/선수</a>
 			<a href="#">뉴스</a>
+			<a href="../ranking/ranking.jsp">랭킹</a>
 		</nav>
 	</div>
 	<div>
