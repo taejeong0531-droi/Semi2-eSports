@@ -1,3 +1,5 @@
+<%@page import="com.project2.matchresult.MatchResultDTO"%>
+<%@page import="java.util.regex.MatchResult"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ page import="java.sql.Timestamp" %>
@@ -100,9 +102,9 @@
 	matdto.setMatchDate(matchDate);
 	matdto.setRoundName(roundName);
 	matdto.setBestOf(bestOf);
-	matdto.setTeam1Score(team1Score);
-	matdto.setTeam2Score(team2Score);
+
 	matdto.setStatus((status == null || status.trim().isEmpty()) ? "예정" : status.trim());
+	
 
 	MatchDAO matdao = new MatchDAO();
 	int count = matdao.MatchUpdate(matdto);

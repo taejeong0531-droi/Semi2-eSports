@@ -367,7 +367,7 @@
                 <a href="matchList.jsp"><i class="bi bi-receipt me-1"></i>예매확인</a>
                 <a href="bbsList.jsp"><i class="bi bi-megaphone me-1"></i>공지사항</a>
             </div>
-
+            
             <!-- 3. 왼쪽 메뉴 -->
             <div class="ui-box menu-area list-group list-group-flush">
                 <a href="<%= ctx %>/game/MatchSchedule.jsp" class="list-group-item list-group-item-action">
