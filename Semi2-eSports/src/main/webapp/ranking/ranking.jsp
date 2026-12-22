@@ -8,6 +8,8 @@
 <head>
 <meta charset="UTF-8">
 <title>Insert title here</title>
+
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
 </head>
 <style>
     body {
@@ -50,6 +52,7 @@
     }
 </style>
 <body>
+<%@include file="../duoheader.jsp" %>
     <h2>1팀 / KR</h2>
     <div class="banner">
         <p class="lime">KOREA ESPORTS Ranking</p>

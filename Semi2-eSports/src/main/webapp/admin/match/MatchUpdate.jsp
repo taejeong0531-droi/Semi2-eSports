@@ -80,6 +80,7 @@ function check() {
 					<tr>
 						<td>매치IDX :</td>
 						<td><input type="text" name="matchIdx" size="4"></td>
+						<td><input type="submit" name="search"value="정보불러오기" ></td>
 					</tr>
 					<tr>
 						<td>게임종목 선택 :</td>
@@ -165,10 +166,21 @@ function check() {
 						</td>
 					</tr>
 					<tr>
+						<td>상태 :</td>
+						<td>
+							<select name="status">
+								<option value="예정">예정</option>
+								<option value="진행중">진행중</option>
+								<option value="종료">종료</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
 						<td colspan="2"><input type="submit" value="업데이트 하기"></td>
 					</tr>
 				</table>
 			</fieldset>
+			
 		</form>
 		</article>
 	</section>

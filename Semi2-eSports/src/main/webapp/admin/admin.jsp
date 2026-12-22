@@ -102,7 +102,7 @@
         <a href="/Semi2-eSports/admin/match/Match.jsp" class="menu-btn">대회 / 경기 관리</a>
         <a href="teamEquipManage.jsp" class="menu-btn">팀관리</a>
         <a href="reserveManage.jsp" class="menu-btn">좌석 예매 현황</a>
-        <a href="boardManage.jsp" class="menu-btn">커뮤니티 관리</a>
+        <a href="/Semi2-eSports/admin/board/boardManage.jsp" class="menu-btn">커뮤니티 관리</a>
     </div>
 
     <div class="box">

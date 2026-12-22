@@ -81,7 +81,7 @@
 						if ("search".equals(mode) && !searchText.trim().isEmpty()) {
 							arr = matdao.MatchSearch(searchType, searchText.trim()); 
 						} else {
-							arr = matdao.MatchList();
+							arr = matdao.MatchAllList();
 						}
 
 						if (arr != null && !arr.isEmpty()) {
