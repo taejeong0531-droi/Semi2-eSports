@@ -15,3 +15,17 @@
     int state = likeDAO.toggleLike(boardIdx, loginMemberIdx);
     response.sendRedirect("boardContent.jsp?boardIdx=" + boardIdx + "&likeState=" + state);
 %>
+<%
+    if (loginMemberIdx <= 0) {
+        String uri = request.getRequestURI();
+        String qs = request.getQueryString();
+        session.setAttribute("returnUrl", uri + (qs != null ? "?" + qs : ""));
+%>
+<script>
+  alert("로그인 후 이용할 수 있습니다.");
+  location.href = "<%= request.getContextPath() %>/member/login.jsp";
+</script>
+<%
+        return;
+    }
+%>

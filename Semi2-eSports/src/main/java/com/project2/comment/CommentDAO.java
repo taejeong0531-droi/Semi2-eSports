@@ -35,7 +35,7 @@ public class CommentDAO {
     public int insertComment(CommentDTO dto) {
         String sql =
             "INSERT INTO BOARD_COMMENT (COMMENT_IDX, BOARD_IDX, MEMBER_IDX, CONTENT, REG_DATE) " +
-            "VALUES (BOARD_COMMENT_SEQ.NEXTVAL, ?, ?, ?, SYSDATE)";
+            "VALUES (SEQ_COMMENT.NEXTVAL, ?, ?, ?, SYSDATE)";
         try (Connection conn = Project2DB.getConn();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, dto.getBoardIdx());
