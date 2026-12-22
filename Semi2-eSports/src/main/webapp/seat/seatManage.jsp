@@ -48,7 +48,7 @@
 <head>
 <meta charset="UTF-8">
 <title>관리자 좌석 관리 (seatManage)</title>
-<link rel="stylesheet" href="css/seat.css">
+<link rel="stylesheet" href="/Semi2-eSports/css/seat.css">
 <style>
 * { box-sizing: border-box; }
     body {

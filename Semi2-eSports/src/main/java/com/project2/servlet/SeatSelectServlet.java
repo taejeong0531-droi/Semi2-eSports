@@ -13,9 +13,8 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.project2.seat.seatDAO;
 
-@WebServlet("/seatSelect")
+@WebServlet("/seat/seatSelect")
 public class SeatSelectServlet extends HttpServlet {
-    private static final long serialVersionUID = 1L;
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -51,9 +50,7 @@ public class SeatSelectServlet extends HttpServlet {
         request.setAttribute("blockedSeats", blockedSeats);
         request.setAttribute("reservedSeats", reservedSeats);
 
-        System.out.println("blocked=" + blockedSeats.size() + ", reserved=" + reservedSeats.size());
-        
-        RequestDispatcher rd = request.getRequestDispatcher("/seatSelect.jsp");
+        RequestDispatcher rd = request.getRequestDispatcher("/seat/seatSelect.jsp");
         rd.forward(request, response);
     }
 }

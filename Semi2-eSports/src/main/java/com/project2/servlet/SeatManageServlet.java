@@ -47,7 +47,7 @@ public class SeatManageServlet extends HttpServlet {
         request.setAttribute("blockedSeats", blockedSeats);
         request.setAttribute("reservedSeats", reservedSeats);
 
-        RequestDispatcher rd = request.getRequestDispatcher("/seatManage.jsp");
+        RequestDispatcher rd = request.getRequestDispatcher("/Semi2-eSports/seat/seatManage.jsp");
         rd.forward(request, response);
     }
 }

@@ -290,7 +290,7 @@
         <div class="ui-box menu-area">
             <a href="/Semi2-eSports/game/MatchSchedule.jsp">대회 / 경기 일정</a>
             <a href="/Semi2-eSports/ranking/ranking.jsp">팀 / 순위표</a>
-            <a href="seatSelect.jsp">관람석 예매</a>
+            <a href="/Semi2-eSports/seat/matchSelect.jsp">관람석 예매</a>
             <a href="board/boardList.jsp">커뮤니티 게시판</a>
 
         </div>
