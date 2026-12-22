@@ -10,7 +10,7 @@ public class TeamDAO {
 	
 
 
-	//**IDX로 LCK 팀 불러오기**(미완성)
+	//**IDX로 LCK 팀 불러오기**
 	public TeamDAO() {
 		// TODO Auto-generated constructor stub
 	}
@@ -19,7 +19,7 @@ public class TeamDAO {
 		try {
 			TeamDTO dto = null;
 			conn = com.project2.db.Project2DB.getConn();
-			String sql = "select * from team where idx = ?";
+			String sql = "select * from team where team_idx = ?";
 			ps = conn.prepareStatement(sql);
 			ps.setInt(1, teamIdx);
 			rs = ps.executeQuery();
@@ -73,12 +73,4 @@ public class TeamDAO {
 			}
 		}
 	}
-
-	
-
-	
-	
-	
-	
-	
 }
