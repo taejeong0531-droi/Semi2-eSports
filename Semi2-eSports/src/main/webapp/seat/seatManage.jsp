@@ -1,8 +1,18 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.*" %>
+<%@ page import="java.util.*, com.project2.seat.seatDAO, com.project2.match.MatchDTO" %>
 <%
     // POST/GET 한글 파라미터 깨짐 방지
     request.setCharacterEncoding("UTF-8");
+
+	// 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
+	String game_idx = request.getParameter("game");
+	boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
+
+	List<MatchDTO> matchList = new ArrayList<>();
+	if (isGameSelected) {
+    	seatDAO dao = new seatDAO();
+	    matchList = dao.getMatchesByGame(Integer.parseInt(game_idx));
+	}
 
     // 1. 경기 번호(matchId) 결정
     // SeatManageServlet에서 request.setAttribute("matchId", ...)로 넘긴 값을 우선 사용하고,
@@ -278,18 +288,42 @@
     <div class="top-header">
         <h1>좌석 상태 및 예약 관리</h1>
         <div class="controls">
-            <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0; display:inline-flex; gap:8px;">
-                <select name="matchId" onchange="this.form.submit()">
-                    <option value="1" <%= "1".equals(matchId) ? "selected" : "" %>>1경기</option>
-                    <option value="2" <%= "2".equals(matchId) ? "selected" : "" %>>2경기</option>
-                    <option value="3" <%= "3".equals(matchId) ? "selected" : "" %>>3경기</option>
-                    <option value="9" <%= "9".equals(matchId) ? "selected" : "" %>>9경기</option>
-                </select>
-            </form>
+            <form method="get" action="<%= request.getContextPath() %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
+            <select id="game" name="game" onchange="this.form.submit()">
+            <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
+            <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
+            <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
+      	  	</select>
+      	  	</form>
+<!-- 2. 경기 일정 선택 폼 (DB 조회 결과 동적 출력 + 선택 즉시 조회) -->
+<div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
+    <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0;">
+        <input type="hidden" name="game" value="<%= (game_idx != null) ? game_idx : "" %>">
+        <select id="matchId" name="matchId" onchange="this.form.submit()" required>
+            <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
+            <%
+                if (matchList != null && !matchList.isEmpty()) {
+                    for (MatchDTO m : matchList) {
+                        String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
+                        String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
+                        boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
+            %>
+                        <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
+            <%
+                    }
+                } else if (isGameSelected) {
+            %>
+                    <option value="" disabled selected>등록된 경기 일정이 없습니다</option>
+            <%
+                }
+            %>
+        </select>
+    </form>
+</div>            
             <a href="<%= request.getContextPath() %>/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
-            <button type="button" class="btn-apply" id="topApplyBtn" onclick="submitSeatChanges()" disabled>
+            <!--<button type="button" class="btn-apply" id="topApplyBtn" onclick="submitSeatChanges()" disabled>
                 변경사항 적용 (<span id="topStagedCount">0</span>)
-            </button>
+            </button>-->
         </div>
     </div>
 

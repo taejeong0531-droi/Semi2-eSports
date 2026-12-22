@@ -195,7 +195,9 @@
             <div class="selected-info">
                 선택한 좌석: <span id="selectedSeatsText">없음</span>
             </div>
+            <div >
             <button type="submit" class="btn-submit" id="submitBtn" disabled>예매하기</button>
+            </div>
         </div>
     </form>
 </div>
