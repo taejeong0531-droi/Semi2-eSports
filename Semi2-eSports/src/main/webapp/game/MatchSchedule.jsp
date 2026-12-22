@@ -6,6 +6,7 @@
 <meta charset="UTF-8">
 <title>MatchSchedule.jsp</title>
 <style>
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
