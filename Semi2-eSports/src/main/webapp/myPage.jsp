@@ -25,6 +25,7 @@
 <meta charset="UTF-8">
 <title>Semi2 eSports - 마이페이지</title>
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
+
 <style>
     .profile-box {
         display: flex;
@@ -128,11 +129,11 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>1</td>
-                        <td class="text-left">T1 vs GEN (결승전)</td>
-                        <td>2026-12-28 17:00</td>
-                        <td>A열 12번</td>
-                        <td><span class="badge badge-blue">예매완료</span></td>
+                        <td></td>
+                        <td> </td>
+                        <td></td>
+                        <td></td>
+                        <td><span class="badge badge-blue"></span></td>
                         <td>
                             <button type="button" class="btn btn-danger btn-sm" onclick="if(confirm('예매를 취소하시겠습니까?')) location.href='reserveCancel.jsp?idx=1';">취소</button>
                         </td>
@@ -159,7 +160,7 @@
                 <tbody>
                     <tr>
                         <td>12</td>
-                        <td class="text-left"><a href="bbsView.jsp?idx=12">결승전 직관 후기 남깁니다!</a></td>
+                        <td class="text-left"><a href="bbsView.jsp?idx=12"></a></td>
                         <td>2026-12-19</td>
                         <td>42</td>
                     </tr>
