@@ -384,11 +384,31 @@
                 </a>
             </div>
 
-            <!-- 4. 오른쪽 배너 (3초마다 자동 변경) -->
-            <div class="ui-box banner-area">
-                <img id="slideImg" src="<%= ctx %>/img/banner/banner1.jpg" alt="일정 배너">
-                <div class="banner-label" id="slideText">2026 스프링 결승전 안내</div>
-            </div>
+        <!-- 2. 오른쪽 상단: 마이페이지 / 관리자 링크 -->
+        <div class="ui-box mypage-area">
+            <% if (isLogin) { %>
+                <a href="myPage.jsp">마이페이지</a>
+            <% } %>
+            <% if (isAdmin) { %>
+                <a href="<%= request.getContextPath() %>/admin/matches/admin.jsp" class="admin-link">관리자 페이지</a>
+            <% } %>
+            <a href="matchList.jsp">예매확인</a>
+            <a href="bbsList.jsp">공지사항</a>
+        </div>
+
+        <!-- 3. 왼쪽 메뉴 -->
+        <div class="ui-box menu-area">
+            <a href="/Semi2-eSports/game/MatchSchedule.jsp">대회 / 경기 일정</a>
+            <a href="/Semi2-eSports/ranking/ranking.jsp">팀 / 순위표</a>
+            <a href="/Semi2-eSports/seat/matchSelect.jsp">관람석 예매</a>
+            <a href="board/boardList.jsp">커뮤니티 게시판</a>
+
+        </div>
+
+        <!-- 4. 오른쪽 배너 (3초마다 자동 변경) -->
+        <div class="ui-box banner-area">
+            <img id="slideImg" src="<%= request.getContextPath() %>/img/banner/banner1.jpg" alt="일정 배너">
+            <div class="banner-label" id="slideText">2026 스프링 결승전 안내</div>
         </div>
     </div>
 

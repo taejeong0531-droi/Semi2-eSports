@@ -68,7 +68,7 @@ public class ReservationCreateServlet extends HttpServlet {
         String checkReservedSql =
                 "SELECT COUNT(*) FROM reservation WHERE match_idx = ? AND seat_idx = ?";
         String insertReservationSql =
-                "INSERT INTO reservation (reservation_id, match_idx, seat_idx, member_idx, reserved_at) " +
+                "INSERT INTO reservation (res_idx, match_idx, seat_idx, member_idx, res_at) " +
                 "VALUES (seq_reservation.NEXTVAL, ?, ?, ?, SYSDATE)";
 
         Connection conn = null;
@@ -125,7 +125,7 @@ public class ReservationCreateServlet extends HttpServlet {
 
             conn.commit();
             response.sendRedirect(
-                    request.getContextPath() + "/seatSelect?matchId=" + matchId + "&booked=1"
+                    request.getContextPath() + "/seat/seatSelect?matchId=" + matchId + "&booked=1"
             );
 
         } catch (Exception e) {
@@ -160,7 +160,7 @@ public class ReservationCreateServlet extends HttpServlet {
     ) throws IOException {
         String encoded = URLEncoder.encode(message, "UTF-8");
         response.sendRedirect(
-                request.getContextPath() + "/seatSelect?matchId=" + matchId + "&error=" + encoded
+                request.getContextPath() + "/seat/seatSelect?matchId=" + matchId + "&error=" + encoded
         );
     }
 }
