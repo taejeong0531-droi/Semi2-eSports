@@ -119,10 +119,10 @@
     <div class="edit-wrap">
         <div class="edit-header">
             <h2>회원정보 수정</h2>
-            <a href="<%= ctx %>/myPage.jsp">마이페이지로</a>
+            <a href="<%= ctx %>/member/myPage.jsp">마이페이지로</a>
         </div>
 
-        <form action="<%= ctx %>/memberEdit_ok.jsp" method="post">
+        <form action="<%= ctx %>/member/memberEdit_ok.jsp" method="post">
             <input type="hidden" name="memberIdx" value="<%= idx != null ? idx : "" %>">
 
             <div class="form-row">

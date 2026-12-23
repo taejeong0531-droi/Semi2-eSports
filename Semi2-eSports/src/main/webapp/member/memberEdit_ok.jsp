@@ -58,7 +58,7 @@
         if (updated) {
             session.setAttribute("nickname", trimmedName);
             session.setAttribute("userName", trimmedName);
-            out.println("<script>alert('회원정보가 수정되었습니다.'); location.href='" + ctx + "/myPage.jsp';</script>");
+            out.println("<script>alert('회원정보가 수정되었습니다.'); location.href='" + ctx + "/member/myPage.jsp';</script>");
         } else {
             out.println("<script>alert('현재 비밀번호가 일치하지 않거나 수정에 실패했습니다.'); history.back();</script>");
         }

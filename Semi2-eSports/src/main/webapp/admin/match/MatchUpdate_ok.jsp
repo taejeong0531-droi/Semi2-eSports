@@ -13,7 +13,7 @@
 %>
 	<script>
 		alert("matchIdx가 없습니다.");
-		location.href = "/Semi2-eSports/admin/matches/MatchList.jsp";
+		location.href = "/Semi2-eSports/admin/match/Match.jsp";
 	</script>
 <%
 		return;
@@ -38,7 +38,7 @@
 %>
 	<script>
 		alert("경기 날짜를 선택해 주세요.");
-		location.href = "/Semi2-eSports/admin/matches/MatchUpdate.jsp?matchIdx=<%= matchIdx_s %>";
+		location.href = "/Semi2-eSports/admin/match/Match.jsp?matchIdx=<%= matchIdx_s %>";
 	</script>
 <%
 		return;
@@ -50,8 +50,6 @@
 	int team1Idx;
 	int team2Idx;
 	int bestOf;
-	int team1Score = 0;
-	int team2Score = 0;
 
 	try {
 		matchIdx = Integer.parseInt(matchIdx_s.trim());
@@ -60,17 +58,12 @@
 		team1Idx = Integer.parseInt(team1Idx_s.trim());
 		team2Idx = Integer.parseInt(team2Idx_s.trim());
 		bestOf   = Integer.parseInt(bestOf_s.trim());
-		if (score1_s != null && !score1_s.trim().isEmpty()) {
-			team1Score = Integer.parseInt(score1_s.trim());
-		}
-		if (score2_s != null && !score2_s.trim().isEmpty()) {
-			team2Score = Integer.parseInt(score2_s.trim());
-		}
+
 	} catch (Exception e) {
 %>
 	<script>
 		alert("입력값 형식이 올바르지 않습니다.");
-		location.href = "/Semi2-eSports/admin/matches/MatchUpdate.jsp?matchIdx=<%= matchIdx_s %>";
+		location.href = "/Semi2-eSports/admin/match/Match.jsp?matchIdx=<%= matchIdx_s %>";
 	</script>
 <%
 		return;
@@ -80,7 +73,7 @@
 %>
 	<script>
 		alert("1팀과 2팀을 올바르게 선택해 주세요.");
-		location.href = "/Semi2-eSports/admin/matches/MatchUpdate.jsp?matchIdx=<%= matchIdx %>";
+		location.href = "/Semi2-eSports/admin/match/Match.jsp?matchIdx=<%= matchIdx %>";
 	</script>
 <%
 		return;
