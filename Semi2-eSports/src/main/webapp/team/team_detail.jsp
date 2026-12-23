@@ -9,7 +9,6 @@
 <%@ page import = "com.project2.player.PlayerDAO" %>
 <%@ page import="com.project2.match.MatchDTO" %>
 
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>

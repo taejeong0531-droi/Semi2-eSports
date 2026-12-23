@@ -1,56 +1,40 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.*, com.project2.seat.seatDAO, com.project2.match.MatchDTO" %>
 <%
-    // POST/GET 한글 파라미터 깨짐 방지
     request.setCharacterEncoding("UTF-8");
+    String ctx = request.getContextPath();
 
-	// 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
-	String game_idx = request.getParameter("game");
-	boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
+    // 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
+    String game_idx = request.getParameter("game");
+    boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
 
-	List<MatchDTO> matchList = new ArrayList<>();
-	if (isGameSelected) {
-    	seatDAO dao = new seatDAO();
-	    matchList = dao.getMatchesByGame(Integer.parseInt(game_idx));
-	}
+    List<MatchDTO> matchList = new ArrayList<>();
+    if (isGameSelected) {
+        seatDAO dao = new seatDAO();
+        matchList = dao.getMatchesByGame(Integer.parseInt(game_idx));
+    }
 
     // 1. 경기 번호(matchId) 결정
-    // SeatManageServlet에서 request.setAttribute("matchId", ...)로 넘긴 값을 우선 사용하고,
-    // 없으면 URL 파라미터(?matchId=...)를 확인하며, 둘 다 없으면 기본값 1경기("1")로 설정
     String matchIdParam = request.getParameter("matchId");
     Object matchIdAttr = request.getAttribute("matchId");
     String matchId = (matchIdAttr != null) ? String.valueOf(matchIdAttr)
                    : (matchIdParam != null && !matchIdParam.trim().isEmpty() ? matchIdParam.trim() : "1");
 
-    // 2. DB에서 조회된 예매 완료 좌석 목록 수신 (예: ["F-10", "F-11"])
-    // 더미 데이터를 넣지 않고 null일 경우 빈 Set으로 초기화 -> 서블릿 미경유 시 착시 방지
     @SuppressWarnings("unchecked")
     Set<String> reservedSeats = (Set<String>) request.getAttribute("reservedSeats");
-    if (reservedSeats == null) {
-        reservedSeats = new HashSet<>();
-    }
+    if (reservedSeats == null) reservedSeats = new HashSet<>();
 
-    // 3. DB에서 조회된 운영상 예매 불가 좌석 목록 수신 (seat.is_usable = 'N')
-    // 더미 데이터를 넣지 않고 null일 경우 빈 Set으로 초기화
     @SuppressWarnings("unchecked")
     Set<String> blockedSeats = (Set<String>) request.getAttribute("blockedSeats");
-    if (blockedSeats == null) {
-        blockedSeats = new HashSet<>();
-    }
+    if (blockedSeats == null) blockedSeats = new HashSet<>();
 
-    // 4. 좌석코드 -> 예약자명 매핑 수신 (취소 대기함 표시용)
-    // 아직 서블릿에서 reserverMap을 넘기지 않으므로 빈 Map으로 유지
     @SuppressWarnings("unchecked")
     Map<String, String> reserverMap = (Map<String, String>) request.getAttribute("reserverMap");
-    if (reserverMap == null) {
-        reserverMap = new HashMap<>();
-    }
+    if (reserverMap == null) reserverMap = new HashMap<>();
 
-    // 5. 처리 결과 안내 메시지(리다이렉트 시 ?msg=... 또는 ?err=...)
     String msg = request.getParameter("msg");
     String err = request.getParameter("err");
 
-    // 6. 좌석 행 배열 (공백 " "은 A~E행과 F~M행 사이의 통로 여백)
     String[] rows = {"A","B","C","D","E"," ","F","G","H","I","J","K","L","M"};
 %>
 <!DOCTYPE html>
@@ -58,32 +42,42 @@
 <head>
 <meta charset="UTF-8">
 <title>관리자 좌석 관리 (seatManage)</title>
-<link rel="stylesheet" href="/Semi2-eSports/css/seat.css">
+<link rel="stylesheet" href="<%= ctx %>/css/seat.css">
 <style>
-* { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
         margin: 0;
-        padding: 24px 16px 48px;
+        padding: 0 0 48px;
         font-family: 'Malgun Gothic', sans-serif;
-        background: #f4f5f9;
-        color: #1e1b2e;
+        background: #070a0f;
+        color: #e6edf7;
     }
+<<<<<<< HEAD
+=======
+    .container {
+        width: calc(100% - 32px);
+        max-width: 1200px;
+        margin: 16px auto 0;
+    }
+>>>>>>> 4233db4c94e7d51d07e28a2bc3979168665425af
     .top-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 12px;
-        background: #ffffff;
+        background: #101726;
+        border: 1px solid #2b3a55;
         padding: 18px 24px;
-        border-radius: 14px;
-        box-shadow: 0 4px 16px rgba(24, 20, 44, 0.06);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         margin-bottom: 16px;
     }
     .top-header h1 {
         margin: 0;
         font-size: 21px;
         font-weight: 800;
+        color: #ffffff;
     }
     .controls {
         display: flex;
@@ -97,22 +91,17 @@
         border-radius: 8px;
         font-size: 13px;
         font-weight: 700;
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: #1e1b2e;
+        border: 1px solid #2b3a55;
+        background: #141e30;
+        color: #eef2f7;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         cursor: pointer;
     }
-    .btn-apply {
-        background: #2563eb !important;
-        color: #ffffff !important;
-        border-color: #2563eb !important;
-    }
-    .btn-apply:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
+    .controls select:hover, .controls button:hover, .controls a:hover {
+        border-color: #c8aa6e;
+        color: #c8aa6e;
     }
     .alert {
         padding: 12px 16px;
@@ -120,12 +109,33 @@
         margin-bottom: 16px;
         font-size: 13px;
         font-weight: 700;
-        background: #dbeafe;
-        color: #1e40af;
+        background: rgba(37, 99, 235, 0.18);
+        border: 1px solid rgba(96, 165, 250, 0.45);
+        color: #bfdbfe;
     }
     .alert.error {
-        background: #fee2e2;
-        color: #b91c1c;
+        background: rgba(239, 68, 68, 0.18);
+        border-color: rgba(248, 113, 113, 0.45);
+        color: #fecaca;
+    }
+
+    /* 바깥 좌석 박스 다크 통일 */
+    .booking-wrap,
+    .container .booking-wrap {
+        max-width: 100%;
+        background: #0f1622 !important;
+        border: 1px solid #1e293b !important;
+        color: #e6edf7 !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+    }
+    .booking-wrap .stadium {
+        background: #0b1018 !important;
+        border-color: #29364a !important;
+    }
+    .booking-wrap .entrance {
+        background: #141e30 !important;
+        border: 1px solid #2b3a55 !important;
+        color: #cbd5e1 !important;
     }
 
     /* 범례 */
@@ -138,6 +148,7 @@
         margin-bottom: 16px;
         font-size: 13px;
         font-weight: 700;
+        color: #cbd5e1;
     }
     .legend-item {
         display: inline-flex;
@@ -145,46 +156,49 @@
         gap: 7px;
     }
     .box-available { background: #3fa9f5; }
-    .box-blocked { background: #cbd5e1; }
-    .box-reserved { background: #1e293b; }
+    .box-blocked { background: #1e293b; border: 1px dashed #64748b; }
+    .box-reserved { background: #334155; border: 1px solid #64748b; }
     .box-staged { background: #f59e0b; border: 2px dashed #92400e; }
 
-    .seat:hover {
-        transform: scale(1.08);
-    }
+    .seat:hover { transform: scale(1.08); }
     .seat.blocked {
-        background: #cbd5e1; /* 예매 불가(N) - 관리자 화면에서는 클릭 가능 */
+        background: #1e293b;
+        border: 1px dashed #64748b;
         cursor: pointer;
     }
     .seat.reserved {
-        background: #1e293b; /* 예매 완료 - 클릭 시 예약 취소 장바구니에 담김 */
+        background: #334155;
+        border: 1px solid #64748b;
         cursor: pointer;
     }
     .seat.staged {
-        background: #f59e0b; /* 미적용 상태 변경 대기 중 */
+        background: #f59e0b;
         box-shadow: 0 0 0 2px #92400e inset;
     }
-    .seat.cart-selected {
-        box-shadow: 0 0 0 3px #ef4444;
-    }
+    .seat.cart-selected { box-shadow: 0 0 0 3px #ef4444; }
 
-    /* 하단 2단 패널: 좌측 미적용 변경 적용바 / 우측 예약 취소 장바구니 */
+    /* 하단 2단 패널 */
     .bottom-panels {
         display: grid;
         grid-template-columns: 1fr 1.2fr;
         gap: 18px;
+        margin-top: 18px;
     }
-
+    @media (max-width: 900px) {
+        .bottom-panels { grid-template-columns: 1fr; }
+    }
     .panel {
-        background: #ffffff;
-        border-radius: 14px;
+        background: #101726;
+        border: 1px solid #2b3a55;
+        border-radius: 12px;
         padding: 20px 22px;
-        box-shadow: 0 4px 16px rgba(24, 20, 44, 0.06);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     .panel h2 {
         margin: 0 0 12px;
         font-size: 16px;
         font-weight: 800;
+        color: #f1f5f9;
     }
     .staged-list {
         min-height: 70px;
@@ -193,7 +207,8 @@
         font-size: 13px;
         margin-bottom: 14px;
         padding: 10px;
-        background: #f8fafc;
+        background: #0b1018;
+        border: 1px solid #1e293b;
         border-radius: 8px;
     }
     .staged-chip {
@@ -201,8 +216,9 @@
         margin: 3px;
         padding: 4px 8px;
         border-radius: 6px;
-        background: #fef3c7;
-        color: #92400e;
+        background: rgba(245, 158, 11, 0.18);
+        border: 1px solid rgba(245, 158, 11, 0.5);
+        color: #fcd34d;
         font-weight: 700;
         font-size: 12px;
     }
@@ -212,15 +228,16 @@
         justify-content: flex-end;
     }
     .btn-reset {
-        background: #f1f5f9;
-        color: #334155;
-        border: 1px solid #cbd5e1;
+        background: #141e30;
+        color: #cbd5e1;
+        border: 1px solid #334155;
         padding: 9px 14px;
         border-radius: 8px;
         font-weight: 700;
         font-size: 13px;
         cursor: pointer;
     }
+    .btn-reset:hover { border-color: #64748b; color: #ffffff; }
     .btn-save {
         background: #2563eb;
         color: #ffffff;
@@ -231,34 +248,21 @@
         font-size: 13px;
         cursor: pointer;
     }
-    .btn-save:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
-
-    /* 장바구니형 예약 취소 리스트 */
+    .btn-save:disabled { opacity: 0.45; cursor: not-allowed; }
     .cart-item {
         display: flex;
         justify-content: space-between;
         align-items: center;
         padding: 10px 12px;
-        border: 1px solid #e2e8f0;
+        background: #0b1018;
+        border: 1px solid #29364a;
         border-radius: 10px;
         margin-bottom: 8px;
         gap: 10px;
     }
-    .cart-meta {
-        font-size: 13px;
-    }
-    .cart-seat {
-        font-weight: 800;
-        color: #1d4ed8;
-        margin-right: 8px;
-    }
-    .cart-user {
-        color: #334155;
-        font-weight: 700;
-    }
+    .cart-meta { font-size: 13px; }
+    .cart-seat { font-weight: 800; color: #60a5fa; margin-right: 8px; }
+    .cart-user { color: #cbd5e1; font-weight: 700; }
     .btn-cancel-res {
         background: #ef4444;
         color: #ffffff;
@@ -269,21 +273,24 @@
         font-weight: 700;
         cursor: pointer;
     }
-    .btn-cancel-res:hover {
-        background: #dc2626;
-    }
-    .muted {
-        color: #64748b;
-        font-size: 13px;
-    }
+    .btn-cancel-res:hover { background: #dc2626; }
+    .btn-cancel-res:disabled { opacity: 0.45; cursor: not-allowed; }
+    .muted { color: #94a3b8; font-size: 13px; }
 </style>
 </head>
 <body>
+<<<<<<< HEAD
 
+=======
+<jsp:include page="/duoheader.jsp" />
+
+<div class="container">
+>>>>>>> 4233db4c94e7d51d07e28a2bc3979168665425af
 
     <div class="top-header">
         <h1>좌석 상태 및 예약 관리</h1>
         <div class="controls">
+<<<<<<< HEAD
             <form method="get" action="<%= request.getContextPath() %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
             <select id="game" name="game" onchange="this.form.submit()">
             <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
@@ -317,8 +324,40 @@
         </select>
     </form>
 </div>
-            
-            <a href="<%= request.getContextPath() %>/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
+       
+            <form method="get" action="<%= ctx %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
+                <select id="game" name="game" onchange="this.form.submit()">
+                    <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
+                    <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
+                    <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
+                </select>
+            </form>
+
+            <div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
+                <form method="get" action="<%= ctx %>/seatManage" style="margin:0;">
+                    <input type="hidden" name="game" value="<%= request.getParameter("game") != null && !"null".equals(request.getParameter("game")) ? request.getParameter("game") : "" %>">
+                    <select id="matchId" name="matchId" onchange="this.form.submit()" required>
+                        <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
+                        <%
+                            if (matchList != null && !matchList.isEmpty()) {
+                                for (MatchDTO m : matchList) {
+                                    String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
+                                    String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
+                                    boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
+                        %>
+                                    <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
+                        <%
+                                }
+                            } else if (isGameSelected) {
+                        %>
+                                <option value="" disabled selected>등록된 경기 일정이 없습니다</option>
+                        <%
+                            }
+                        %>
+                    </select>
+                </form>
+            </div>
+            <a href="<%= ctx %>/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
         </div>
     </div>
 
@@ -328,91 +367,85 @@
     <% if (err != null && !err.trim().isEmpty()) { %>
         <div class="alert error"><%= err %></div>
     <% } %>
-<div class="booking-wrap">
-    <div class="legend">
-        <div class="legend-item"><span class="legend-box box-available"></span>예매 가능(클릭 시 불가로 임시변경)</div>
-        <div class="legend-item"><span class="legend-box box-blocked"></span>예매 불가(클릭 시 가능으로 임시변경)</div>
-        <div class="legend-item"><span class="legend-box box-staged"></span>미적용 변경 대기</div>
-        <div class="legend-item"><span class="legend-box box-reserved"></span>예매 완료(클릭 시 취소 목록에 담기)</div>
-    </div>
 
-    <div class="stadium">
-        <div class="seat-grid" id="seatGrid">
-            <div class="mainstage">MAIN STAGE</div>
+    <div class="booking-wrap">
+        <div class="legend">
+            <div class="legend-item"><span class="legend-box box-available"></span>예매 가능(클릭 시 불가로 임시변경)</div>
+            <div class="legend-item"><span class="legend-box box-blocked"></span>예매 불가(클릭 시 가능으로 임시변경)</div>
+            <div class="legend-item"><span class="legend-box box-staged"></span>미적용 변경 대기</div>
+            <div class="legend-item"><span class="legend-box box-reserved"></span>예매 완료(클릭 시 취소 목록에 담기)</div>
+        </div>
 
-            <%
-                for (int r = 0; r < rows.length; r++) {
-                    String rowLabel = rows[r];
-            %>
-                <div class="row-label"><%= rowLabel %></div>
-            <%
-                    for (int c = 1; c <= 24; c++) {
-                        String seatCode = rowLabel + "-" + c;
+        <div class="stadium">
+            <div class="seat-grid" id="seatGrid">
+                <div class="mainstage">MAIN STAGE</div>
 
-                        boolean isCameraOverlap = (r <= 4 && c >= 9 && c <= 14);
-                        if (isCameraOverlap) {
-                            continue;
-                        }
+                <%
+                    for (int r = 0; r < rows.length; r++) {
+                        String rowLabel = rows[r];
+                %>
+                    <div class="row-label"><%= rowLabel %></div>
+                <%
+                        for (int c = 1; c <= 24; c++) {
+                            String seatCode = rowLabel + "-" + c;
 
-                        boolean isEmptySpace = false;
-                        if (r <= 4) {
-                            if ( c == 7 || c == 8 || (c >= 15 && c <= 18)) {
+                            boolean isCameraOverlap = (r <= 4 && c >= 9 && c <= 14);
+                            if (isCameraOverlap) continue;
+
+                            boolean isEmptySpace = false;
+                            if (r <= 4) {
+                                if (c == 7 || c == 8 || (c >= 15 && c <= 18)) isEmptySpace = true;
+                            } else if (r == 5) {
                                 isEmptySpace = true;
+                            } else if (r >= 6 && r <= 13) {
+                                if (c == 5 || c == 6 || c == 19 || c == 20) isEmptySpace = true;
                             }
-                        } else if (r == 5) {
-                            isEmptySpace = true;
-                        } else if (r >= 6 && r <= 13) {
-                            if (c == 5 || c == 6 || c == 19 || c == 20) {
-                                isEmptySpace = true;
+
+                            if (isEmptySpace) {
+                %>
+                                <div class="empty"></div>
+                <%
+                            } else {
+                                boolean isReserved = reservedSeats.contains(seatCode);
+                                boolean isBlocked = blockedSeats.contains(seatCode);
+
+                                String baseStatus = isReserved ? "RESERVED" : (isBlocked ? "BLOCKED" : "AVAILABLE");
+                                String statusClass = isReserved ? "reserved" : (isBlocked ? "blocked" : "");
+                                String reserverName = isReserved ? (reserverMap.getOrDefault(seatCode, "예약자 정보 없음")) : "";
+                %>
+                                <button type="button"
+                                        class="seat <%= statusClass %>"
+                                        data-seat="<%= seatCode %>"
+                                        data-base-status="<%= baseStatus %>"
+                                        data-reserver="<%= reserverName %>"
+                                        title="<%= seatCode %> (<%= baseStatus %>)"></button>
+                <%
                             }
-                        }
-
-                        if (isEmptySpace) {
-            %>
-                            <div class="empty"></div>
-            <%
-                        } else {
-                            boolean isReserved = reservedSeats.contains(seatCode);
-                            boolean isBlocked = blockedSeats.contains(seatCode);
-
-                            String baseStatus = isReserved ? "RESERVED" : (isBlocked ? "BLOCKED" : "AVAILABLE");
-                            String statusClass = isReserved ? "reserved" : (isBlocked ? "blocked" : "");
-                            String reserverName = isReserved ? (reserverMap.getOrDefault(seatCode, "예약자 정보 없음")) : "";
-            %>
-                            <button type="button"
-                                    class="seat <%= statusClass %>"
-                                    data-seat="<%= seatCode %>"
-                                    data-base-status="<%= baseStatus %>"
-                                    data-reserver="<%= reserverName %>"
-                                    title="<%= seatCode %> (<%= baseStatus %>)"></button>
-            <%
                         }
                     }
-                }
-            %>
+                %>
 
-            <div></div>
-            <% for (int c = 1; c <= 24; c++) { %>
-                <div class="col-label"><%= c %></div>
-            <% } %>
-        </div>
+                <div></div>
+                <% for (int c = 1; c <= 24; c++) { %>
+                    <div class="col-label"><%= c %></div>
+                <% } %>
+            </div>
 
-        <div class="entrance-bar">
-            <div class="entrance">출입구</div>
-            <div class="entrance">출입구</div>
+            <div class="entrance-bar">
+                <div class="entrance">출입구</div>
+                <div class="entrance">출입구</div>
+            </div>
         </div>
     </div>
-</div>
 
     <div class="bottom-panels">
-        <!-- 좌측: 예매 가능/불가 임시 변경 적용 패널 -->
         <div class="panel">
             <h2>좌석 상태 변경 대기 (<span id="panelStagedCount">0</span>건)</h2>
             <div class="staged-list" id="stagedList">
                 <span class="muted">가능/불가 좌석을 클릭해 변경 사항을 담은 뒤 [변경사항 적용]을 누르세요.</span>
             </div>
-            <form action="<%= request.getContextPath() %>/seatManage" method="post" id="applySeatForm">
-            	<input type="hidden" name="action" value="apply">
+            <form action="<%= ctx %>/seatManage" method="post" id="applySeatForm">
+                <input type="hidden" name="action" value="apply">
                 <input type="hidden" name="matchId" value="<%= matchId %>">
                 <input type="hidden" name="changesJson" id="changesJsonInput" value="[]">
                 <div class="panel-actions">
@@ -422,13 +455,12 @@
             </form>
         </div>
 
-<!-- 우측: 예매 완료 좌석 장바구니형 취소 패널 -->
         <div class="panel">
             <h2>예약 취소 대기함 (<span id="cartCount">0</span>건)</h2>
             <div id="cancelCartList">
                 <div class="muted">어두운 '예매 완료' 좌석을 클릭하면 이곳에 담깁니다.</div>
             </div>
-            <form action="<%= request.getContextPath() %>/seatManage" method="post" id="cancelBatchForm" style="margin-top:14px;">
+            <form action="<%= ctx %>/seatManage" method="post" id="cancelBatchForm" style="margin-top:14px;">
                 <input type="hidden" name="action" value="cancelBatch">
                 <input type="hidden" name="game" value="<%= (game_idx != null) ? game_idx : "" %>">
                 <input type="hidden" name="matchId" value="<%= matchId %>">
@@ -439,9 +471,14 @@
                 </div>
             </form>
         </div>
+    </div>
+
+</div>
+
+<jsp:include page="/duofooter.jsp" />
 
 <script>
-    const CONTEXT_PATH = "<%= request.getContextPath() %>";
+    const CONTEXT_PATH = "<%= ctx %>";
     const MATCH_ID = "<%= matchId %>";
 
     const stagedMap = new Map();
@@ -478,11 +515,6 @@
 
     function renderStagedPanel() {
         const count = stagedMap.size;
-        const topCount = document.getElementById("topStagedCount");
-        const topBtn = document.getElementById("topApplyBtn");
-        if (topCount) topCount.textContent = count;
-        if (topBtn) topBtn.disabled = (count === 0);
-
         document.getElementById("panelStagedCount").textContent = count;
         document.getElementById("panelApplyBtn").disabled = (count === 0);
 

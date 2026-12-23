@@ -3,10 +3,26 @@
 <%@ page import="com.project2.comment.CommentDAO, com.project2.comment.CommentDTO" %>
 <%
     request.setCharacterEncoding("UTF-8");
-    int boardIdx = Integer.parseInt(request.getParameter("boardIdx"));
-    String content = request.getParameter("content");
 
-    if (content == null || content.trim().isEmpty()) {
+    if (loginMemberIdx <= 0) {
+%>
+<script>
+  alert("로그인 후 댓글을 작성할 수 있습니다.");
+  location.href = "<%= request.getContextPath() %>/member/login.jsp";
+</script>
+<%
+        return;
+    }
+
+    int boardIdx = 0;
+    try {
+        boardIdx = Integer.parseInt(request.getParameter("boardIdx"));
+    } catch (Exception e) {
+        boardIdx = 0;
+    }
+
+    String content = request.getParameter("content");
+    if (boardIdx <= 0 || content == null || content.trim().isEmpty()) {
 %>
 <script>
   alert("댓글 내용을 입력하세요.");

@@ -1,6 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.*" %>
 <%
+    String ctx = request.getContextPath();
+
     Object matchIdAttr = request.getAttribute("matchId");
     String matchId = (matchIdAttr != null)
             ? String.valueOf(matchIdAttr)
@@ -21,52 +23,36 @@
 <head>
 <meta charset="UTF-8">
 <title>좌석 예매</title>
-<link rel="stylesheet" href="/Semi2-eSports/css/seat.css">
+<link rel="stylesheet" href="<%= ctx %>/css/seat.css">
 <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
         margin: 0;
-        padding: 30px 16px;
+        padding: 0 0 48px;
         font-family: 'Malgun Gothic', sans-serif;
-        background-color: #f4f5f9;
-        color: #1e1b2e;
+        background-color: #070a0f;
+        color: #e6edf7;
     }
 
-    .page-title {
-        text-align: center;
-        font-size: 26px;
-        font-weight: 800;
-        margin: 0 0 20px;
-        letter-spacing: -0.5px;
+    .seat-shell {
+        width: calc(100% - 32px);
+        max-width: 1200px;
+        margin: 16px auto 0;
+        padding: 28px 24px;
+        background-color: #0b1018;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
     }
 
-    .legend-available { background: #3fa9f5; }
-    .legend-selected  { background: #ff6b35; }
-    .legend-reserved  { background: #9ca3af; }
-    .legend-blocked   { background: #cbd5e1; border: 1px dashed #64748b; }
-   
-    /* 상태별 스타일 */
-    .seat.selected {
-        background: #ff6b35; /* 내가 선택한 좌석 */
-        box-shadow: 0 0 0 2px #1f1930 inset;
-    }
-   .seat reserved {
-        background: #9ca3af; /* 다른 사람이 예매한 좌석 */
-        cursor: not-allowed;
-    }
-    .seat blocked {
-        background: #cbd5e1; /* 운영상 예매 불가 좌석 */
-        cursor: not-allowed;
-    }
-
-    /* 하단 선택 정보 & 예매 버튼 */
     .booking-footer {
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-top: 22px;
         padding: 16px 20px;
-        background: #f1f5f9;
+        background: #0b1018;
+        border: 1px solid #29364a;
         border-radius: 10px;
         flex-wrap: wrap;
         gap: 12px;
@@ -74,136 +60,134 @@
     .selected-info {
         font-size: 15px;
         font-weight: 600;
+        color: #e6edf7;
     }
     .selected-info span {
         color: #ff6b35;
         font-weight: 800;
     }
     .btn-submit {
-        background: #1f1930;
-        color: #ffffff;
+        background: #a3e635;
+        color: #091006;
         border: none;
         padding: 12px 26px;
         border-radius: 8px;
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 800;
         cursor: pointer;
     }
     .btn-submit:disabled {
-        background: #94a3b8;
+        background: #334155;
+        color: #94a3b8;
         cursor: not-allowed;
     }
 </style>
 </head>
 <body>
 
-<div class="booking-wrap">
-    <h1 class="page-title">좌석 안내 및 예매</h1>
+<jsp:include page="/duoheader.jsp" />
 
-    <!-- 상태 범례 -->
-    <div class="legend">
-        <div class="legend-item"><span class="legend-box legend-available"></span>예매 가능</div>
-        <div class="legend-item"><span class="legend-box legend-selected"></span>선택한 좌석</div>
-        <div class="legend-item"><span class="legend-box legend-reserved"></span>예매 완료</div>
-        <div class="legend-item"><span class="legend-box legend-blocked"></span>예매 불가</div>
-    </div>
+<div class="seat-shell">
+    <div class="booking-wrap">
+        <h1 class="page-title">좌석 안내 및 예매</h1>
 
-    <div class="stadium">
+        <div class="legend">
+            <div class="legend-item"><span class="legend-box legend-available"></span>예매 가능</div>
+            <div class="legend-item"><span class="legend-box legend-selected"></span>선택한 좌석</div>
+            <div class="legend-item"><span class="legend-box legend-reserved"></span>예매 완료</div>
+            <div class="legend-item"><span class="legend-box legend-blocked"></span>예매 불가</div>
+        </div>
 
-        <div class="seat-grid" id="seatGrid">
-            <!-- 중앙 카메라 영역 (A~E행 9~14열 위치) -->
-            <div class="mainstage">MAIN STAGE</div>
+        <div class="stadium">
+            <div class="seat-grid" id="seatGrid">
+                <div class="mainstage">MAIN STAGE</div>
 
-            <%
-                for (int r = 0; r < rows.length; r++) {
-                    String rowLabel = rows[r];
-            %>
-                <div class="row-label"><%= rowLabel %></div>
-            <%
-                    for (int c = 1; c <= 24; c++) {
-                        String seatCode = rowLabel + "-" + c;
+                <%
+                    for (int r = 0; r < rows.length; r++) {
+                        String rowLabel = rows[r];
+                %>
+                    <div class="row-label"><%= rowLabel %></div>
+                <%
+                        for (int c = 1; c <= 24; c++) {
+                            String seatCode = rowLabel + "-" + c;
 
-                        // A~E행: 이미지처럼 양쪽(2~6열, 19~23열)만 좌석, 9~14열은 카메라 영역이 덮음
-                        boolean isCameraOverlap = (r <= 4 && c >= 9 && c <= 14);
-                        if (isCameraOverlap) {
-                            continue;
-                        }
-
-                        boolean isEmptySpace = false;
-                        if (r <= 4) {
-                            // A~E행에서 1, 7, 8, 15, 16, 17, 18, 24열은 여백
-                            if (c == 7 || c == 8 || (c >= 15 && c <= 18) ) {
-                                isEmptySpace = true;
+                            boolean isCameraOverlap = (r <= 4 && c >= 9 && c <= 14);
+                            if (isCameraOverlap) {
+                                continue;
                             }
-                        }else if(r==5){
-                                isEmptySpace = true;
-                      	}else if (r >= 6 && r <= 13) {
-                            // F~M행: 5~6열, 19~20열 통로 여백
-                            if (c == 5 || c == 6 || c ==19 || c == 20) {
-                                isEmptySpace = true;
-                            }
-                        }
 
-                        if (isEmptySpace) {
-            %>
-                            <div class="empty"></div>
-            <%
-                        } else {
-                            boolean isReserved = reservedSeats.contains(seatCode);
-                            boolean isBlocked = blockedSeats.contains(seatCode);
-
-                            String statusClass = "";
-                            String disabledAttr = "";
-                            if (isReserved) {
-                                statusClass = "reserved";
-                                disabledAttr = "disabled";
-                            } else if (isBlocked) {
-                                statusClass = "blocked";
-                                disabledAttr = "disabled";
+                            boolean isEmptySpace = false;
+                            if (r <= 4) {
+                                if (c == 7 || c == 8 || (c >= 15 && c <= 18)) {
+                                    isEmptySpace = true;
+                                }
+                            } else if (r == 5) {
+                                isEmptySpace = true;
+                            } else if (r >= 6 && r <= 13) {
+                                if (c == 5 || c == 6 || c == 19 || c == 20) {
+                                    isEmptySpace = true;
+                                }
                             }
-            %>
-						<button type="button"
-       						 	class="seat <%= statusClass %>"
-        						data-seat="<%= seatCode %>"
-        						title="<%= seatCode %>"
-        				<%= disabledAttr %>></button>
-            <%
+
+                            if (isEmptySpace) {
+                %>
+                                <div class="empty"></div>
+                <%
+                            } else {
+                                boolean isReserved = reservedSeats.contains(seatCode);
+                                boolean isBlocked = blockedSeats.contains(seatCode);
+
+                                String statusClass = "";
+                                String disabledAttr = "";
+                                if (isReserved) {
+                                    statusClass = "reserved";
+                                    disabledAttr = "disabled";
+                                } else if (isBlocked) {
+                                    statusClass = "blocked";
+                                    disabledAttr = "disabled";
+                                }
+                %>
+                                <button type="button"
+                                        class="seat <%= statusClass %>"
+                                        data-seat="<%= seatCode %>"
+                                        title="<%= seatCode %>"
+                                        <%= disabledAttr %>></button>
+                <%
+                            }
                         }
                     }
-                }
-            %>
+                %>
 
-            <!-- 하단 열 번호 (1 ~ 24) -->
-            <div></div>
-            <% for (int c = 1; c <= 24; c++) { %>
-                <div class="col-label"><%= c %></div>
-            <% } %>
+                <div></div>
+                <% for (int c = 1; c <= 24; c++) { %>
+                    <div class="col-label"><%= c %></div>
+                <% } %>
+            </div>
+
+            <div class="entrance-bar">
+                <div class="entrance">출입구</div>
+                <div class="entrance">출입구</div>
+            </div>
         </div>
 
-        <div class="entrance-bar">
-            <div class="entrance">출입구</div>
-            <div class="entrance">출입구</div>
-        </div>
+        <form action="<%= ctx %>/reservationCreate" method="post" id="reserveForm">
+            <input type="hidden" name="matchId" value="<%= matchId %>">
+            <input type="hidden" name="selectedSeats" id="selectedSeatsInput" value="">
+
+            <div class="booking-footer">
+                <div class="selected-info">
+                    선택한 좌석: <span id="selectedSeatsText">없음</span>
+                </div>
+                <button type="submit" class="btn-submit" id="submitBtn" disabled>예매하기</button>
+            </div>
+        </form>
     </div>
-
-    <!-- 선택 좌석 전송 폼 -->
-    <form action="<%= request.getContextPath() %>/reservationCreate" method="post" id="reserveForm">
-        <input type="hidden" name="matchId" value="<%= matchId %>">
-        <input type="hidden" name="selectedSeats" id="selectedSeatsInput" value="">
-
-        <div class="booking-footer">
-            <div class="selected-info">
-                선택한 좌석: <span id="selectedSeatsText">없음</span>
-            </div>
-            <div >
-            <button type="submit" class="btn-submit" id="submitBtn" disabled>예매하기</button>
-            </div>
-        </div>
-    </form>
 </div>
 
+<jsp:include page="/duofooter.jsp" />
+
 <script>
-    const maxSelect = 2; // 1인 최대 선택 가능 좌석 수
+    const maxSelect = 2;
     const selectedSet = new Set();
 
     const seats = document.querySelectorAll('.seat:not(:disabled)');

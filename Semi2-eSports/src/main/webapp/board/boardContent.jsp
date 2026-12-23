@@ -44,26 +44,9 @@
   <link rel="stylesheet" href="<%= ctx %>/css/main.css">
 </head>
 <body>
-  <div class="page-shell">
-    <header class="topbar">
-      <div class="topbar-left">
-        <a href="<%= ctx %>/index.jsp" class="brand">SEMI2<span>.GG</span></a>
-        <nav class="nav-links">
-          <a href="<%= ctx %>/index.jsp" class="nav-link">홈</a>
-          <a href="boardList.jsp" class="nav-link active">커뮤니티</a>
-        </nav>
-      </div>
-      <div class="topbar-right">
-        <div class="user-pill">
-          <span>회원 #<%= loginMemberIdx %></span>
-          <% if (isAdmin) { %>
-            <span class="admin-tag">ADMIN</span>
-          <% } %>
-        </div>
-        <a href="<%= ctx %>/Semi2-eSports/member/logout.jsp" class="btn-ghost" style="height:32px; padding:0 12px; font-size:12px;">로그아웃</a>
-      </div>
-    </header>
+  <jsp:include page="/duoheader.jsp" />
 
+  <div class="page-shell">
     <main class="content-area">
       <article class="post-card">
         <div class="post-header">
@@ -89,8 +72,8 @@
           <form action="boardLike_ok.jsp" method="post" class="action-group">
             <input type="hidden" name="boardIdx" value="<%= board.getBoardIdx() %>">
             <button type="submit" class="<%= liked ? "btn-liked" : "btn-lime" %>">
- 				 <%= liked ? "♥ 좋아요 취소" : "♡ 좋아요" %> (<%= likeCount %>)
-			</button>
+              <%= liked ? "♥ 좋아요 취소" : "♡ 좋아요" %> (<%= likeCount %>)
+            </button>
           </form>
 
           <div class="action-group">
@@ -138,5 +121,6 @@
       </section>
     </main>
   </div>
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>
