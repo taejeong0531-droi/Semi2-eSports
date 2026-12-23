@@ -22,6 +22,7 @@
         memberDTO member = dao.login(inputId, inputPw);
 
         if (member != null) {
+        	session.setAttribute("memberIdx", member.getMemberIdx());
             session.setAttribute("memberId", member.getUserId());
             session.setAttribute("nickname", member.getUserName());
             session.setAttribute("role", member.getRole());
