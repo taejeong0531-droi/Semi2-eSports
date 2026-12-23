@@ -4,7 +4,7 @@
     request.setCharacterEncoding("UTF-8");
     String ctx = request.getContextPath();
 
- // 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
+    // 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
     String game_idx = request.getParameter("game");
     boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
 
@@ -15,8 +15,6 @@
     }
 
     // 1. 경기 번호(matchId) 결정
-    // SeatManageServlet에서 request.setAttribute("matchId", ...)로 넘긴 값을 우선 사용하고,
-    // 없으면 URL 파라미터(?matchId=...)를 확인하며, 둘 다 없으면 기본값 1경기("1")로 설정
     String matchIdParam = request.getParameter("matchId");
     Object matchIdAttr = request.getAttribute("matchId");
     String matchId = (matchIdAttr != null) ? String.valueOf(matchIdAttr)
@@ -102,15 +100,6 @@
         border-color: #c8aa6e;
         color: #c8aa6e;
     }
-    .btn-apply {
-        background: #2563eb !important;
-        color: #ffffff !important;
-        border-color: #2563eb !important;
-    }
-    .btn-apply:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
     .alert {
         padding: 12px 16px;
         border-radius: 10px;
@@ -168,9 +157,7 @@
     .box-reserved { background: #334155; border: 1px solid #64748b; }
     .box-staged { background: #f59e0b; border: 2px dashed #92400e; }
 
-    .seat:hover {
-        transform: scale(1.08);
-    }
+    .seat:hover { transform: scale(1.08); }
     .seat.blocked {
         background: #1e293b;
         border: 1px dashed #64748b;
@@ -185,9 +172,7 @@
         background: #f59e0b;
         box-shadow: 0 0 0 2px #92400e inset;
     }
-    .seat.cart-selected {
-        box-shadow: 0 0 0 3px #ef4444;
-    }
+    .seat.cart-selected { box-shadow: 0 0 0 3px #ef4444; }
 
     /* 하단 2단 패널 */
     .bottom-panels {
@@ -197,9 +182,7 @@
         margin-top: 18px;
     }
     @media (max-width: 900px) {
-        .bottom-panels {
-            grid-template-columns: 1fr;
-        }
+        .bottom-panels { grid-template-columns: 1fr; }
     }
     .panel {
         background: #101726;
@@ -251,10 +234,7 @@
         font-size: 13px;
         cursor: pointer;
     }
-    .btn-reset:hover {
-        border-color: #64748b;
-        color: #ffffff;
-    }
+    .btn-reset:hover { border-color: #64748b; color: #ffffff; }
     .btn-save {
         background: #2563eb;
         color: #ffffff;
@@ -265,10 +245,7 @@
         font-size: 13px;
         cursor: pointer;
     }
-    .btn-save:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
+    .btn-save:disabled { opacity: 0.45; cursor: not-allowed; }
     .cart-item {
         display: flex;
         justify-content: space-between;
@@ -280,18 +257,9 @@
         margin-bottom: 8px;
         gap: 10px;
     }
-    .cart-meta {
-        font-size: 13px;
-    }
-    .cart-seat {
-        font-weight: 800;
-        color: #60a5fa;
-        margin-right: 8px;
-    }
-    .cart-user {
-        color: #cbd5e1;
-        font-weight: 700;
-    }
+    .cart-meta { font-size: 13px; }
+    .cart-seat { font-weight: 800; color: #60a5fa; margin-right: 8px; }
+    .cart-user { color: #cbd5e1; font-weight: 700; }
     .btn-cancel-res {
         background: #ef4444;
         color: #ffffff;
@@ -302,17 +270,9 @@
         font-weight: 700;
         cursor: pointer;
     }
-    .btn-cancel-res:hover {
-        background: #dc2626;
-    }
-    .btn-cancel-res:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
-    .muted {
-        color: #94a3b8;
-        font-size: 13px;
-    }
+    .btn-cancel-res:hover { background: #dc2626; }
+    .btn-cancel-res:disabled { opacity: 0.45; cursor: not-allowed; }
+    .muted { color: #94a3b8; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -323,18 +283,6 @@
     <div class="top-header">
         <h1>좌석 상태 및 예약 관리</h1>
         <div class="controls">
-            <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0; display:inline-flex; gap:8px;">
-                <select name="matchId" onchange="this.form.submit()">
-                    <option value="1" <%= "1".equals(matchId) ? "selected" : "" %>>1경기</option>
-                    <option value="2" <%= "2".equals(matchId) ? "selected" : "" %>>2경기</option>
-                    <option value="3" <%= "3".equals(matchId) ? "selected" : "" %>>3경기</option>
-                    <option value="9" <%= "9".equals(matchId) ? "selected" : "" %>>9경기</option>
-                </select>
-            </form>
-            <a href="<%= request.getContextPath() %>/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
-            <button type="button" class="btn-apply" id="topApplyBtn" onclick="submitSeatChanges()" disabled>
-                변경사항 적용 (<span id="topStagedCount">0</span>)
-            </button>
             <form method="get" action="<%= ctx %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
                 <select id="game" name="game" onchange="this.form.submit()">
                     <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
@@ -464,7 +412,7 @@
                 </div>
             </form>
         </div>
-        <!-- 우측: 예매 완료 좌석 장바구니형 취소 패널 -->
+
         <div class="panel">
             <h2>예약 취소 대기함 (<span id="cartCount">0</span>건)</h2>
             <div id="cancelCartList">
@@ -481,6 +429,9 @@
                 </div>
             </form>
         </div>
+    </div>
+
+</div>
 
 <jsp:include page="/duofooter.jsp" />
 
@@ -522,11 +473,6 @@
 
     function renderStagedPanel() {
         const count = stagedMap.size;
-        const topCount = document.getElementById("topStagedCount");
-        const topBtn = document.getElementById("topApplyBtn");
-        if (topCount) topCount.textContent = count;
-        if (topBtn) topBtn.disabled = (count === 0);
-
         document.getElementById("panelStagedCount").textContent = count;
         document.getElementById("panelApplyBtn").disabled = (count === 0);
 
