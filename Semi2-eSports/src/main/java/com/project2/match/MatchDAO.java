@@ -89,7 +89,7 @@ public class MatchDAO {
    }
 
    /** 경기일정 선택 조회 */
-   public ArrayList<MatchDTO> MatchSearch(String searchType, String keyword) {
+   public ArrayList<MatchDTO> MatchSelect(String searchType, String keyword) {
       ArrayList<MatchDTO> arr = new ArrayList<MatchDTO>();
 
 		StringBuilder sql = new StringBuilder(
@@ -179,8 +179,7 @@ public class MatchDAO {
 
 
 	/** 경기일정 조회 */
-	public ArrayList<MatchDTO> MatchList() {
-		ArrayList<MatchDTO> arr = new ArrayList<MatchDTO>();
+	public MatchDTO MatchList(int idx) {
 
 		String sql = "SELECT m.match_idx, m.game_idx, m.venue_idx, m.team1_idx, m.team2_idx, "
 		        + "       m.match_date, m.round_name, m.best_of, m.status, "
@@ -191,6 +190,8 @@ public class MatchDAO {
 		        + "LEFT JOIN VENUE v ON m.venue_idx = v.venue_idx "
 		        + "LEFT JOIN TEAM t1 ON m.team1_idx = t1.team_idx "
 		        + "LEFT JOIN TEAM t2 ON m.team2_idx = t2.team_idx "
+		       
+		        + " WHERE m.match_idx = "+idx
 		        + "ORDER BY m.match_date DESC, m.match_idx DESC";
 
 		try {
@@ -198,8 +199,8 @@ public class MatchDAO {
 			ps = conn.prepareStatement(sql);
 			rs = ps.executeQuery();
 
-			while (rs.next()) {
-				MatchDTO dto = new MatchDTO();
+			MatchDTO dto = new MatchDTO();
+			if (rs.next()) {
 				dto.setMatchIdx(rs.getInt("match_idx"));
 				dto.setGameIdx(rs.getInt("game_idx"));
 				dto.setVenueIdx(rs.getInt("venue_idx"));
@@ -213,14 +214,14 @@ public class MatchDAO {
 				dto.setRoundName(rs.getString("round_name"));
 				dto.setBestOf(rs.getInt("best_of"));
 				dto.setStatus(rs.getString("status"));
-            arr.add(dto);
          }
+			return dto;
       } catch (Exception e) {
          e.printStackTrace();
       } finally {
          close();
       }
-		return arr;
+		return null;
 	}
 	
 	/** 경기일정 업데이트 */

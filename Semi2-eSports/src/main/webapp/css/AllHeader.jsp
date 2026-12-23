@@ -1,5 +1,5 @@
 /* ===== 공통 ===== */
-<%@ page language="java" contentType="text/css; charset=UTF-8" pageEncoding="UTF-8"%>
+@charset "UTF-8";
 :root {
   --primary: #4f46e5;
   --primary-dark: #4338ca;

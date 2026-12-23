@@ -79,7 +79,7 @@
 					<%
 						ArrayList<MatchDTO> arr;
 						if ("search".equals(mode) && !searchText.trim().isEmpty()) {
-							arr = matdao.MatchSearch(searchType, searchText.trim()); 
+							arr = matdao.MatchSelect(searchType, searchText.trim()); 
 						} else {
 							arr = matdao.MatchAllList();
 						}

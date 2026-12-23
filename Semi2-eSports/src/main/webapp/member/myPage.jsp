@@ -1,5 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.net.URLEncoder" %>
+<%@ page import="java.util.*" %>
+<%@ page import="java.text.SimpleDateFormat" %>
+<%@ page import="com.project2.member.memberDAO" %>
 <%
     String ctx = request.getContextPath();
 
@@ -25,13 +28,28 @@
 
     if (nickname == null || nickname.trim().isEmpty()) nickname = memberId;
     if (role == null || role.trim().isEmpty()) role = "USER";
+
+    // 변수명 충돌 방지용 member_id
+    String member_id = memberId;
+    List myReservations = Collections.emptyList();
+    try {
+        memberDAO mDao = new memberDAO();
+        List fetched = mDao.getMyReservations(member_id);
+        if (fetched != null) {
+            myReservations = fetched;
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <title>Semi2 eSports - 마이페이지</title>
-<link rel="stylesheet" href="<%= ctx %>/css/Allcss.jsp">
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/All.css">
 <style>
     .mypage-shell {
         width: calc(100% - 32px);
@@ -115,7 +133,7 @@
         <section class="mb-20">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 class="sub-title">내 좌석 예매 내역</h2>
-                <a href="<%= ctx %>/seat/seatManage.jsp" class="btn btn-blue btn-sm">새 예매하기</a>
+                <a href="/Semi2-eSports/seat/matchSelect.jsp" class="btn btn-blue btn-sm">새 예매하기</a>
             </div>
             <table class="table">
                 <thead>
@@ -129,16 +147,39 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td></td>
-                        <td> </td>
-                        <td></td>
-                        <td></td>
-                        <td><span class="badge badge-blue"></span></td>
-                        <td>
-                            <button type="button" class="btn btn-danger btn-sm" onclick="if(confirm('예매를 취소하시겠습니까?')) location.href='reserveCancel.jsp?idx=1';">취소</button>
-                        </td>
-                    </tr>
+                    <% if (myReservations == null || myReservations.isEmpty()) { %>
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 20px; color: #8892a4;">
+                                예매한 좌석 내역이 없습니다.
+                            </td>
+                        </tr>
+                    <% } else {
+                        for (int i = 0; i < myReservations.size(); i++) {
+                            Map res = (Map) myReservations.get(i);
+                            Object resIdx = res.get("RES_IDX");
+                            Object roundName = res.get("ROUND_NAME");
+                            Object matchDateObj = res.get("MATCH_DATE");
+                            String matchDateStr = (matchDateObj instanceof java.util.Date)
+                                ? sdf.format((java.util.Date) matchDateObj)
+                                : "-";
+                            Object seatCode = res.get("SEAT_CODE");
+                            Object status = res.get("STATUS");
+                    %>
+                        <tr>
+                            <td><%= resIdx %></td>
+                            <td><%= roundName != null ? roundName : ("경기 #" + res.get("MATCH_IDX")) %></td>
+                            <td><%= matchDateStr %></td>
+                            <td><%= seatCode != null ? seatCode : res.get("SEAT_IDX") %></td>
+                            <td><span class="badge badge-blue"><%= status != null ? status : "예매완료" %></span></td>
+                            <td>
+                                <button type="button" class="btn btn-danger btn-sm"
+                                        onclick="if(confirm('예매를 취소하시겠습니까?')) location.href='reserveCancel.jsp?idx=<%= resIdx %>';">
+                                    취소
+                                </button>
+                            </td>
+                        </tr>
+                    <%  }
+                       } %>
                 </tbody>
             </table>
         </section>
