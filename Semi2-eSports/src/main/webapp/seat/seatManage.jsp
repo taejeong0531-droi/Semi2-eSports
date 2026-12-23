@@ -1,8 +1,18 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.*" %>
+<%@ page import="java.util.*, com.project2.seat.seatDAO, com.project2.match.MatchDTO" %>
 <%
     // POST/GET 한글 파라미터 깨짐 방지
     request.setCharacterEncoding("UTF-8");
+
+	// 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
+	String game_idx = request.getParameter("game");
+	boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
+
+	List<MatchDTO> matchList = new ArrayList<>();
+	if (isGameSelected) {
+    	seatDAO dao = new seatDAO();
+	    matchList = dao.getMatchesByGame(Integer.parseInt(game_idx));
+	}
 
     // 1. 경기 번호(matchId) 결정
     // SeatManageServlet에서 request.setAttribute("matchId", ...)로 넘긴 값을 우선 사용하고,
@@ -278,18 +288,40 @@
     <div class="top-header">
         <h1>좌석 상태 및 예약 관리</h1>
         <div class="controls">
-            <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0; display:inline-flex; gap:8px;">
-                <select name="matchId" onchange="this.form.submit()">
-                    <option value="1" <%= "1".equals(matchId) ? "selected" : "" %>>1경기</option>
-                    <option value="2" <%= "2".equals(matchId) ? "selected" : "" %>>2경기</option>
-                    <option value="3" <%= "3".equals(matchId) ? "selected" : "" %>>3경기</option>
-                    <option value="9" <%= "9".equals(matchId) ? "selected" : "" %>>9경기</option>
-                </select>
-            </form>
-            <a href="<%= request.getContextPath() %>/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
-            <button type="button" class="btn-apply" id="topApplyBtn" onclick="submitSeatChanges()" disabled>
-                변경사항 적용 (<span id="topStagedCount">0</span>)
-            </button>
+            <form method="get" action="<%= request.getContextPath() %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
+            <select id="game" name="game" onchange="this.form.submit()">
+            <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
+            <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
+            <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
+      	  	</select>
+      	  	</form>
+<!-- 2. 경기 일정 선택 폼 (DB 조회 결과 동적 출력 + 선택 즉시 조회) -->
+<div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
+    <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0;">
+        <input type="hidden" name="game" value=
+        "<%= request.getParameter("game") != null && !"null".equals(request.getParameter("game")) ? request.getParameter("game") : "" %>">
+        <select id="matchId" name="matchId" onchange="this.form.submit()" required>
+            <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
+            <%
+                if (matchList != null && !matchList.isEmpty()) {
+                    for (MatchDTO m : matchList) {
+                        String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
+                        String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
+                        boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
+            %>
+                        <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
+            <%
+                    }
+                } else if (isGameSelected) {
+            %>
+                    <option value="" disabled selected>등록된 경기 일정이 없습니다</option>
+            <%
+                }
+            %>
+        </select>
+    </form>
+</div>            
+            <a href="<%= request.getContextPath() %>/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
         </div>
     </div>
 
@@ -382,7 +414,8 @@
             <div class="staged-list" id="stagedList">
                 <span class="muted">가능/불가 좌석을 클릭해 변경 사항을 담은 뒤 [변경사항 적용]을 누르세요.</span>
             </div>
-            <form action="<%= request.getContextPath() %>/admin/seatApply" method="post" id="applySeatForm">
+            <form action="<%= request.getContextPath() %>/seatManage" method="post" id="applySeatForm">
+            	<input type="hidden" name="action" value="apply">
                 <input type="hidden" name="matchId" value="<%= matchId %>">
                 <input type="hidden" name="changesJson" id="changesJsonInput" value="[]">
                 <div class="panel-actions">
@@ -392,24 +425,29 @@
             </form>
         </div>
 
-        <!-- 우측: 예매 완료 좌석 장바구니형 취소 패널 -->
+<!-- 우측: 예매 완료 좌석 장바구니형 취소 패널 -->
         <div class="panel">
             <h2>예약 취소 대기함 (<span id="cartCount">0</span>건)</h2>
             <div id="cancelCartList">
                 <div class="muted">어두운 '예매 완료' 좌석을 클릭하면 이곳에 담깁니다.</div>
             </div>
+            <form action="<%= request.getContextPath() %>/seatManage" method="post" id="cancelBatchForm" style="margin-top:14px;">
+                <input type="hidden" name="action" value="cancelBatch">
+                <input type="hidden" name="game" value="<%= (game_idx != null) ? game_idx : "" %>">
+                <input type="hidden" name="matchId" value="<%= matchId %>">
+                <input type="hidden" name="seatCodes" id="cancelSeatCodesInput" value="">
+                <div class="panel-actions">
+                    <button type="button" class="btn-reset" onclick="resetCancelCart()">초기화</button>
+                    <button type="submit" class="btn-cancel-res" id="batchCancelBtn" disabled>선택 예약 일괄 취소</button>
+                </div>
+            </form>
         </div>
-    </div>
-
-</div>
 
 <script>
     const CONTEXT_PATH = "<%= request.getContextPath() %>";
     const MATCH_ID = "<%= matchId %>";
 
-    // seatCode -> { seatCode, fromStatus, toUsable ('Y' | 'N') }
     const stagedMap = new Map();
-    // seatCode -> { seatCode, reserver }
     const cancelCartMap = new Map();
 
     document.querySelectorAll(".seat").forEach(btn => {
@@ -443,9 +481,12 @@
 
     function renderStagedPanel() {
         const count = stagedMap.size;
-        document.getElementById("topStagedCount").textContent = count;
+        const topCount = document.getElementById("topStagedCount");
+        const topBtn = document.getElementById("topApplyBtn");
+        if (topCount) topCount.textContent = count;
+        if (topBtn) topBtn.disabled = (count === 0);
+
         document.getElementById("panelStagedCount").textContent = count;
-        document.getElementById("topApplyBtn").disabled = (count === 0);
         document.getElementById("panelApplyBtn").disabled = (count === 0);
 
         const listEl = document.getElementById("stagedList");
@@ -470,11 +511,6 @@
         renderStagedPanel();
     }
 
-    function submitSeatChanges() {
-        if (stagedMap.size === 0) return;
-        document.getElementById("applySeatForm").submit();
-    }
-
     function toggleCancelCart(seatCode, reserver, btn) {
         if (cancelCartMap.has(seatCode)) {
             cancelCartMap.delete(seatCode);
@@ -486,11 +522,27 @@
         renderCancelCart();
     }
 
+    function resetCancelCart() {
+        cancelCartMap.clear();
+        document.querySelectorAll(".seat.cart-selected").forEach(btn => btn.classList.remove("cart-selected"));
+        renderCancelCart();
+    }
+
     function renderCancelCart() {
         const listEl = document.getElementById("cancelCartList");
-        document.getElementById("cartCount").textContent = cancelCartMap.size;
+        const countEl = document.getElementById("cartCount");
+        const codesInput = document.getElementById("cancelSeatCodesInput");
+        const batchBtn = document.getElementById("batchCancelBtn");
+        if (!listEl || !countEl) return;
 
-        if (cancelCartMap.size === 0) {
+        const count = cancelCartMap.size;
+        countEl.textContent = count;
+
+        const codes = Array.from(cancelCartMap.keys());
+        if (codesInput) codesInput.value = codes.join(",");
+        if (batchBtn) batchBtn.disabled = (count === 0);
+
+        if (count === 0) {
             listEl.innerHTML = '<div class="muted">어두운 \'예매 완료\' 좌석을 클릭하면 이곳에 담깁니다.</div>';
             return;
         }
@@ -507,9 +559,21 @@
 
             const form = document.createElement("form");
             form.method = "post";
-            form.action = CONTEXT_PATH + "/admin/reservationCancel";
+            form.action = CONTEXT_PATH + "/seatManage";
             form.style.margin = "0";
             form.onsubmit = () => confirm(seatCode + " (" + info.reserver + ") 좌석 예매를 취소하시겠습니까?");
+
+            const actionInput = document.createElement("input");
+            actionInput.type = "hidden";
+            actionInput.name = "action";
+            actionInput.value = "cancel";
+            form.appendChild(actionInput);
+
+            const gameInput = document.createElement("input");
+            gameInput.type = "hidden";
+            gameInput.name = "game";
+            gameInput.value = "<%= (game_idx != null) ? game_idx : "" %>";
+            form.appendChild(gameInput);
 
             const matchInput = document.createElement("input");
             matchInput.type = "hidden";
@@ -534,6 +598,14 @@
             row.appendChild(form);
             listEl.appendChild(row);
         });
+
+        const batchForm = document.getElementById("cancelBatchForm");
+        if (batchForm) {
+            batchForm.onsubmit = () => {
+                if (cancelCartMap.size === 0) return false;
+                return confirm("선택한 " + cancelCartMap.size + "개 좌석 예매를 모두 취소하시겠습니까?");
+            };
+        }
     }
 
     function escapeHtml(str) {
