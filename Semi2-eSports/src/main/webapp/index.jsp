@@ -280,19 +280,10 @@
                 <a href="myPage.jsp">마이페이지</a>
             <% } %>
             <% if (isAdmin) { %>
-<<<<<<< Updated upstream
                 <a href="<%= ctx %>/admin/admin.jsp" class="admin-link">관리자 페이지</a>
-=======
-                <a href="<%= request.getContextPath() %>/admin/admin.jsp" class="admin-link">관리자 페이지</a>
->>>>>>> Stashed changes
             <% } %>
-<<<<<<< Updated upstream
-            <a href="matchList.jsp">예매확인</a>
-            <a href="bbsList.jsp">공지사항</a>
-=======
             <a href="/Semi2-eSports/seat/matchSelect.jsp">예매확인</a>
             <a href="board/boardList.jsp">공지사항</a>
->>>>>>> Stashed changes
         </div>
 
         <!-- 3. 왼쪽 메뉴 -->
