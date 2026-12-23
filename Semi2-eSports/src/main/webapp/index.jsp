@@ -20,12 +20,12 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/cyborg/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-<!-- 기존 공통 CSS -->
+<!-- 기존 공통 CSS (실제 파일명/확장자가 .css인지 확인) -->
 <link rel="stylesheet" href="<%= ctx %>/css/Allcss.jsp">
 <link rel="stylesheet" href="<%= ctx %>/css/css.jsp">
 
 <style>
-    * {
+    *, *::before, *::after {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
@@ -335,12 +335,12 @@
             <!-- 1. 왼쪽 상단: 인라인 로그인 / 로그인 정보 -->
             <div class="ui-box login-area">
                 <% if (!isLogin) { %>
-                    <form class="login-form" action="login.jsp" method="post">
+                    <form class="login-form" action="<%= ctx %>/member/login.jsp" method="post">
                         <input type="text" name="userid" class="form-control form-control-sm" placeholder="아이디" required>
                         <input type="password" name="userpwd" class="form-control form-control-sm" placeholder="비밀번호" required>
                         <button type="submit" class="btn btn-sm btn-gold">로그인</button>
                         <span class="text-secondary">|</span>
-                        <a href="memberJoin.jsp">회원가입</a>
+                        <a href="<%= ctx %>/member/memberJoin.jsp">회원가입</a>
                     </form>
                     <% if (loginError != null) { %>
                         <div class="error-msg"><%= loginError %></div>
@@ -352,48 +352,21 @@
                         <% } %>
                         <span><strong><%= (nickname != null ? nickname : memberId) %></strong>님</span>
                         <span class="text-secondary">|</span>
-                        <a href="logout.jsp">로그아웃</a>
+                        <a href="<%= ctx %>/member/logout.jsp">로그아웃</a>
                     </div>
                 <% } %>
             </div>
-            <!-- 2. 오른쪽 상단: 마이페이지 / 관리자 링크 -->
-            <div class="ui-box mypage-area">
-                <% if (isLogin) { %>
-                    <a href="myPage.jsp"><i class="bi bi-person-circle me-1"></i>마이페이지</a>
-                <% } %>
-                <% if (isAdmin) { %>
-                    <a href="<%= ctx %>/admin/matches/admin.jsp" class="admin-link"><i class="bi bi-shield-lock me-1"></i>관리자 페이지</a>
-                <% } %>
-                <a href="matchList.jsp"><i class="bi bi-receipt me-1"></i>예매확인</a>
-                <a href="bbsList.jsp"><i class="bi bi-megaphone me-1"></i>공지사항</a>
-            </div>
             
-            <!-- 3. 왼쪽 메뉴 -->
-            <div class="ui-box menu-area list-group list-group-flush">
-                <a href="<%= ctx %>/game/MatchSchedule.jsp" class="list-group-item list-group-item-action">
-                    <i class="bi bi-calendar-event"></i> 대회 / 경기 일정
-                </a>
-                <a href="<%= ctx %>/ranking/ranking.jsp" class="list-group-item list-group-item-action">
-                    <i class="bi bi-trophy"></i> 팀 / 순위표
-                </a>
-                <a href="seatSelect.jsp" class="list-group-item list-group-item-action">
-                    <i class="bi bi-ticket-perforated"></i> 관람석 예매
-                </a>
-                <a href="board/boardList.jsp" class="list-group-item list-group-item-action">
-                    <i class="bi bi-chat-dots"></i> 커뮤니티 게시판
-                </a>
-            </div>
-
         <!-- 2. 오른쪽 상단: 마이페이지 / 관리자 링크 -->
         <div class="ui-box mypage-area">
             <% if (isLogin) { %>
-                <a href="myPage.jsp">마이페이지</a>
+                <a href="member/myPage.jsp">마이페이지</a>
             <% } %>
             <% if (isAdmin) { %>
                 <a href="<%= request.getContextPath() %>/admin/matches/admin.jsp" class="admin-link">관리자 페이지</a>
             <% } %>
             <a href="matchList.jsp">예매확인</a>
-            <a href="bbsList.jsp">공지사항</a>
+            <a href="board/boardList.jsp">공지사항</a>
         </div>
 
         <!-- 3. 왼쪽 메뉴 -->

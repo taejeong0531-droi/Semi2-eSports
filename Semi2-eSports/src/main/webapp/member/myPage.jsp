@@ -73,13 +73,13 @@
 <body>
 
     <header class="common-header">
-        <a href="index.jsp" class="logo">Semi2 eSports</a>
+        <a href="../index.jsp" class="logo">Semi2 eSports</a>
         <nav class="nav">
-            <a href="index.jsp">홈으로</a>
-            <a href="matchList.jsp">경기일정</a>
-            <a href="seatReserve.jsp">좌석예매</a>
-            <a href="bbsList.jsp">공지사항</a>
-            <a href="myPage.jsp" style="color: #c8aa6e;">마이페이지</a>
+            <a href="/Semi2-eSports/index.jsp">홈으로</a>
+            <a href="/Semi2-eSports/game/MatchSchedule.jsp">경기일정</a>
+            <a href="/Semi2-eSports/seat/seatReserve.jsp">좌석예매</a>
+            <a href="../board/boardList.jsp">공지사항</a>
+            <a href="/Semi2-eSports/member/myPage.jsp" style="color: #c8aa6e;">마이페이지</a>
         </nav>
     </header>
 
@@ -106,7 +106,7 @@
             </div>
             <div class="profile-actions">
                 <a href="memberEdit.jsp" class="btn btn-secondary btn-sm">정보 수정</a>
-                <a href="logout.jsp" class="btn btn-danger btn-sm">로그아웃</a>
+                <a href="/Semi2-eSports/member/logout.jsp" class="btn btn-danger btn-sm">로그아웃</a>
             </div>
         </section>
 
@@ -146,7 +146,7 @@
         <section class="mt-20">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 class="sub-title">내가 작성한 게시글</h2>
-                <a href="bbsWrite.jsp" class="btn btn-primary btn-sm">글쓰기</a>
+                <a href="/Semi2-eSports/board/boardWrite.jsp" class="btn btn-primary btn-sm">글쓰기</a>
             </div>
             <table class="table">
                 <thead>
