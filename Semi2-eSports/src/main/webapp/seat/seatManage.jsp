@@ -68,10 +68,6 @@
         background: #f4f5f9;
         color: #1e1b2e;
     }
-    .container {
-        max-width: 1120px;
-        margin: 0 auto;
-    }
     .top-header {
         display: flex;
         justify-content: space-between;
@@ -283,7 +279,7 @@
 </style>
 </head>
 <body>
-<div class="container">
+
 
     <div class="top-header">
         <h1>좌석 상태 및 예약 관리</h1>
@@ -320,7 +316,8 @@
             %>
         </select>
     </form>
-</div>            
+</div>
+            
             <a href="<%= request.getContextPath() %>/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
         </div>
     </div>
