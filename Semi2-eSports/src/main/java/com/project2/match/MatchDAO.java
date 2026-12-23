@@ -33,6 +33,15 @@ public class MatchDAO {
 			        + ") VALUES ("
 			        + "    SEQ_MATCH_IDX.NEXTVAL, ?, ?, ?, ?, ?, ?, ?, '예정'"
 			        + ")";
+			ps=conn.prepareStatement(sql);
+			ps.setInt(1, dto.getGameIdx());
+			ps.setInt(2, dto.getVenueIdx());
+			ps.setInt(3, dto.getTeam1Idx());
+			ps.setInt(4, dto.getTeam2Idx());
+			ps.setTimestamp(5, dto.getMatchDate());
+			ps.setString(6, dto.getRoundName());
+			ps.setInt(7, dto.getBestOf());
+			
          return ps.executeUpdate();
       } catch (Exception e) {
          e.printStackTrace();

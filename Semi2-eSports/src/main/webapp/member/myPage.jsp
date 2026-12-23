@@ -114,7 +114,7 @@
         <section class="mb-20">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 class="sub-title">내 좌석 예매 내역</h2>
-                <a href="seatReserve.jsp" class="btn btn-blue btn-sm">새 예매하기</a>
+                <a href="/Semi2-eSports/seat/matchSelect.jsp" class="btn btn-blue btn-sm">새 예매하기</a>
             </div>
             <table class="table">
                 <thead>

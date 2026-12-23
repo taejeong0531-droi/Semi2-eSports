@@ -1,15 +1,28 @@
+<%@page import="com.project2.ranking.RankingDTO"%>
+<%@page import="com.project2.team.TeamDTO"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ page import="java.util.*" %>
 <%@ page import="java.text.SimpleDateFormat" %>
 <%@ page import="com.project2.match.*" %>
+<%@ page import="com.project2.matchresult.*" %>
+<%@ page import="com.project2.ranking.*" %>
+
 <jsp:useBean id="matdao" class="com.project2.match.MatchDAO"></jsp:useBean>
+<jsp:useBean id="teamdao" class="com.project2.team.TeamDAO"></jsp:useBean>
+
 <%
+	String ctxPath = request.getContextPath();
+
+	// 세션 권한 확인 ('ADMIN'일 때만 관리자 수정 링크 노출)
+	String sessionRole = (String) session.getAttribute("role");
+	boolean isAdmin = sessionRole != null && "ADMIN".equalsIgnoreCase(sessionRole.trim());
+
 	String game = request.getParameter("game");
 	if (game == null || game.isBlank()) game = "lol";
 
 	String tab = request.getParameter("tab");
-	if (tab == null || tab.isBlank()) tab = "today";
+	if (tab == null || tab.isBlank()) tab = "date";
 
 	String selDate = request.getParameter("date");
 	if (selDate == null) selDate = "";
@@ -19,6 +32,20 @@
 
 	ArrayList<MatchDTO> allList = matdao.MatchAllList();
 	if (allList == null) allList = new ArrayList<MatchDTO>();
+
+	// 팀 IDX -> TeamDTO 캐시 맵 (selectTeamByIdx 기반 보완 + 팀명 맵)
+	Map<Integer, TeamDTO> teamByIdxMap = new HashMap<Integer, TeamDTO>();
+	HashMap<String, String> teamLogoMap = new HashMap<String, String>();
+	ArrayList<TeamDTO> teamList = teamdao.TeamNameList();
+	if (teamList != null) {
+		for (int t = 0; t < teamList.size(); t++) {
+			TeamDTO td = teamList.get(t);
+			if (td.getTeam_name() != null && td.getTeam_logo() != null && !td.getTeam_logo().trim().isEmpty()) {
+				String raw = td.getTeam_logo().trim();
+				teamLogoMap.put(td.getTeam_name().trim().toLowerCase(), raw);
+			}
+		}
+	}
 
 	// 현재 시각 기준 주간 / 월간 캘린더 계산
 	Calendar nowCal = Calendar.getInstance(Locale.KOREA);
@@ -52,19 +79,33 @@
 	int diffFromMon = (weekCal.get(Calendar.DAY_OF_WEEK) + 5) % 7;
 	weekCal.add(Calendar.DATE, -diffFromMon);
 
-	// 월간 달력용 계산 (1일의 요일, 말일)
 	Calendar monthCal = Calendar.getInstance(Locale.KOREA);
 	monthCal.set(currentYear, currentMonth - 1, 1);
-	int firstDayOfWeek = monthCal.get(Calendar.DAY_OF_WEEK) - 1; // 일=0 ... 토=6
+	int firstDayOfWeek = monthCal.get(Calendar.DAY_OF_WEEK) - 1;
 	int lastDayOfMonth = monthCal.getActualMaximum(Calendar.DAY_OF_MONTH);
 
 	SimpleDateFormat dayFmt = new SimpleDateFormat("yyyy-MM-dd");
 	SimpleDateFormat numFmt = new SimpleDateFormat("dd");
 	SimpleDateFormat viewFmt = new SimpleDateFormat("M월 d일 E HH:mm", Locale.KOREAN);
+	SimpleDateFormat timeOnlyFmt = new SimpleDateFormat("HH:mm");
 	SimpleDateFormat todayLabelFmt = new SimpleDateFormat("M월 d일", Locale.KOREAN);
+	SimpleDateFormat groupDateFmt = new SimpleDateFormat("E M월 d일", Locale.KOREAN);
 
 	String todayStr = dayFmt.format(nowTime);
-	String todayLabel = todayLabelFmt.format(nowTime) + "(오늘)";
+	if ("date".equals(tab) && selDate.isBlank()) {
+		selDate = todayStr;
+	}
+
+	String displayDateLabel = todayLabelFmt.format(nowTime) + "(오늘)";
+	if (!selDate.isBlank()) {
+		try {
+			Date parsedSelDate = dayFmt.parse(selDate);
+			String baseLabel = todayLabelFmt.format(parsedSelDate);
+			displayDateLabel = selDate.equals(todayStr) ? (baseLabel + "(오늘)") : baseLabel;
+		} catch (Exception e) {
+			displayDateLabel = selDate;
+		}
+	}
 
 	String[] weekDays = {"월", "화", "수", "목", "금", "토", "일"};
 	String[] weekNums = new String[7];
@@ -78,15 +119,15 @@
 		weekCal.add(Calendar.DATE, 1);
 	}
 
-	// 월간 날짜별 경기 수 저장 (dateStr -> count)
 	HashMap<String, Integer> dateCountMap = new HashMap<String, Integer>();
 
 	MatchDTO liveMatch = null;
+	MatchDTO nextUpcomingMatch = null;
 	ArrayList<MatchDTO> lolList = new ArrayList<MatchDTO>();
-	ArrayList<MatchDTO> doneList = new ArrayList<MatchDTO>();
-	ArrayList<MatchDTO> tabList = new ArrayList<MatchDTO>();
+	ArrayList<MatchDTO> dateMatches = new ArrayList<MatchDTO>();
+	Map<String, ArrayList<MatchDTO>> allByDateMap = new LinkedHashMap<String, ArrayList<MatchDTO>>();
 
-	// 1차: LoL 필터 + LIVE / 상태가 '종료'인 경기만 분리 + 주간/월간 카운트
+	// 1차: LoL 필터 + 상단 LIVE/예정 요약 추출 + 주간/월간 카운트
 	for (int i = 0; i < allList.size(); i++) {
 		MatchDTO m = allList.get(i);
 		String gName = (m.getGameName() == null) ? "" : m.getGameName().trim().toLowerCase();
@@ -106,14 +147,13 @@
 		String matchDay = (mDate != null) ? dayFmt.format(mDate) : "";
 
 		boolean isLiveStatus = "진행중".equals(status) || "LIVE".equalsIgnoreCase(status);
-		boolean isDoneStatus = "종료".equals(status) || "COMPLETED".equalsIgnoreCase(status);
+		boolean isUpcomingStatus = "예정".equals(status) || "SCHEDULED".equalsIgnoreCase(status);
 
 		if (liveMatch == null && isLiveStatus) {
 			liveMatch = m;
 		}
-
-		if (isDoneStatus) {
-			doneList.add(m);
+		if (nextUpcomingMatch == null && isUpcomingStatus) {
+			nextUpcomingMatch = m;
 		}
 
 		if (!matchDay.isEmpty()) {
@@ -128,29 +168,34 @@
 		}
 	}
 
-	// 2차: 탭(오늘 / 전체) + 날짜 클릭 필터링
+	// 2차: 탭 분기 (상단 요약과 중복 노출 허용)
+	// - tab=all: 예정 / 진행중 / 종료 모두 날짜별로 묶음
+	// - tab=date: 선택한 날짜(기본 오늘)만 날짜 그룹 헤더 없이 출력
 	for (int i = 0; i < lolList.size(); i++) {
 		MatchDTO m = lolList.get(i);
-		String status = (m.getStatus() == null) ? "" : m.getStatus().trim();
 		Date mDate = m.getMatchDate();
 		String matchDay = (mDate != null) ? dayFmt.format(mDate) : "";
 
-		boolean isDoneStatus = "종료".equals(status) || "COMPLETED".equalsIgnoreCase(status);
-
-		if (!selDate.isBlank()) {
-			if (selDate.equals(matchDay)) {
-				tabList.add(m);
+		if ("all".equals(tab)) {
+			String dKey = (mDate != null) ? groupDateFmt.format(mDate) : "날짜 미정";
+			ArrayList<MatchDTO> grp = allByDateMap.get(dKey);
+			if (grp == null) {
+				grp = new ArrayList<MatchDTO>();
+				allByDateMap.put(dKey, grp);
 			}
-		} else if ("all".equals(tab)) {
-			tabList.add(m);
+			grp.add(m);
 		} else {
-			if (todayStr.equals(matchDay) && !isDoneStatus) {
-				tabList.add(m);
+			if (selDate.equals(matchDay)) {
+				dateMatches.add(m);
 			}
 		}
 	}
 
-	String baseUrl = request.getContextPath() + "/game/MatchSchedule.jsp";
+	String baseUrl = ctxPath + "/game/MatchSchedule.jsp";
+
+	MatchResultDAO dao = new MatchResultDAO();
+	int lolGameIdx = 1;
+	ArrayList<RankingDTO> lollist = dao.getRankingByGame(lolGameIdx);
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -158,106 +203,191 @@
 <meta charset="UTF-8">
 <title>MatchSchedule.jsp</title>
 
-<link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
+<link rel="stylesheet" href="<%= ctxPath %>/css/Allcss.jsp">
 <style>
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-header, .hi-banner, .cal, .left-side, .schedule-card {
-	background: #141e30;
-	border: 1px solid #2b3a55;
-	border-radius: 12px;
-	padding: 16px;
+:root {
+	--bg-page: #070c14;
+	--bg-card: #101929;
+	--bg-sub: #0b121e;
+	--border: #24344d;
+	--text: #eef2f7;
+	--muted: #8fa3bd;
+	--accent: #a3e635;
+	--live: #ef4444;
 }
 
 body {
 	width: 1200px;
-	margin: 10px auto;
-	background: #0b101b;
-	color: #eef2f7;
+	margin: 12px auto 36px;
+	background: var(--bg-page);
+	color: var(--text);
+	font-family: "Pretendard", "Malgun Gothic", sans-serif;
 }
 
-ul { list-style-type: none; }
-a { color: #94a3b8; text-decoration: none; }
-a:hover { color: #eef2f7; }
+ul { list-style: none; }
+a { color: var(--muted); text-decoration: none; transition: color 0.15s ease, border-color 0.15s ease; }
+a:hover { color: var(--text); }
 
 button {
-	background: #253654;
-	color: #eef2f7;
-	border: 1px solid #475b7d;
+	background: #1a2942;
+	color: var(--text);
+	border: 1px solid #395075;
 	border-radius: 8px;
-	padding: 6px 12px;
+	padding: 8px 14px;
+	font-weight: 600;
 	cursor: pointer;
 }
-button:hover { background: #354b73; }
+button:hover { background: #263b5e; border-color: var(--accent); }
 
+/* 상단 배너 */
 .hi-banner {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-top: 10px;
+	gap: 24px;
+	margin-top: 12px;
+	padding: 22px 26px;
+	background: linear-gradient(135deg, #132138 0%, #0d1626 100%);
+	border: 1px solid var(--border);
+	border-radius: 14px;
 }
+.hi-banner h2 { font-size: 28px; font-weight: 800; margin: 4px 0; letter-spacing: -0.3px; }
+.main_img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; vertical-align: middle; }
 
+/* 주간 캘린더 */
 .cal {
 	display: flex;
-	justify-content: space-between;
 	align-items: center;
 	gap: 16px;
-	margin-top: 10px;
+	margin-top: 12px;
+	padding: 14px 18px;
+	background: var(--bg-card);
+	border: 1px solid var(--border);
+	border-radius: 14px;
 }
 .cal-div { display: flex; flex: 1; gap: 8px; }
 .cal-ul {
 	flex: 1;
 	text-align: center;
-	padding: 8px 4px;
-	background: #0f1726;
-	border: 1px solid #2b3a55;
-	border-radius: 8px;
+	padding: 10px 6px;
+	background: var(--bg-sub);
+	border: 1px solid var(--border);
+	border-radius: 10px;
 }
-.cal-ul.active-day { border-color: #a3e635; color: #eef2f7; }
-.cal-button { display: flex; justify-content: center; align-items: center; white-space: nowrap; }
+.cal-ul li:first-child { font-size: 12px; color: var(--muted); }
+.cal-ul li:nth-child(2) { font-size: 18px; font-weight: 800; color: var(--text); margin: 2px 0; }
+.cal-ul li:last-child { font-size: 11px; color: var(--muted); }
+.cal-ul.active-day { border-color: var(--accent); background: rgba(163, 230, 53, 0.12); }
+.cal-ul.active-day li:last-child { color: var(--accent); font-weight: 700; }
+.cal-button { white-space: nowrap; }
 
-.main-layout { display: flex; gap: 20px; margin-top: 16px; align-items: flex-start; }
-.left-side { width: 280px; flex-shrink: 0; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-.left-side-div { display: flex; align-items: center; gap: 8px; }
-.main-right { flex: 1; display: flex; flex-direction: column; gap: 20px; }
-
-.live-card { display: flex; flex-direction: column; gap: 10px; }
-.live-header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
-.live-box {
-	display: flex; flex-direction: column; gap: 14px; padding: 16px;
-	background: #141e30; border: 1px solid #2b3a55; border-radius: 12px;
-}
-.live-box.is-live { border-color: #a3e635; }
-.live-badge {
-	display: inline-flex; align-items: center; gap: 6px;
-	background: #ef4444; color: #fff; font-size: 11px; font-weight: bold;
-	padding: 2px 8px; border-radius: 999px;
-}
-.live-sub { display: flex; justify-content: flex-start; align-items: center; gap: 8px; }
-.scoreboard { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 8px 24px; }
-.team { display: flex; align-items: center; gap: 8px; font-weight: bold; }
-.score { display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 20px; }
-.live-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.map-row { flex: 1; }
-.map-list { display: flex; gap: 16px; }
-.map-list li { display: flex; gap: 6px; }
-.live-footer { display: flex; align-items: center; gap: 16px; margin-left: auto; white-space: nowrap; }
-
-.schedule-block { display: flex; flex-direction: column; gap: 10px; }
-.card-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 0 4px; flex-wrap: wrap; }
-.card-tabs { display: flex; align-items: center; gap: 12px; }
-.card-tabs a.active { color: #a3e635; font-weight: bold; }
-
-/* 두 줄 카드 구조 */
-.match-box {
+/* 본문 2단 레이아웃 */
+.main-layout { display: flex; gap: 20px; margin-top: 18px; align-items: flex-start; }
+.left-side {
+	width: 270px;
+	flex-shrink: 0;
+	padding: 18px;
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
-	padding: 14px 16px;
-	background: #141e30;
-	border: 1px solid #2b3a55;
-	border-radius: 12px;
+	gap: 14px;
+	background: var(--bg-card);
+	border: 1px solid var(--border);
+	border-radius: 14px;
+}
+.left-side-div { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+.left-side table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.left-side th { color: var(--muted); font-weight: 600; text-align: left; padding: 0 4px 10px; border-bottom: 1px solid var(--border); }
+.left-side td { padding: 9px 4px; border-bottom: 1px solid rgba(36, 52, 77, 0.55); vertical-align: middle; }
+.left-side td:first-child { width: 34px; font-weight: 800; color: var(--accent); }
+.left-side td:last-child { text-align: right; font-weight: 700; }
+
+.main-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+
+/* LIVE / 예정 요약 카드 */
+.live-card { display: flex; flex-direction: column; gap: 10px; }
+.live-header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; font-size: 13px; color: var(--muted); }
+.live-box {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px 24px;
+	background: linear-gradient(180deg, #152238 0%, var(--bg-card) 100%);
+	border: 1px solid var(--border);
+	border-radius: 14px;
+}
+.live-box.is-live { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.18); }
+.live-badge {
+	display: inline-flex;
+	align-items: center;
+	background: var(--live);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 800;
+	padding: 3px 9px;
+	border-radius: 999px;
+}
+.live-badge.upcoming { background: #2563eb; }
+.live-badge.empty { background: #475569; }
+.live-sub { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cbd5e1; }
+.scoreboard { display: flex; justify-content: space-between; align-items: center; padding: 8px 28px; gap: 16px; }
+.team { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 800; }
+.team .team-logo { width: 52px; height: 52px; }
+.score { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 900; }
+.score span:nth-child(2) { font-size: 16px; color: var(--muted); font-weight: 600; }
+.live-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); border-top: 1px solid rgba(36, 52, 77, 0.7); padding-top: 12px; }
+.map-list { display: flex; gap: 16px; }
+.map-list li { display: flex; gap: 6px; }
+.live-footer { white-space: nowrap; }
+
+/* 일정 섹션 */
+.schedule-block { display: flex; flex-direction: column; gap: 10px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; font-size: 13px; color: var(--muted); }
+.card-tabs { display: flex; align-items: center; gap: 10px; }
+.card-tabs a {
+	padding: 5px 12px;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	font-size: 14px;
+	font-weight: 700;
+}
+.card-tabs a.active { color: #0b101b; background: var(--accent); }
+
+.date-group { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.date-group-title { font-size: 15px; font-weight: 800; color: var(--text); padding: 2px 4px; }
+
+/* 경기 카드 */
+.match-box {
+	display: flex;
+	align-items: center;
+	min-height: 86px;
+	background: var(--bg-card);
+	border: 1px solid var(--border);
+	border-radius: 14px;
+	overflow: hidden;
+}
+.match-box:hover { border-color: #3b557d; }
+.match-time {
+	width: 124px;
+	flex-shrink: 0;
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--bg-sub);
+	border-right: 1px solid var(--border);
+	font-size: 25px;
+	font-weight: 900;
+	white-space: nowrap;
+}
+.match-content {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px 20px;
 }
 .match-row-top {
 	display: flex;
@@ -267,48 +397,94 @@ button:hover { background: #354b73; }
 }
 .match-row-bottom {
 	display: flex;
+	justify-content: flex-end;
 	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	font-size: 13px;
-	color: #94a3b8;
+	gap: 12px;
+	font-size: 12px;
+	color: var(--muted);
 }
-.match-time { width: 155px; flex-shrink: 0; white-space: nowrap; font-weight: bold; color: #eef2f7; }
-.match-teams { flex: 1; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.match-status { white-space: nowrap; font-size: 13px; color: #cbd5e1; }
-.match-score { font-weight: bold; white-space: nowrap; color: #a3e635; }
+
+/* 예정/진행중 카드: 팀명 중앙 정렬 + 우측 상태 */
+.match-teams-inline {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 16px;
+	font-size: 20px;
+	white-space: nowrap;
+}
+
+/* 종료 카드: 왼쪽 팀 — 중앙 0 : 0 스코어 — 오른쪽 팀 */
+.match-teams-done {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 20px;
+	font-size: 20px;
+	white-space: nowrap;
+}
+.team-side { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.team-side.home { justify-content: flex-end; }
+.team-side.away { justify-content: flex-start; }
+.match-teams-inline .team-logo,
+.match-teams-done .team-logo { width: 34px; height: 34px; flex-shrink: 0; }
+.match-vs { font-size: 14px; color: var(--muted); font-weight: 700; padding: 0 4px; }
+.match-score-center { font-size: 22px; font-weight: 900; color: var(--accent); padding: 0 8px; white-space: nowrap; }
+
+.match-right-meta {
+	width: 92px;
+	flex-shrink: 0;
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+}
+.match-status { font-size: 13px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+.admin-edit-link {
+	font-size: 12px;
+	color: var(--accent);
+	border: 1px solid rgba(163, 230, 53, 0.45);
+	padding: 2px 8px;
+	border-radius: 6px;
+	white-space: nowrap;
+}
+.admin-edit-link:hover { background: rgba(163, 230, 53, 0.14); color: #fff; }
 .match-venue { white-space: nowrap; }
 .team-logo { width: 24px; height: 24px; object-fit: contain; }
-.main_img { width: 30px; }
 
 /* 월간 달력 모달 */
 .modal-backdrop {
-	display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-	justify-content: center; align-items: center; z-index: 999;
+	display: none;
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.7);
+	justify-content: center;
+	align-items: center;
+	z-index: 999;
 }
 .modal-backdrop.open { display: flex; }
 .modal-card {
-	width: 560px; max-width: 94vw; background: #141e30; border: 1px solid #2b3a55;
-	border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+	width: 560px;
+	max-width: 94vw;
+	background: var(--bg-card);
+	border: 1px solid var(--border);
+	border-radius: 14px;
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
 }
 .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .modal-nav { display: flex; align-items: center; gap: 10px; }
-
-.cal-grid {
-	display: grid;
-	grid-template-columns: repeat(7, 1fr);
-	gap: 6px;
-}
-.cal-weekday {
-	text-align: center;
-	font-size: 12px;
-	color: #94a3b8;
-	padding-bottom: 4px;
-}
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-weekday { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 4px; }
 .cal-cell {
 	height: 60px;
-	background: #0f1726;
-	border: 1px solid #2b3a55;
+	background: var(--bg-sub);
+	border: 1px solid var(--border);
 	border-radius: 8px;
 	padding: 6px;
 	display: flex;
@@ -316,21 +492,10 @@ button:hover { background: #354b73; }
 	justify-content: space-between;
 	font-size: 13px;
 }
-.cal-cell.empty {
-	background: transparent;
-	border-color: transparent;
-}
-.cal-cell.today {
-	border-color: #60a5fa;
-}
-.cal-cell.selected {
-	border-color: #a3e635;
-}
-.cal-cell-count {
-	font-size: 11px;
-	color: #a3e635;
-	font-weight: bold;
-}
+.cal-cell.empty { background: transparent; border-color: transparent; }
+.cal-cell.today { border-color: #60a5fa; }
+.cal-cell.selected { border-color: var(--accent); }
+.cal-cell-count { font-size: 11px; color: var(--accent); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -358,15 +523,15 @@ button:hover { background: #354b73; }
 <section class="cal">
 	<div>
 		<div><%= realMonth %>월 <%= weekOfMonth %>째 주</div>
-		<span>(<%= todayStr %> 기준)</span>
+		<span>(<%= todayStr %> 오늘)</span>
 	</div>
 
 	<div class="cal-div">
 		<% for (int d = 0; d < 7; d++) {
-			boolean isSelected = weekDates[d].equals(selDate);
+			boolean isSelected = weekDates[d].equals(selDate) && "date".equals(tab);
 		%>
 		<a class="cal-ul <%= isSelected ? "active-day" : "" %>"
-		   href="<%= baseUrl %>?game=<%= game %>&tab=all&date=<%= weekDates[d] %>&year=<%= realYear %>&month=<%= realMonth %>">
+		   href="<%= baseUrl %>?game=<%= game %>&tab=date&date=<%= weekDates[d] %>&year=<%= realYear %>&month=<%= realMonth %>">
 			<ul class="cal-ul" style="border:none; padding:0; background:none;">
 				<li><%= weekDays[d] %></li>
 				<li><%= weekNums[d] %></li>
@@ -377,7 +542,7 @@ button:hover { background: #354b73; }
 	</div>
 
 	<div class="cal-button">
-		<button type="button" onclick="location.href='<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&year=<%= currentYear %>&month=<%= currentMonth %>&modal=cal'">캘린더 보기</button>
+		<button type="button" onclick="location.href='<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= currentYear %>&month=<%= currentMonth %>&modal=cal'">캘린더 보기</button>
 	</div>
 </section>
 
@@ -385,163 +550,358 @@ button:hover { background: #354b73; }
 <section class="main-layout">
 	<aside class="left-side">
 		<div class="left-side-div">
-			<img alt="LCK 로고" src="" class="team-logo" onerror="this.style.display='none'">
-			<span>LCK FINALS 2026</span>
+			<img alt="LCK 로고" src="<%= ctxPath %>/img/banner/lck.jpg" class="team-logo" onerror="this.style.display='none'">
+			<span>POWER RANKINGS</span>
 		</div>
-		<div>리그 오브 레전드 2026 우리은행 LCK 파이널</div>
-		<div>
-			<div>KSPO DOME (올림픽체조경기장)</div>
-			<div>서울 송파구 올림픽로 424</div>
-		</div>
-		<div>
-			<div>토너먼트 정보</div>
-			<div>결승전 · Bo5 | 현장 관객 15,000석 | 총 상금 4억원</div>
-		</div>
+		<table>
+			<tr>
+				<th>순위</th>
+				<th>팀</th>
+				<th>점수</th>
+			</tr>
+
+			<%
+				if (lollist == null || lollist.isEmpty()) {
+			%>
+			<tr>
+				<td colspan="3">랭킹 데이터가 없습니다.</td>
+			</tr>
+			<%
+				} else {
+					for (int i = 0; i < lollist.size(); i++) {
+						if (i >= 8) break;
+						RankingDTO dto = lollist.get(i);
+						String rankStr = String.format("%d", dto.getRank());
+						String logo = dto.getTeamLogo();
+						if (logo != null && logo.trim().startsWith("../")) {
+							logo = ctxPath + "/" + logo.trim().substring(3);
+						}
+			%>
+			<tr>
+				<td><%= rankStr %></td>
+				<td class="team-name">
+					<% if (logo != null && !logo.trim().isEmpty()) { %>
+					<img src="<%= logo %>" width="28" height="26" style="vertical-align: middle;">&nbsp;
+					<% } %>
+					<a href="<%= ctxPath %>/team/team_detail.jsp?team_idx=<%= dto.getTeamIdx() %>"><%= dto.getTeamName() %></a>
+				</td>
+				<td><%= dto.getPoints() %></td>
+			</tr>
+			<%
+					}
+				}
+			%>
+		</table>
 	</aside>
 
 	<div class="main-right">
-		<!-- 진행 중인 경기 -->
+		<!-- 상단 진행중 / 예정 요약 영역 (하단 목록과 중복 노출 허용) -->
 		<article class="live-card">
 			<div class="live-header">
-				<span>진행 중인 경기</span>
-				<span>LIVE MATCH</span>
+				<span>진행 중 · 예정 경기</span>
+				<span>LIVE &amp; UPCOMING</span>
 			</div>
-			<% if (liveMatch != null) {
-				String lt1 = (liveMatch.getTeam1Name() != null) ? liveMatch.getTeam1Name() : "";
-				String lt2 = (liveMatch.getTeam2Name() != null) ? liveMatch.getTeam2Name() : "";
+			<%
+				MatchDTO summaryMatch = (liveMatch != null) ? liveMatch : nextUpcomingMatch;
+				if (summaryMatch != null) {
+					TeamDTO t1Dto = teamByIdxMap.get(summaryMatch.getTeam1Idx());
+					TeamDTO t2Dto = teamByIdxMap.get(summaryMatch.getTeam2Idx());
+					if (t1Dto == null && summaryMatch.getTeam1Idx() > 0) {
+						t1Dto = teamdao.selectTeamByIdx(summaryMatch.getTeam1Idx());
+						if (t1Dto != null) teamByIdxMap.put(summaryMatch.getTeam1Idx(), t1Dto);
+					}
+					if (t2Dto == null && summaryMatch.getTeam2Idx() > 0) {
+						t2Dto = teamdao.selectTeamByIdx(summaryMatch.getTeam2Idx());
+						if (t2Dto != null) teamByIdxMap.put(summaryMatch.getTeam2Idx(), t2Dto);
+					}
+
+					String lt1 = (summaryMatch.getTeam1Name() != null && !summaryMatch.getTeam1Name().isBlank())
+						? summaryMatch.getTeam1Name()
+						: (t1Dto != null ? t1Dto.getTeam_name() : "");
+					String lt2 = (summaryMatch.getTeam2Name() != null && !summaryMatch.getTeam2Name().isBlank())
+						? summaryMatch.getTeam2Name()
+						: (t2Dto != null ? t2Dto.getTeam_name() : "");
+					String lLogo1 = (t1Dto != null && t1Dto.getTeam_logo() != null && !t1Dto.getTeam_logo().isBlank())
+						? t1Dto.getTeam_logo().trim()
+						: teamLogoMap.getOrDefault(lt1.trim().toLowerCase(), "");
+					String lLogo2 = (t2Dto != null && t2Dto.getTeam_logo() != null && !t2Dto.getTeam_logo().isBlank())
+						? t2Dto.getTeam_logo().trim()
+						: teamLogoMap.getOrDefault(lt2.trim().toLowerCase(), "");
+					boolean isLiveSummary = (liveMatch != null);
 			%>
-			<div class="live-box is-live">
+			<div class="live-box <%= isLiveSummary ? "is-live" : "" %>">
 				<div class="live-sub">
-					<span class="live-badge">LIVE</span>
-					<span><%= liveMatch.getMatchDate() != null ? viewFmt.format(liveMatch.getMatchDate()) : "-" %> <%= liveMatch.getRoundName() != null ? liveMatch.getRoundName() : "" %> (Bo<%= liveMatch.getBestOf() %>)</span>
+					<span class="live-badge <%= isLiveSummary ? "" : "upcoming" %>"><%= isLiveSummary ? "LIVE" : "예정" %></span>
+					<span><%= summaryMatch.getMatchDate() != null ? viewFmt.format(summaryMatch.getMatchDate()) : "-" %> <%= summaryMatch.getRoundName() != null ? summaryMatch.getRoundName() : "" %> (Bo<%= summaryMatch.getBestOf() %>)</span>
 				</div>
 				<div class="scoreboard">
 					<div class="team">
-						<img alt="<%= lt1 %>" src="<%= request.getContextPath() %>/img/team/<%= lt1.toLowerCase().replaceAll("\\s+", "") %>.png" class="team-logo" onerror="this.style.display='none'">
+						<% if (!lLogo1.isEmpty()) { %>
+						<img alt="<%= lt1 %>" src="<%= lLogo1 %>" class="team-logo" onerror="this.style.display='none'">
+						<% } %>
 						<span><%= lt1 %></span>
 					</div>
 					<div class="score">
-						<span><%= liveMatch.getTeam1Score() %></span>
+						<span><%= summaryMatch.getTeam1Score() %></span>
 						<span>vs</span>
-						<span><%= liveMatch.getTeam2Score() %></span>
+						<span><%= summaryMatch.getTeam2Score() %></span>
 					</div>
 					<div class="team">
 						<span><%= lt2 %></span>
-						<img alt="<%= lt2 %>" src="<%= request.getContextPath() %>/img/team/<%= lt2.toLowerCase().replaceAll("\\s+", "") %>.png" class="team-logo" onerror="this.style.display='none'">
+						<% if (!lLogo2.isEmpty()) { %>
+						<img alt="<%= lt2 %>" src="<%= lLogo2 %>" class="team-logo" onerror="this.style.display='none'">
+						<% } %>
 					</div>
 				</div>
 				<div class="live-bottom">
 					<div class="map-row">
 						<ul class="map-list">
-							<li><span>경기장</span><span><%= liveMatch.getVenueName() != null ? liveMatch.getVenueName() : "-" %></span></li>
+							<li><span>경기장</span><span><%= summaryMatch.getVenueName() != null ? summaryMatch.getVenueName() : "-" %></span></li>
 						</ul>
 					</div>
 					<div class="live-footer">
-						<span><%= liveMatch.getGameName() != null ? liveMatch.getGameName() : "리그 오브 레전드" %> Bo<%= liveMatch.getBestOf() %></span>
+						<span><%= summaryMatch.getGameName() != null ? summaryMatch.getGameName() : "리그 오브 레전드" %> Bo<%= summaryMatch.getBestOf() %></span>
 					</div>
 				</div>
 			</div>
 			<% } else { %>
 			<div class="live-box">
 				<div class="live-sub">
-					<span class="live-badge" style="background:#475569;">LIVE</span>
-					<span>현재 진행 중인 경기가 없습니다.</span>
+					<span class="live-badge empty">LIVE</span>
+					<span>현재 진행 중이거나 예정된 경기가 없습니다.</span>
 				</div>
 			</div>
 			<% } %>
 		</article>
 
-		<!-- 날짜/전체 일정 (스코어 미표시, 경기장만 표시) -->
+		<!-- 본문 경기 목록 (tab=date / tab=all) -->
 		<section class="schedule-block">
 			<div class="card-head">
 				<div class="card-tabs">
-					<a href="<%= baseUrl %>?game=<%= game %>&tab=today" class="<%= (selDate.isBlank() && "today".equals(tab)) ? "active" : "" %>"><%= todayLabel %></a>
-					<a href="<%= baseUrl %>?game=<%= game %>&tab=all" class="<%= (selDate.isBlank() && "all".equals(tab)) ? "active" : "" %>">전체 일정</a>
+					<a href="<%= baseUrl %>?game=<%= game %>&tab=date&date=<%= selDate.isBlank() ? todayStr : selDate %>"
+					   class="<%= "date".equals(tab) ? "active" : "" %>"><%= displayDateLabel %></a>
+					<a href="<%= baseUrl %>?game=<%= game %>&tab=all"
+					   class="<%= "all".equals(tab) ? "active" : "" %>">전체 일정</a>
 				</div>
+				<span><%= "all".equals(tab) ? "ALL MATCHES BY DATE" : "SELECTED DATE" %></span>
 			</div>
 
-			<% if (tabList.size() > 0) {
-				for (int i = 0; i < tabList.size(); i++) {
-					MatchDTO m = tabList.get(i);
-					String t1 = (m.getTeam1Name() != null) ? m.getTeam1Name() : "";
-					String t2 = (m.getTeam2Name() != null) ? m.getTeam2Name() : "";
+			<% if ("all".equals(tab)) {
+				if (!allByDateMap.isEmpty()) {
+					for (Map.Entry<String, ArrayList<MatchDTO>> entry : allByDateMap.entrySet()) {
+						String dateTitle = entry.getKey();
+						ArrayList<MatchDTO> dayMatches = entry.getValue();
+			%>
+			<div class="date-group">
+				<div class="date-group-title"><%= dateTitle %></div>
+				<% for (int i = 0; i < dayMatches.size(); i++) {
+					MatchDTO m = dayMatches.get(i);
+					TeamDTO t1Dto = teamByIdxMap.get(m.getTeam1Idx());
+					TeamDTO t2Dto = teamByIdxMap.get(m.getTeam2Idx());
+					if (t1Dto == null && m.getTeam1Idx() > 0) {
+						t1Dto = teamdao.selectTeamByIdx(m.getTeam1Idx());
+						if (t1Dto != null) teamByIdxMap.put(m.getTeam1Idx(), t1Dto);
+					}
+					if (t2Dto == null && m.getTeam2Idx() > 0) {
+						t2Dto = teamdao.selectTeamByIdx(m.getTeam2Idx());
+						if (t2Dto != null) teamByIdxMap.put(m.getTeam2Idx(), t2Dto);
+					}
+
+					String t1 = (m.getTeam1Name() != null && !m.getTeam1Name().isBlank())
+						? m.getTeam1Name()
+						: (t1Dto != null ? t1Dto.getTeam_name() : "");
+					String t2 = (m.getTeam2Name() != null && !m.getTeam2Name().isBlank())
+						? m.getTeam2Name()
+						: (t2Dto != null ? t2Dto.getTeam_name() : "");
+					String logo1 = (t1Dto != null && t1Dto.getTeam_logo() != null && !t1Dto.getTeam_logo().isBlank())
+						? t1Dto.getTeam_logo().trim()
+						: teamLogoMap.getOrDefault(t1.trim().toLowerCase(), "");
+					String logo2 = (t2Dto != null && t2Dto.getTeam_logo() != null && !t2Dto.getTeam_logo().isBlank())
+						? t2Dto.getTeam_logo().trim()
+						: teamLogoMap.getOrDefault(t2.trim().toLowerCase(), "");
 					String round = (m.getRoundName() != null) ? m.getRoundName() : "";
 					String st = (m.getStatus() != null) ? m.getStatus().trim() : "";
 					String venue = (m.getVenueName() != null) ? m.getVenueName() : "-";
+					boolean isDone = "종료".equals(st) || "COMPLETED".equalsIgnoreCase(st);
+				%>
+				<div class="match-box">
+					<div class="match-time">
+						<%= m.getMatchDate() != null ? timeOnlyFmt.format(m.getMatchDate()) : "--:--" %>
+					</div>
+					<div class="match-content">
+						<div class="match-row-top">
+							<% if (isDone) { %>
+							<div class="match-teams-done">
+								<div class="team-side home">
+									<% if (!logo1.isEmpty()) { %>
+									<img alt="<%= t1 %>" src="<%= logo1 %>" class="team-logo" onerror="this.style.display='none'">
+									<% } %>
+									<strong><%= t1 %></strong>
+								</div>
+								<div class="match-score-center"><%= m.getTeam1Score() %> : <%= m.getTeam2Score() %></div>
+								<div class="team-side away">
+									<strong><%= t2 %></strong>
+									<% if (!logo2.isEmpty()) { %>
+									<img alt="<%= t2 %>" src="<%= logo2 %>" class="team-logo" onerror="this.style.display='none'">
+									<% } %>
+								</div>
+							</div>
+							<div class="match-right-meta">
+								<span class="match-status">종료</span>
+							</div>
+							<% } else { %>
+							<div class="match-teams-inline">
+								<div class="team-side home">
+									<% if (!logo1.isEmpty()) { %>
+									<img alt="<%= t1 %>" src="<%= logo1 %>" class="team-logo" onerror="this.style.display='none'">
+									<% } %>
+									<strong><%= t1 %></strong>
+								</div>
+								<span class="match-vs">vs</span>
+								<div class="team-side away">
+									<strong><%= t2 %></strong>
+									<% if (!logo2.isEmpty()) { %>
+									<img alt="<%= t2 %>" src="<%= logo2 %>" class="team-logo" onerror="this.style.display='none'">
+									<% } %>
+								</div>
+							</div>
+							<div class="match-right-meta">
+								<span class="match-status"><%= st %></span>
+							</div>
+							<% } %>
+						</div>
+						<div class="match-row-bottom">
+							<span><%= round.isEmpty() ? ("Bo" + m.getBestOf()) : (round + " · Bo" + m.getBestOf()) %></span>
+							<span class="match-venue"><%= venue %></span>
+							<% if (isAdmin) { %>
+							<a class="admin-edit-link" href="<%= ctxPath %>/admin/match/MatchUpdate.jsp?idx=<%= m.getMatchIdx() %>">수정</a>
+							<% } %>
+						</div>
+					</div>
+				</div>
+				<% } %>
+			</div>
+			<%  }
+			   } else { %>
+			<div class="match-box">
+				<div class="match-time">안내</div>
+				<div class="match-content">
+					<div class="match-row-top">
+						<div class="match-teams-inline">
+							<div class="team-side home"></div>
+							<span class="match-vs">등록된 경기 일정이 없습니다.</span>
+							<div class="team-side away"></div>
+						</div>
+						<div class="match-right-meta"></div>
+					</div>
+				</div>
+			</div>
+			<% }
+			} else {
+				// tab=date: 날짜 그룹 헤더 없이 선택 날짜의 경기만 출력
+				if (dateMatches.size() > 0) {
+					for (int i = 0; i < dateMatches.size(); i++) {
+						MatchDTO m = dateMatches.get(i);
+						TeamDTO t1Dto = teamByIdxMap.get(m.getTeam1Idx());
+						TeamDTO t2Dto = teamByIdxMap.get(m.getTeam2Idx());
+						if (t1Dto == null && m.getTeam1Idx() > 0) {
+							t1Dto = teamdao.selectTeamByIdx(m.getTeam1Idx());
+							if (t1Dto != null) teamByIdxMap.put(m.getTeam1Idx(), t1Dto);
+						}
+						if (t2Dto == null && m.getTeam2Idx() > 0) {
+							t2Dto = teamdao.selectTeamByIdx(m.getTeam2Idx());
+							if (t2Dto != null) teamByIdxMap.put(m.getTeam2Idx(), t2Dto);
+						}
+
+						String t1 = (m.getTeam1Name() != null && !m.getTeam1Name().isBlank())
+							? m.getTeam1Name()
+							: (t1Dto != null ? t1Dto.getTeam_name() : "");
+						String t2 = (m.getTeam2Name() != null && !m.getTeam2Name().isBlank())
+							? m.getTeam2Name()
+							: (t2Dto != null ? t2Dto.getTeam_name() : "");
+						String logo1 = (t1Dto != null && t1Dto.getTeam_logo() != null && !t1Dto.getTeam_logo().isBlank())
+							? t1Dto.getTeam_logo().trim()
+							: teamLogoMap.getOrDefault(t1.trim().toLowerCase(), "");
+						String logo2 = (t2Dto != null && t2Dto.getTeam_logo() != null && !t2Dto.getTeam_logo().isBlank())
+							? t2Dto.getTeam_logo().trim()
+							: teamLogoMap.getOrDefault(t2.trim().toLowerCase(), "");
+						String round = (m.getRoundName() != null) ? m.getRoundName() : "";
+						String st = (m.getStatus() != null) ? m.getStatus().trim() : "";
+						String venue = (m.getVenueName() != null) ? m.getVenueName() : "-";
+						boolean isDone = "종료".equals(st) || "COMPLETED".equalsIgnoreCase(st);
 			%>
 			<div class="match-box">
-				<div class="match-row-top">
-					<div class="match-time">
-						<%= m.getMatchDate() != null ? viewFmt.format(m.getMatchDate()) : "--:--" %>
-					</div>
-					<div class="match-teams">
-						<img alt="<%= t1 %>" src="<%= request.getContextPath() %>/img/team/<%= t1.toLowerCase().replaceAll("\\s+", "") %>.png" class="team-logo" onerror="this.style.display='none'">
-						<strong><%= t1 %></strong>
-						<span>vs</span>
-						<strong><%= t2 %></strong>
-						<img alt="<%= t2 %>" src="<%= request.getContextPath() %>/img/team/<%= t2.toLowerCase().replaceAll("\\s+", "") %>.png" class="team-logo" onerror="this.style.display='none'">
-					</div>
-					<div class="match-status"><%= st %></div>
+				<div class="match-time">
+					<%= m.getMatchDate() != null ? timeOnlyFmt.format(m.getMatchDate()) : "--:--" %>
 				</div>
-				<div class="match-row-bottom">
-					<div><%= round %> · Bo<%= m.getBestOf() %></div>
-					<div class="match-venue"><%= venue %></div>
+				<div class="match-content">
+					<div class="match-row-top">
+						<% if (isDone) { %>
+						<div class="match-teams-done">
+							<div class="team-side home">
+								<% if (!logo1.isEmpty()) { %>
+								<img alt="<%= t1 %>" src="<%= logo1 %>" class="team-logo" onerror="this.style.display='none'">
+								<% } %>
+								<strong><%= t1 %></strong>
+							</div>
+							<div class="match-score-center"><%= m.getTeam1Score() %> : <%= m.getTeam2Score() %></div>
+							<div class="team-side away">
+								<strong><%= t2 %></strong>
+								<% if (!logo2.isEmpty()) { %>
+								<img alt="<%= t2 %>" src="<%= logo2 %>" class="team-logo" onerror="this.style.display='none'">
+								<% } %>
+							</div>
+						</div>
+						<div class="match-right-meta">
+							<span class="match-status">종료</span>
+						</div>
+						<% } else { %>
+						<div class="match-teams-inline">
+							<div class="team-side home">
+								<% if (!logo1.isEmpty()) { %>
+								<img alt="<%= t1 %>" src="<%= logo1 %>" class="team-logo" onerror="this.style.display='none'">
+								<% } %>
+								<strong><%= t1 %></strong>
+							</div>
+							<span class="match-vs">vs</span>
+							<div class="team-side away">
+								<strong><%= t2 %></strong>
+								<% if (!logo2.isEmpty()) { %>
+								<img alt="<%= t2 %>" src="<%= logo2 %>" class="team-logo" onerror="this.style.display='none'">
+								<% } %>
+							</div>
+						</div>
+						<div class="match-right-meta">
+							<span class="match-status"><%= st %></span>
+						</div>
+						<% } %>
+					</div>
+					<div class="match-row-bottom">
+						<span><%= round.isEmpty() ? ("Bo" + m.getBestOf()) : (round + " · Bo" + m.getBestOf()) %></span>
+						<span class="match-venue"><%= venue %></span>
+						<% if (isAdmin) { %>
+						<a class="admin-edit-link" href="<%= ctxPath %>/admin/match/MatchUpdate.jsp?idx=<%= m.getMatchIdx() %>">수정</a>
+						<% } %>
+					</div>
 				</div>
 			</div>
 			<%  }
 			   } else { %>
 			<div class="match-box">
-				<div class="match-row-top">
-					<div class="match-time">안내</div>
-					<div class="match-teams">조건에 맞는 경기 일정이 없습니다.</div>
-				</div>
-			</div>
-			<% } %>
-		</section>
-
-		<!-- 종료된 경기 (스코어 유지) -->
-		<section class="schedule-block">
-			<div class="card-head">
-				<span>종료된 경기</span>
-				<span>COMPLETED MATCHES</span>
-			</div>
-
-			<% if (doneList.size() > 0) {
-				for (int i = 0; i < doneList.size(); i++) {
-					MatchDTO m = doneList.get(i);
-					String t1 = (m.getTeam1Name() != null) ? m.getTeam1Name() : "";
-					String t2 = (m.getTeam2Name() != null) ? m.getTeam2Name() : "";
-					String round = (m.getRoundName() != null) ? m.getRoundName() : "";
-					String venue = (m.getVenueName() != null) ? m.getVenueName() : "-";
-			%>
-			<div class="match-box">
-				<div class="match-row-top">
-					<div class="match-time">
-						<%= m.getMatchDate() != null ? viewFmt.format(m.getMatchDate()) : "-" %>
+				<div class="match-time">안내</div>
+				<div class="match-content">
+					<div class="match-row-top">
+						<div class="match-teams-inline">
+							<div class="team-side home"></div>
+							<span class="match-vs">선택한 날짜에 경기 일정이 없습니다.</span>
+							<div class="team-side away"></div>
+						</div>
+						<div class="match-right-meta"></div>
 					</div>
-					<div class="match-teams">
-						<img alt="<%= t1 %>" src="<%= request.getContextPath() %>/img/team/<%= t1.toLowerCase().replaceAll("\\s+", "") %>.png" class="team-logo" onerror="this.style.display='none'">
-						<strong><%= t1 %></strong>
-						<span>vs</span>
-						<strong><%= t2 %></strong>
-						<img alt="<%= t2 %>" src="<%= request.getContextPath() %>/img/team/<%= t2.toLowerCase().replaceAll("\\s+", "") %>.png" class="team-logo" onerror="this.style.display='none'">
-					</div>
-					<div class="match-score"><%= m.getTeam1Score() %> : <%= m.getTeam2Score() %></div>
-				</div>
-				<div class="match-row-bottom">
-					<div><%= round %> · Bo<%= m.getBestOf() %></div>
-					<div class="match-venue"><%= venue %></div>
 				</div>
 			</div>
-			<%  }
-			   } else { %>
-			<div class="match-box">
-				<div class="match-row-top">
-					<div class="match-time">안내</div>
-					<div class="match-teams">종료된 경기가 없습니다.</div>
-				</div>
-			</div>
-			<% } %>
+			<% }
+			} %>
 		</section>
 	</div>
 </section>
@@ -551,9 +911,9 @@ button:hover { background: #354b73; }
 	<div class="modal-card">
 		<div class="modal-head">
 			<div class="modal-nav">
-				<a href="<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&year=<%= prevYear %>&month=<%= prevMonth %>&modal=cal">◀ 이전 달</a>
+				<a href="<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= prevYear %>&month=<%= prevMonth %>&modal=cal">◀ 이전 달</a>
 				<h3><%= currentYear %>년 <%= currentMonth %>월 경기 캘린더</h3>
-				<a href="<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&year=<%= nextYear %>&month=<%= nextMonth %>&modal=cal">다음 달 ▶</a>
+				<a href="<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= nextYear %>&month=<%= nextMonth %>&modal=cal">다음 달 ▶</a>
 			</div>
 			<button type="button" onclick="closeModal('calModal')">닫기</button>
 		</div>
@@ -577,7 +937,7 @@ button:hover { background: #354b73; }
 				boolean isSel = dStr.equals(selDate);
 			%>
 				<a class="cal-cell <%= isToday ? "today" : "" %> <%= isSel ? "selected" : "" %>"
-				   href="<%= baseUrl %>?game=<%= game %>&tab=all&date=<%= dStr %>&year=<%= currentYear %>&month=<%= currentMonth %>">
+				   href="<%= baseUrl %>?game=<%= game %>&tab=date&date=<%= dStr %>&year=<%= currentYear %>&month=<%= currentMonth %>">
 					<span><%= day %></span>
 					<% if (cnt > 0) { %>
 						<span class="cal-cell-count"><%= cnt %>경기</span>
