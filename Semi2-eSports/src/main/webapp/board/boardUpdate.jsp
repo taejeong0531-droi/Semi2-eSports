@@ -27,7 +27,6 @@
   <title>게시글 수정</title>
 </head>
 <body>
-  <jsp:include page="/header.jsp" />
 
   <h2>게시글 수정</h2>
   <form action="boardUpdate_ok.jsp" method="post">
@@ -46,7 +45,5 @@
     <button type="submit">수정 완료</button>
     <a href="boardContent.jsp?boardIdx=<%= board.getBoardIdx() %>">취소</a>
   </form>
-
-  <jsp:include page="/footer.jsp" />
 </body>
 </html>

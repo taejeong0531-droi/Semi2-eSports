@@ -7,6 +7,7 @@
     box-sizing: border-box;
 }
 
+
 body {
     font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
     background-color: #0b0e14;

@@ -1,15 +1,14 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="com.project2.board.*, com.project2.member.memberDAO, com.project2.member.memberDTO" %>
+<%@ page import="com.project2.comment.CommentDAO, com.project2.comment.CommentDTO, com.project2.member.memberDAO" %>
 <%
 	request.setCharacterEncoding("UTF-8");
 
 	String loginMemberId = (String) session.getAttribute("memberId");
-	String loginRole = (String) session.getAttribute("role");
 	if (loginMemberId == null || loginMemberId.trim().isEmpty()) {
 %>
 <script>
-	alert("로그인 후 글을 작성할 수 있습니다.");
-	location.href = "<%= request.getContextPath() %>/index.jsp";
+	alert("로그인 후 댓글을 작성할 수 있습니다.");
+	location.href = "<%= request.getContextPath() %>/member/login.jsp";
 </script>
 <%
 		return;
@@ -21,16 +20,16 @@
 		loginMemberIdx = (Integer) sessionIdx;
 	} else if (sessionIdx != null) {
 		try {
-			loginMemberIdx = Integer.parseInt(sessionIdx.toString());
+			loginMemberIdx = Integer.parseInt(sessionIdx.toString().trim());
 		} catch (NumberFormatException ignored) {
 			loginMemberIdx = null;
 		}
 	}
 
-	if (loginMemberIdx == null) {
+	if (loginMemberIdx == null || loginMemberIdx <= 0) {
 		memberDAO mDao = new memberDAO();
 		loginMemberIdx = mDao.getMemberIdxByUserId(loginMemberId);
-		if (loginMemberIdx != null) {
+		if (loginMemberIdx != null && loginMemberIdx > 0) {
 			session.setAttribute("memberIdx", loginMemberIdx);
 		}
 	}
@@ -39,73 +38,48 @@
 %>
 <script>
 	alert("회원 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
-	location.href = "<%= request.getContextPath() %>/index.jsp";
+	location.href = "<%= request.getContextPath() %>/member/login.jsp";
 </script>
 <%
 		return;
 	}
 
-	String category = request.getParameter("category");
-	if (category == null || category.trim().isEmpty()) {
-		category = "FREE";
-	}
-	category = category.trim().toUpperCase();
-
-	if (!"FREE".equals(category) && !"MATCH".equals(category) && !"NOTICE".equals(category)) {
-		category = "FREE";
-	}
-	if ("NOTICE".equals(category) && !"ADMIN".equalsIgnoreCase(loginRole)) {
-		category = "FREE";
+	int boardIdx = 0;
+	try {
+		boardIdx = Integer.parseInt(request.getParameter("boardIdx"));
+	} catch (Exception e) {
+		boardIdx = 0;
 	}
 
-	Integer matchIdx = null;
-	String matchIdxParam = request.getParameter("matchIdx");
-	if (matchIdxParam != null && !matchIdxParam.trim().isEmpty()) {
-		try {
-			int parsed = Integer.parseInt(matchIdxParam.trim());
-			if (parsed > 0) matchIdx = parsed;
-		} catch (NumberFormatException ignored) {
-			matchIdx = null;
-		}
-	}
-
-	String title = request.getParameter("title");
 	String content = request.getParameter("content");
+	String pageParam = request.getParameter("page");
+	String categoryParam = request.getParameter("category");
 
-	if (title == null || title.trim().isEmpty() || content == null || content.trim().isEmpty()) {
+	if (boardIdx <= 0 || content == null || content.trim().isEmpty()) {
 %>
 <script>
-	alert("제목과 내용을 모두 입력해주세요.");
+	alert("댓글 내용을 입력해주세요.");
 	history.back();
 </script>
 <%
 		return;
 	}
 
-	title = title.trim();
-	if (title.length() > 150) {
-		title = title.substring(0, 150);
-	}
-
-	BoardDTO dto = new BoardDTO();
+	CommentDTO dto = new CommentDTO();
+	dto.setBoardIdx(boardIdx);
 	dto.setMemberIdx(loginMemberIdx);
-	dto.setMatchIdx(matchIdx);
-	dto.setCategory(category);
-	dto.setTitle(title);
 	dto.setContent(content.trim());
 
-	int result = new BoardDAO().insertBoard(dto);
+	int result = new CommentDAO().insertComment(dto);
 	if (result > 0) {
-%>
-<script>
-	alert("게시글이 등록되었습니다.");
-	location.href = "boardList.jsp";
-</script>
-<%
+		String redirectUrl = "boardContent.jsp?boardIdx=" + boardIdx;
+		if (pageParam != null && !pageParam.isEmpty()) redirectUrl += "&page=" + pageParam;
+		if (categoryParam != null) redirectUrl += "&category=" + categoryParam;
+		response.sendRedirect(redirectUrl);
 	} else {
 %>
 <script>
-	alert("게시글 등록에 실패했습니다. DB 연결 및 시퀀스/테이블을 확인해주세요.");
+	alert("댓글 등록에 실패했습니다.");
 	history.back();
 </script>
 <%

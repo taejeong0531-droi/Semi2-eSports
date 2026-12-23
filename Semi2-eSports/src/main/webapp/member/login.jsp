@@ -16,7 +16,7 @@
             session.setAttribute("memberId", member.getUserId());
             session.setAttribute("nickname", member.getUserName());
             session.setAttribute("role", member.getRole());
-            response.sendRedirect("index.jsp");
+            response.sendRedirect("../index.jsp");
             return;
         } else {
             errorMsg = "아이디 또는 비밀번호가 일치하지 않습니다.";

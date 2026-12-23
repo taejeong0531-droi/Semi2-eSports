@@ -23,66 +23,120 @@
     }
 
     boolean canManageBoard = isAdmin || (board.getMemberIdx() == loginMemberIdx);
-    BoardLikeDAO likeDAO = new BoardLikeDAO();
-    boolean liked = likeDAO.isLiked(boardIdx, loginMemberIdx);
+    BoardLikeDAO likedDAO = new BoardLikeDAO();
+    boolean liked = likedDAO.isLiked(boardIdx, loginMemberIdx);
+    int likeCount = likedDAO.getLikeCount(boardIdx);
 
     CommentDAO commentDAO = new CommentDAO();
     List<CommentDTO> comments = commentDAO.getComments(boardIdx);
+
+    String ctx = request.getContextPath();
+    String cat = board.getCategory();
+    String catClass = "cat-free";
+    if ("NOTICE".equals(cat)) catClass = "cat-notice";
+    else if ("MATCH".equals(cat)) catClass = "cat-match";
 %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <title><%= board.getTitle() %></title>
+  <link rel="stylesheet" href="<%= ctx %>/css/main.css">
 </head>
 <body>
-  <jsp:include page="/header.jsp" />
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="<%= ctx %>/index.jsp" class="brand">SEMI2<span>.GG</span></a>
+        <nav class="nav-links">
+          <a href="<%= ctx %>/index.jsp" class="nav-link">홈</a>
+          <a href="boardList.jsp" class="nav-link active">커뮤니티</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="user-pill">
+          <span>회원 #<%= loginMemberIdx %></span>
+          <% if (isAdmin) { %>
+            <span class="admin-tag">ADMIN</span>
+          <% } %>
+        </div>
+        <a href="<%= ctx %>/Semi2-eSports/member/logout.jsp" class="btn-ghost" style="height:32px; padding:0 12px; font-size:12px;">로그아웃</a>
+      </div>
+    </header>
 
-  <h2>[<%= board.getCategory() %>] <%= board.getTitle() %></h2>
-  <p>
-    작성자 회원번호: <%= board.getMemberIdx() %> |
-    <% if (board.getMatchIdx() != null) { %>경기번호: <%= board.getMatchIdx() %> | <% } %>
-    조회수: <%= board.getHitCnt() %> |
-    작성일: <%= board.getRegDate() %>
-  </p>
-  <div><%= board.getContent().replace("\r\n", "<br>").replace("\n", "<br>") %></div>
+    <main class="content-area">
+      <article class="post-card">
+        <div class="post-header">
+          <div class="post-meta-top">
+            <span class="cat-pill <%= catClass %>"><%= board.getCategory() %></span>
+            <% if (board.getMatchIdx() != null) { %>
+              <span class="match-chip">경기 #<%= board.getMatchIdx() %></span>
+            <% } %>
+          </div>
+          <h1 class="post-title"><%= board.getTitle() %></h1>
+          <div class="post-meta">
+            <span>작성자 회원번호: <strong><%= board.getMemberIdx() %></strong></span>
+            <span>조회수: <strong><%= board.getHitCnt() %></strong></span>
+            <span>작성일: <strong><%= board.getRegDate() %></strong></span>
+          </div>
+        </div>
 
-  <form action="boardLike_ok.jsp" method="post" style="margin-top:12px;">
-    <input type="hidden" name="boardIdx" value="<%= board.getBoardIdx() %>">
-    <button type="submit"><%= liked ? "♥ 좋아요 취소" : "♡ 좋아요" %> (<%= board.getLikeCnt() %>)</button>
-  </form>
+        <div class="post-body">
+          <%= board.getContent().replace("\r\n", "<br>").replace("\n", "<br>") %>
+        </div>
 
-  <div style="margin-top:12px;">
-    <a href="boardList.jsp">목록</a>
-    <% if (canManageBoard) { %>
-      | <a href="boardUpdate.jsp?boardIdx=<%= board.getBoardIdx() %>">수정</a>
-      | <a href="boardDelete_ok.jsp?boardIdx=<%= board.getBoardIdx() %>" onclick="return confirm('게시글을 삭제할까요?');">삭제</a>
-    <% } %>
-    | <a href="<%= request.getContextPath() %>/logout.jsp">로그아웃</a>
+        <div class="post-actions">
+          <form action="boardLike_ok.jsp" method="post" class="action-group">
+            <input type="hidden" name="boardIdx" value="<%= board.getBoardIdx() %>">
+            <button type="submit" class="<%= liked ? "btn-liked" : "btn-lime" %>">
+ 				 <%= liked ? "♥ 좋아요 취소" : "♡ 좋아요" %> (<%= likeCount %>)
+			</button>
+          </form>
+
+          <div class="action-group">
+            <a href="boardList.jsp" class="btn-ghost">목록</a>
+            <% if (canManageBoard) { %>
+              <a href="boardUpdate.jsp?boardIdx=<%= board.getBoardIdx() %>" class="btn-ghost">수정</a>
+              <a href="boardDelete_ok.jsp?boardIdx=<%= board.getBoardIdx() %>" class="btn-danger"
+                 onclick="return confirm('게시글을 삭제할까요?');">삭제</a>
+            <% } %>
+          </div>
+        </div>
+      </article>
+
+      <section class="comment-section">
+        <h3 class="comment-title">댓글 <span>(<%= comments.size() %>)</span></h3>
+
+        <ul class="comment-list">
+          <% if (comments == null || comments.isEmpty()) { %>
+            <li class="comment-empty">아직 등록된 댓글이 없습니다.</li>
+          <% } else {
+               for (CommentDTO c : comments) {
+                 boolean canDeleteComment = isAdmin || (c.getMemberIdx() == loginMemberIdx);
+          %>
+            <li class="comment-item">
+              <div>
+                <span class="comment-author">회원번호 <%= c.getMemberIdx() %></span>
+                <span class="comment-text"><%= c.getContent() %></span>
+                <span class="comment-date"><%= c.getRegDate() %></span>
+              </div>
+              <% if (canDeleteComment) { %>
+                <a href="commentDelete_ok.jsp?commentIdx=<%= c.getCommentIdx() %>&boardIdx=<%= board.getBoardIdx() %>"
+                   class="comment-del-link"
+                   onclick="return confirm('댓글을 삭제할까요?');">삭제</a>
+              <% } %>
+            </li>
+          <%   }
+             } %>
+        </ul>
+
+        <form action="commentWrite_ok.jsp" method="post" class="comment-form">
+          <input type="hidden" name="boardIdx" value="<%= board.getBoardIdx() %>">
+          <input type="text" name="content" class="comment-input" placeholder="댓글을 입력하세요" required>
+          <button type="submit" class="btn-lime">댓글 등록</button>
+        </form>
+      </section>
+    </main>
   </div>
-
-  <hr>
-  <h3>댓글 (<%= comments.size() %>)</h3>
-  <ul>
-  <% for (CommentDTO c : comments) {
-       boolean canDeleteComment = isAdmin || (c.getMemberIdx() == loginMemberIdx);
-  %>
-    <li>
-      회원번호 <%= c.getMemberIdx() %>: <%= c.getContent() %> (<%= c.getRegDate() %>)
-      <% if (canDeleteComment) { %>
-        <a href="commentDelete_ok.jsp?commentIdx=<%= c.getCommentIdx() %>&boardIdx=<%= board.getBoardIdx() %>"
-           onclick="return confirm('댓글을 삭제할까요?');">삭제</a>
-      <% } %>
-    </li>
-  <% } %>
-  </ul>
-
-  <form action="commentWrite_ok.jsp" method="post">
-    <input type="hidden" name="boardIdx" value="<%= board.getBoardIdx() %>">
-    <input type="text" name="content" placeholder="댓글을 입력하세요" required>
-    <button type="submit">댓글 등록</button>
-  </form>
-
-  <jsp:include page="/footer.jsp" />
 </body>
 </html>

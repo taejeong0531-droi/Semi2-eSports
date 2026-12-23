@@ -1,32 +1,40 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="com.project2.member.memberDAO" %>
 <%
-    Object rawIdx = session.getAttribute("memberIdx");
     Integer loginMemberIdx = null;
-    if (rawIdx instanceof Integer) {
-        loginMemberIdx = (Integer) rawIdx;
-    } else if (rawIdx instanceof Number) {
-        loginMemberIdx = ((Number) rawIdx).intValue();
-    } else if (rawIdx != null) {
-        try {
-            loginMemberIdx = Integer.parseInt(rawIdx.toString());
-        } catch (NumberFormatException ignored) {}
+    String[] idxKeys = {"memberIdx", "loginMemberIdx", "member_idx", "userIdx", "idx"};
+    for (String key : idxKeys) {
+        Object val = session.getAttribute(key);
+        if (val instanceof Number) {
+            int n = ((Number) val).intValue();
+            if (n > 0) {
+                loginMemberIdx = n;
+                break;
+            }
+        } else if (val != null) {
+            try {
+                int n = Integer.parseInt(val.toString().trim());
+                if (n > 0) {
+                    loginMemberIdx = n;
+                    break;
+                }
+            } catch (NumberFormatException ignored) {}
+        }
     }
 
-    String loginUserId = (String) session.getAttribute("memberId");
-    String loginUserName = (String) session.getAttribute("nickname");
-    String loginRole = (String) session.getAttribute("role");
-    boolean isAdmin = "ADMIN".equalsIgnoreCase(loginRole);
+    String loginMemberId = (String) session.getAttribute("memberId");
+    if ((loginMemberIdx == null || loginMemberIdx <= 0) && loginMemberId != null && !loginMemberId.trim().isEmpty()) {
+        memberDAO mDao = new memberDAO();
+        Integer foundIdx = mDao.getMemberIdxByUserId(loginMemberId.trim());
+        if (foundIdx != null && foundIdx > 0) {
+            loginMemberIdx = foundIdx;
+            session.setAttribute("memberIdx", loginMemberIdx);
+        }
+    }
 
     if (loginMemberIdx == null) {
-        String uri = request.getRequestURI();
-        String qs = request.getQueryString();
-        session.setAttribute("returnUrl", uri + (qs != null ? "?" + qs : ""));
-%>
-<script>
-  alert("로그인 후 이용할 수 있습니다.");
-  location.href = "<%= request.getContextPath() %>/login.jsp";
-</script>
-<%
-        return;
+        loginMemberIdx = 0;
     }
+
+    String role = (String) session.getAttribute("role");
+    boolean isAdmin = "ADMIN".equalsIgnoreCase(role);
 %>

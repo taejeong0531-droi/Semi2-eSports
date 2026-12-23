@@ -8,98 +8,178 @@
 
     boolean isLogin = (memberId != null);
     boolean isAdmin = "ADMIN".equals(role);
+    String ctx = request.getContextPath();
 %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Semi2 eSports</title>
-<link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
-<link rel="stylesheet" href="<%= request.getContextPath() %>/css/css.jsp">
+<!-- 외부 템플릿(Bootswatch Cyborg) & 아이콘 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/cyborg/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<!-- 기존 공통 CSS (실제 파일명/확장자가 .css인지 확인) -->
+<link rel="stylesheet" href="<%= ctx %>/css/Allcss.jsp">
+<link rel="stylesheet" href="<%= ctx %>/css/css.jsp">
 
 <style>
-
-	.game-screen {
-        position: relative;
-        width: 1200px;
-        height: 675px;
-        margin: 20px auto;
-        border: 2px solid #444;
-        background-image: url('<%= request.getContextPath() %>/img/banner/v5.jpg') !important;
-        background-size: cover;
-        background-position: center;
-        overflow: hidden;
-    }
-    
-    * {
+    *, *::before, *::after {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
     }
 
-    body {
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #090b10;
         font-family: '맑은 고딕', sans-serif;
-        background-color: #0b0e14;
-        color: white;
+        color: #ffffff;
     }
 
     a {
         text-decoration: none;
-        color: white;
+        color: #ffffff;
     }
 
+    /* 모니터 크기에 자동 맞춤 (얼굴 안 잘리게 contain 유지) */
+    .game-screen {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        min-height: 620px;
+        margin: 0;
+        border: none;
+        background-color: #090b10;
+        background-image: url('<%= ctx %>/img/banner/v5.jpg') !important;
+        background-size: contain !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        overflow: hidden;
+    }
+
+    /* 중앙 선수 시인성 유지 + 양쪽 사이드 자연스러운 어둡기 처리 */
     .overlay {
         position: absolute;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background-color: rgba(0, 0, 0, 0.25);
+        inset: 0;
+        background:
+            linear-gradient(
+                90deg,
+                rgba(7, 9, 14, 0.88) 0%,
+                rgba(7, 9, 14, 0.35) 22%,
+                rgba(7, 9, 14, 0.08) 50%,
+                rgba(7, 9, 14, 0.35) 78%,
+                rgba(7, 9, 14, 0.88) 100%
+            ),
+            linear-gradient(
+                180deg,
+                rgba(7, 9, 14, 0.55) 0%,
+                rgba(7, 9, 14, 0.05) 35%,
+                rgba(7, 9, 14, 0.65) 100%
+            );
         z-index: 1;
+        pointer-events: none;
+    }
+
+    /* 양쪽 사이드 장식 (와이드 모니터에서 휑함 해소) */
+    .side-deco {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        pointer-events: none;
+    }
+
+    .side-left {
+        left: 16px;
+    }
+
+    .side-right {
+        right: 16px;
+    }
+
+    .side-line {
+        width: 1px;
+        height: clamp(70px, 14vh, 160px);
+        background: linear-gradient(to bottom, transparent, rgba(200, 170, 110, 0.85), transparent);
+    }
+
+    .side-text {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        font-size: clamp(11px, 0.9vw, 14px);
+        letter-spacing: 4px;
+        font-weight: bold;
+        color: rgba(240, 230, 210, 0.78);
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 실제 UI 레이어 */
+    .ui-layer {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        height: 100%;
+        padding: clamp(16px, 2.4vh, 32px) clamp(44px, 4.5vw, 84px);
     }
 
     .ui-box {
         position: absolute;
-        z-index: 2;
+        z-index: 3;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
     }
 
     /* 1. 왼쪽 상단: 로그인 폼 / 내 정보 */
     .login-area {
-        top: 20px;
-        left: 20px;
-        background-color: rgba(0, 0, 0, 0.8);
+        top: clamp(16px, 2.5vh, 32px);
+        left: clamp(44px, 4.5vw, 84px);
+        background-color: rgba(10, 13, 20, 0.86);
         border: 1px solid #c8aa6e;
         padding: 10px 14px;
-        border-radius: 6px;
-        font-size: 13px;
+        border-radius: 8px;
+        font-size: clamp(12px, 0.95vw, 14px);
     }
 
     .login-form {
         display: flex;
         align-items: center;
         gap: 6px;
+        flex-wrap: wrap;
     }
 
-    .login-form input[type="text"],
-    .login-form input[type="password"] {
-        width: 110px;
-        padding: 5px 8px;
-        border: 1px solid #555;
-        border-radius: 4px;
+    .login-form .form-control {
+        width: clamp(95px, 8vw, 140px);
         background-color: #161a24;
-        color: white;
+        color: #ffffff;
+        border-color: #555;
         font-size: 12px;
     }
 
-    .login-form button {
-        padding: 5px 12px;
-        background-color: #c8aa6e;
-        color: #111;
-        border: none;
-        border-radius: 4px;
-        font-weight: bold;
-        cursor: pointer;
+    .login-form .form-control:focus {
+        border-color: #c8aa6e;
+        box-shadow: 0 0 0 0.15rem rgba(200, 170, 110, 0.25);
+        background-color: #1b202d;
+        color: #ffffff;
     }
 
-    .login-form button:hover {
+    .login-form .btn-gold {
+        background-color: #c8aa6e;
+        color: #111111;
+        border: none;
+        font-weight: bold;
+    }
+
+    .login-form .btn-gold:hover {
         background-color: #e0c385;
+        color: #111111;
     }
 
     .login-info {
@@ -119,15 +199,6 @@
         color: #c8aa6e;
     }
 
-    .admin-badge {
-        background-color: #e2012d;
-        color: white;
-        font-size: 11px;
-        padding: 2px 6px;
-        border-radius: 4px;
-        font-weight: bold;
-    }
-
     .error-msg {
         color: #ff6b6b;
         font-size: 12px;
@@ -136,15 +207,16 @@
 
     /* 2. 오른쪽 상단: 마이페이지 / 관리자 메뉴 */
     .mypage-area {
-        top: 20px;
-        right: 20px;
-        background-color: rgba(0, 0, 0, 0.75);
+        top: clamp(16px, 2.5vh, 32px);
+        right: clamp(44px, 4.5vw, 84px);
+        background-color: rgba(10, 13, 20, 0.84);
         border: 1px solid #c8aa6e;
         padding: 10px 16px;
-        border-radius: 6px;
+        border-radius: 8px;
         display: flex;
-        gap: 16px;
-        font-size: 14px;
+        align-items: center;
+        gap: clamp(10px, 1.2vw, 20px);
+        font-size: clamp(12px, 1vw, 15px);
     }
 
     .mypage-area a:hover {
@@ -152,54 +224,59 @@
     }
 
     .admin-link {
-        color: #ff6b6b;
+        color: #ff6b6b !important;
         font-weight: bold;
     }
 
-    /* 3. 왼쪽 중단: 세로 메뉴 */
+    /* 3. 왼쪽 중단: 세로 메뉴 (Bootstrap list-group 스타일 결합) */
     .menu-area {
-        top: 110px;
-        left: 20px;
-        width: 230px;
-        background-color: rgba(0, 0, 0, 0.7);
-        border: 1px solid #555;
-        border-radius: 6px;
-        padding: 10px 0;
+        top: clamp(92px, 14vh, 150px);
+        left: clamp(44px, 4.5vw, 84px);
+        width: clamp(220px, 17vw, 285px);
+        background-color: rgba(10, 13, 20, 0.82);
+        border: 1px solid rgba(200, 170, 110, 0.55);
+        border-radius: 8px;
+        overflow: hidden;
     }
 
-    .menu-area a {
-        display: block;
-        padding: 12px 20px;
-        font-size: 15px;
-        font-weight: bold;
+    .menu-area .list-group-item {
+        background-color: transparent;
         color: #e2e8f0;
-    }
-
-    .menu-area a:hover {
-        background-color: rgba(200, 170, 110, 0.35);
-        color: #fff;
-        border-left: 4px solid #c8aa6e;
-    }
-
-    .admin-menu-title {
-        margin-top: 8px;
-        padding: 8px 20px 4px;
-        border-top: 1px solid #555;
-        font-size: 12px;
-        color: #ff6b6b;
+        border: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        padding: clamp(11px, 1.5vh, 16px) 20px;
+        font-size: clamp(14px, 1.1vw, 16px);
         font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: background-color 0.2s ease, border-left 0.2s ease;
+    }
+
+    .menu-area .list-group-item:last-child {
+        border-bottom: none;
+    }
+
+    .menu-area .list-group-item i {
+        color: #c8aa6e;
+    }
+
+    .menu-area .list-group-item:hover {
+        background-color: rgba(200, 170, 110, 0.28);
+        color: #ffffff;
+        border-left: 4px solid #c8aa6e;
     }
 
     /* 4. 오른쪽 중단: 시간마다 변경되는 일정 배너 */
     .banner-area {
-        top: 110px;
-        right: 20px;
-        width: 300px;
-        height: 180px;
+        top: clamp(92px, 14vh, 150px);
+        right: clamp(44px, 4.5vw, 84px);
+        width: clamp(260px, 23vw, 390px);
+        height: clamp(155px, 23vh, 240px);
         border: 2px solid #c8aa6e;
-        border-radius: 6px;
+        border-radius: 8px;
         overflow: hidden;
-        background-color: rgba(0, 0, 0, 0.8);
+        background-color: rgba(10, 13, 20, 0.85);
     }
 
     .banner-area img {
@@ -214,76 +291,82 @@
         bottom: 0;
         left: 0;
         right: 0;
-        background-color: rgba(0, 0, 0, 0.75);
-        padding: 6px 10px;
-        font-size: 13px;
+        background-color: rgba(0, 0, 0, 0.78);
+        padding: 7px 10px;
+        font-size: clamp(12px, 0.95vw, 14px);
         text-align: center;
         color: #f0e6d2;
     }
 
-    /* 5. 오른쪽 하단: 좌석 예매 버튼 */
-    .play-area {
-        bottom: 30px;
-        right: 20px;
-    }
-
-    .btn-play {
-        display: inline-block;
-        padding: 14px 42px;
-        background-color: #1e88e5;
-        border: 2px solid #c8aa6e;
-        border-radius: 6px;
-        font-size: 18px;
-        font-weight: bold;
-        color: white;
-    }
-
-    .btn-play:hover {
-        background-color: #1565c0;
+    /* 좁은 화면 대응 */
+    @media (max-width: 900px) {
+        .side-deco {
+            display: none;
+        }
+        .login-area, .menu-area {
+            left: 16px;
+        }
+        .mypage-area, .banner-area {
+            right: 16px;
+        }
     }
 </style>
-
 </head>
 <body>
 
     <div class="game-screen">
         <div class="overlay"></div>
 
-        <!-- 1. 왼쪽 상단: 인라인 로그인 / 로그인 정보 -->
-        <div class="ui-box login-area">
-            <% if (!isLogin) { %>
-                <form class="login-form" action="login.jsp" method="post">
-                    <input type="text" name="userid" placeholder="아이디" required>
-                    <input type="password" name="userpwd" placeholder="비밀번호" required>
-                    <button type="submit">로그인</button>
-                    <span>|</span>
-                    <a href="memberJoin.jsp">회원가입</a>
-                </form>
-                <% if (loginError != null) { %>
-                    <div class="error-msg"><%= loginError %></div>
-                <% } %>
-            <% } else { %>
-                <div class="login-info">
-                    <% if (isAdmin) { %>
-                        <span class="admin-badge">ADMIN</span>
-                    <% } %>
-                    <span><strong><%= (nickname != null ? nickname : memberId) %></strong>님</span>
-                    <span>|</span>
-                    <a href="logout.jsp">로그아웃</a>
-                </div>
-            <% } %>
+        <!-- 왼쪽 사이드 장식 -->
+        <div class="side-deco side-left">
+            <div class="side-line"></div>
+            <span class="side-text">SEMI2 ESPORTS</span>
+            <div class="side-line"></div>
         </div>
 
+        <!-- 오른쪽 사이드 장식 -->
+        <div class="side-deco side-right">
+            <div class="side-line"></div>
+            <span class="side-text">TICKET &amp; MATCH</span>
+            <div class="side-line"></div>
+        </div>
+
+        <div class="ui-layer">
+            <!-- 1. 왼쪽 상단: 인라인 로그인 / 로그인 정보 -->
+            <div class="ui-box login-area">
+                <% if (!isLogin) { %>
+                    <form class="login-form" action="<%= ctx %>/member/login.jsp" method="post">
+                        <input type="text" name="userid" class="form-control form-control-sm" placeholder="아이디" required>
+                        <input type="password" name="userpwd" class="form-control form-control-sm" placeholder="비밀번호" required>
+                        <button type="submit" class="btn btn-sm btn-gold">로그인</button>
+                        <span class="text-secondary">|</span>
+                        <a href="<%= ctx %>/member/memberJoin.jsp">회원가입</a>
+                    </form>
+                    <% if (loginError != null) { %>
+                        <div class="error-msg"><%= loginError %></div>
+                    <% } %>
+                <% } else { %>
+                    <div class="login-info">
+                        <% if (isAdmin) { %>
+                            <span class="badge bg-danger">ADMIN</span>
+                        <% } %>
+                        <span><strong><%= (nickname != null ? nickname : memberId) %></strong>님</span>
+                        <span class="text-secondary">|</span>
+                        <a href="<%= ctx %>/member/logout.jsp">로그아웃</a>
+                    </div>
+                <% } %>
+            </div>
+            
         <!-- 2. 오른쪽 상단: 마이페이지 / 관리자 링크 -->
         <div class="ui-box mypage-area">
             <% if (isLogin) { %>
-                <a href="myPage.jsp">마이페이지</a>
+                <a href="member/myPage.jsp">마이페이지</a>
             <% } %>
             <% if (isAdmin) { %>
                 <a href="<%= request.getContextPath() %>/admin/matches/admin.jsp" class="admin-link">관리자 페이지</a>
             <% } %>
             <a href="matchList.jsp">예매확인</a>
-            <a href="bbsList.jsp">공지사항</a>
+            <a href="board/boardList.jsp">공지사항</a>
         </div>
 
         <!-- 3. 왼쪽 메뉴 -->
@@ -303,7 +386,7 @@
     </div>
 
     <script>
-        var ctx = '<%= request.getContextPath() %>';
+        var ctx = '<%= ctx %>';
         var banners = [
             { img: ctx + '/img/banner/banner1.jpg', text: '2026 스프링 결승전 안내' },
             { img: ctx + '/img/banner/banner2.jpg', text: '4강 1경기 (T1 vs GEN)' },
