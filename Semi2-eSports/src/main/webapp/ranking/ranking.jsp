@@ -182,5 +182,6 @@
             <td>-</td>
         </tr>
     </table>
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>

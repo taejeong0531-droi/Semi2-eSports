@@ -8,7 +8,7 @@
     boolean isLoggedIn = (loginMemberId != null && !loginMemberId.isEmpty());
 
     if (!isLoggedIn) {
-        out.println("<script>alert('로그인 후 이용할 수 있습니다.'); location.href='../index.jsp';</script>");
+        out.println("<script>alert('로그인 후 이용할 수 있습니다.'); location.href='" + request.getContextPath() + "/member/login.jsp';</script>");
         return;
     }
 
@@ -29,26 +29,9 @@
 <link rel="stylesheet" href="<%= ctx %>/css/main.css">
 </head>
 <body>
-  <div class="page-shell">
-    <header class="topbar">
-      <div class="topbar-left">
-        <a href="<%= ctx %>/index.jsp" class="brand">SEMI2<span>.GG</span></a>
-        <nav class="nav-links">
-          <a href="<%= ctx %>/index.jsp" class="nav-link">홈</a>
-          <a href="boardList.jsp" class="nav-link active">커뮤니티</a>
-        </nav>
-      </div>
-      <div class="topbar-right">
-        <div class="user-pill">
-          <span><%= displayAuthor %></span>
-          <% if (isAdmin) { %>
-            <span class="admin-tag">ADMIN</span>
-          <% } %>
-        </div>
-        <a href="<%= ctx %>/logout.jsp" class="btn-ghost btn-sm">로그아웃</a>
-      </div>
-    </header>
+  <jsp:include page="/duoheader.jsp" />
 
+  <div class="page-shell" style="margin-top: 16px;">
     <section class="hero-banner">
       <div>
         <div class="hero-kicker">Community Hub · New Post</div>
@@ -100,5 +83,6 @@
       </article>
     </main>
   </div>
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>

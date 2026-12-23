@@ -1,4 +1,18 @@
+<<<<<<< Updated upstream
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+=======
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import = "com.project2.team.TeamDTO" %>
+<%@ page import = "java.util.*" %>
+<%@ page import = "com.project2.team.TeamDAO" %>
+<%@ page import = "com.project2.ranking.RankingDTO" %>
+<%@ page import = "com.project2.matchresult.MatchResultDTO" %>
+<%@ page import = "com.project2.matchresult.MatchResultDAO" %>
+<%@ page import = "com.project2.player.PlayerDTO" %>
+<%@ page import = "com.project2.player.PlayerDAO" %>
+<%@ page import="com.project2.match.MatchDTO" %>
+
+>>>>>>> Stashed changes
 <!DOCTYPE html>
 <html lang="ko">
 <head>

@@ -19,31 +19,67 @@
 <%
         return;
     }
+    String ctx = request.getContextPath();
 %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <title>게시글 수정</title>
+  <link rel="stylesheet" href="<%= ctx %>/css/main.css">
 </head>
 <body>
+  <jsp:include page="/duoheader.jsp" />
 
-  <h2>게시글 수정</h2>
-  <form action="boardUpdate_ok.jsp" method="post">
-    <input type="hidden" name="boardIdx" value="<%= board.getBoardIdx() %>">
-    <p>
-      카테고리:
-      <select name="category" required>
-        <option value="FREE" <%= "FREE".equals(board.getCategory()) ? "selected" : "" %>>자유</option>
-        <option value="MATCH" <%= "MATCH".equals(board.getCategory()) ? "selected" : "" %>>경기</option>
-        <option value="NOTICE" <%= "NOTICE".equals(board.getCategory()) ? "selected" : "" %>>공지</option>
-      </select>
-    </p>
-    <p>경기번호(선택): <input type="number" name="matchIdx" value="<%= board.getMatchIdx() != null ? board.getMatchIdx() : "" %>"></p>
-    <p>제목: <input type="text" name="title" value="<%= board.getTitle() %>" required></p>
-    <p>내용:<br><textarea name="content" rows="8" cols="60" required><%= board.getContent() %></textarea></p>
-    <button type="submit">수정 완료</button>
-    <a href="boardContent.jsp?boardIdx=<%= board.getBoardIdx() %>">취소</a>
-  </form>
+  <div class="page-shell" style="margin-top: 16px;">
+    <section class="hero-banner">
+      <div>
+        <div class="hero-kicker">Community Hub · Edit Post</div>
+        <h1 class="hero-title">게시글 수정</h1>
+        <p class="hero-sub">게시글 #<%= board.getBoardIdx() %> 내용을 수정합니다.</p>
+      </div>
+    </section>
+
+    <main class="content-area">
+      <article class="post-card">
+        <form action="boardUpdate_ok.jsp" method="post" class="form-card">
+          <input type="hidden" name="boardIdx" value="<%= board.getBoardIdx() %>">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="category" class="form-label">말머리</label>
+              <select id="category" name="category" class="filter-select form-control" required>
+                <option value="FREE" <%= "FREE".equals(board.getCategory()) ? "selected" : "" %>>자유</option>
+                <option value="MATCH" <%= "MATCH".equals(board.getCategory()) ? "selected" : "" %>>경기</option>
+                <% if (isAdmin) { %>
+                  <option value="NOTICE" <%= "NOTICE".equals(board.getCategory()) ? "selected" : "" %>>공지</option>
+                <% } %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="matchIdx" class="form-label">경기 번호 (선택)</label>
+              <input type="number" id="matchIdx" name="matchIdx" min="1" class="form-input" value="<%= board.getMatchIdx() != null ? board.getMatchIdx() : "" %>">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="title" class="form-label">제목</label>
+            <input type="text" id="title" name="title" class="form-input" value="<%= board.getTitle() %>" required maxlength="150">
+          </div>
+
+          <div class="form-group">
+            <label for="content" class="form-label">내용</label>
+            <textarea id="content" name="content" rows="12" class="form-textarea" required><%= board.getContent() %></textarea>
+          </div>
+
+          <div class="form-actions">
+            <a href="boardContent.jsp?boardIdx=<%= board.getBoardIdx() %>" class="btn-ghost">취소</a>
+            <button type="submit" class="btn-lime">수정 완료</button>
+          </div>
+        </form>
+      </article>
+    </main>
+  </div>
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>

@@ -495,5 +495,56 @@ header nav {
 	</div>
 </section>
 
+<<<<<<< Updated upstream
+=======
+<!-- 월간 달력 모달 -->
+<div class="modal-backdrop <%= "cal".equals(modalParam) ? "open" : "" %>" id="calModal">
+	<div class="modal-card">
+		<div class="modal-head">
+			<div class="modal-nav">
+				<a href="<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&year=<%= prevYear %>&month=<%= prevMonth %>&modal=cal">◀ 이전 달</a>
+				<h3><%= currentYear %>년 <%= currentMonth %>월 경기 캘린더</h3>
+				<a href="<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&year=<%= nextYear %>&month=<%= nextMonth %>&modal=cal">다음 달 ▶</a>
+			</div>
+			<button type="button" onclick="closeModal('calModal')">닫기</button>
+		</div>
+		<div class="cal-grid">
+			<div class="cal-weekday">일</div>
+			<div class="cal-weekday">월</div>
+			<div class="cal-weekday">화</div>
+			<div class="cal-weekday">수</div>
+			<div class="cal-weekday">목</div>
+			<div class="cal-weekday">금</div>
+			<div class="cal-weekday">토</div>
+
+			<% for (int b = 0; b < firstDayOfWeek; b++) { %>
+				<div class="cal-cell empty"></div>
+			<% } %>
+
+			<% for (int day = 1; day <= lastDayOfMonth; day++) {
+				String dStr = String.format("%04d-%02d-%02d", currentYear, currentMonth, day);
+				int cnt = dateCountMap.containsKey(dStr) ? dateCountMap.get(dStr) : 0;
+				boolean isToday = dStr.equals(todayStr);
+				boolean isSel = dStr.equals(selDate);
+			%>
+				<a class="cal-cell <%= isToday ? "today" : "" %> <%= isSel ? "selected" : "" %>"
+				   href="<%= baseUrl %>?game=<%= game %>&tab=all&date=<%= dStr %>&year=<%= currentYear %>&month=<%= currentMonth %>">
+					<span><%= day %></span>
+					<% if (cnt > 0) { %>
+						<span class="cal-cell-count"><%= cnt %>경기</span>
+					<% } %>
+				</a>
+			<% } %>
+		</div>
+	</div>
+</div>
+
+<script>
+function closeModal(id) {
+	document.getElementById(id).classList.remove('open');
+}
+</script>
+<jsp:include page="/duofooter.jsp" />
+>>>>>>> Stashed changes
 </body>
 </html>

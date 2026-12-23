@@ -1,31 +1,48 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.net.URLEncoder" %>
 <%
+    String ctx = request.getContextPath();
+
     // index.jsp와 동일한 세션 키 이름 사용
     String memberId = (String) session.getAttribute("memberId");
     String nickname = (String) session.getAttribute("nickname");
     String role     = (String) session.getAttribute("role");
 
-    // 비로그인 상태면 로그인 페이지로 이동
-    if (memberId == null) {
+    // 비로그인 상태면 현재 주소를 redirect로 넘겨 로그인 페이지로 이동
+    if (memberId == null || memberId.trim().isEmpty()) {
+        String currentUri = request.getRequestURI();
+        String query = request.getQueryString();
+        String returnUrl = (query != null && !query.isEmpty()) ? currentUri + "?" + query : currentUri;
+        String loginRedirectUrl = ctx + "/member/login.jsp?redirect=" + URLEncoder.encode(returnUrl, "UTF-8");
 %>
         <script>
             alert("로그인이 필요한 페이지입니다.");
-            location.href = "login.jsp";
+            location.href = "<%= loginRedirectUrl %>";
         </script>
 <%
         return;
     }
 
-    if (nickname == null) nickname = memberId;
-    if (role == null) role = "USER";
+    if (nickname == null || nickname.trim().isEmpty()) nickname = memberId;
+    if (role == null || role.trim().isEmpty()) role = "USER";
 %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <title>Semi2 eSports - 마이페이지</title>
+<<<<<<< Updated upstream
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
+=======
+<link rel="stylesheet" href="<%= ctx %>/css/Allcss.jsp">
+
+>>>>>>> Stashed changes
 <style>
+    .mypage-shell {
+        width: calc(100% - 32px);
+        max-width: 1200px;
+        margin: 16px auto 0;
+    }
     .profile-box {
         display: flex;
         justify-content: space-between;
@@ -71,6 +88,7 @@
 </head>
 <body>
 
+<<<<<<< Updated upstream
     <header class="common-header">
         <a href="index.jsp" class="logo">Semi2 eSports</a>
         <nav class="nav">
@@ -81,8 +99,11 @@
             <a href="myPage.jsp" style="color: #c8aa6e;">마이페이지</a>
         </nav>
     </header>
+=======
+    <jsp:include page="/duoheader.jsp" />
+>>>>>>> Stashed changes
 
-    <main class="container">
+    <main class="container mypage-shell">
         <h1 class="page-title">마이페이지</h1>
 
         <!-- 1. 내 정보 카드 -->
@@ -105,7 +126,11 @@
             </div>
             <div class="profile-actions">
                 <a href="memberEdit.jsp" class="btn btn-secondary btn-sm">정보 수정</a>
+<<<<<<< Updated upstream
                 <a href="logout.jsp" class="btn btn-danger btn-sm">로그아웃</a>
+=======
+                <a href="<%= ctx %>/member/logout.jsp" class="btn btn-danger btn-sm">로그아웃</a>
+>>>>>>> Stashed changes
             </div>
         </section>
 
@@ -113,7 +138,7 @@
         <section class="mb-20">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 class="sub-title">내 좌석 예매 내역</h2>
-                <a href="seatReserve.jsp" class="btn btn-blue btn-sm">새 예매하기</a>
+                <a href="<%= ctx %>/seat/seatManage.jsp" class="btn btn-blue btn-sm">새 예매하기</a>
             </div>
             <table class="table">
                 <thead>
@@ -145,7 +170,11 @@
         <section class="mt-20">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 class="sub-title">내가 작성한 게시글</h2>
+<<<<<<< Updated upstream
                 <a href="bbsWrite.jsp" class="btn btn-primary btn-sm">글쓰기</a>
+=======
+                <a href="<%= ctx %>/board/boardWrite.jsp" class="btn btn-primary btn-sm">글쓰기</a>
+>>>>>>> Stashed changes
             </div>
             <table class="table">
                 <thead>
@@ -159,7 +188,11 @@
                 <tbody>
                     <tr>
                         <td>12</td>
+<<<<<<< Updated upstream
                         <td class="text-left"><a href="bbsView.jsp?idx=12">결승전 직관 후기 남깁니다!</a></td>
+=======
+                        <td class="text-left"><a href="<%= ctx %>/board/boardContent.jsp?boardIdx=12"></a></td>
+>>>>>>> Stashed changes
                         <td>2026-12-19</td>
                         <td>42</td>
                     </tr>
@@ -168,7 +201,7 @@
         </section>
     </main>
 
-    <%@include file="../footer.jsp" %>
+    <jsp:include page="/duofooter.jsp" />
 
 </body>
 </html>

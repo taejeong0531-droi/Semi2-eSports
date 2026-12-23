@@ -31,8 +31,6 @@
     String encodedCategory = URLEncoder.encode(category, "UTF-8");
 
     String loginMemberId = (String) session.getAttribute("memberId");
-    String loginNickname = (String) session.getAttribute("nickname");
-    String loginRole = (String) session.getAttribute("role");
     boolean isLoggedIn = (loginMemberId != null && !loginMemberId.isEmpty());
     String ctx = request.getContextPath();
 %>
@@ -44,29 +42,9 @@
 <link rel="stylesheet" href="<%= ctx %>/css/main.css">
 </head>
 <body>
-  <div class="page-shell">
-    <header class="topbar">
-      <div class="topbar-left">
-        <a href="<%= ctx %>/index.jsp" class="brand">SEMI2<span>.GG</span></a>
-        <nav class="nav-links">
-          <a href="<%= ctx %>/index.jsp" class="nav-link">홈</a>
-          <a href="boardList.jsp" class="nav-link active">커뮤니티</a>
-        </nav>
-      </div>
-      <div class="topbar-right">
-        <% if (isLoggedIn) { %>
-          <div class="user-pill">
-            <span><%= (loginNickname != null && !loginNickname.isEmpty()) ? loginNickname : loginMemberId %></span>
-            <% if ("ADMIN".equals(loginRole)) { %>
-              <span class="admin-tag">ADMIN</span>
-            <% } %>
-          </div>
-        <% } else { %>
-          <a href="<%= ctx %>/member/login.jsp" class="btn-ghost btn-sm">로그인</a>
-        <% } %>
-      </div>
-    </header>
+  <jsp:include page="/duoheader.jsp" />
 
+  <div class="page-shell" style="margin-top: 16px;">
     <section class="hero-banner">
       <div>
         <div class="hero-kicker">Community Hub · Match &amp; Fan Talk</div>
@@ -162,5 +140,6 @@
       </div>
     </main>
   </div>
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>
