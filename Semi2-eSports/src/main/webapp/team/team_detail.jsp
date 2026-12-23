@@ -1,13 +1,14 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import = "com.project2.team.TeamDTO" %>
 <%@ page import = "java.util.*" %>
+<%@ page import = "com.project2.team.TeamDTO" %>
 <%@ page import = "com.project2.team.TeamDAO" %>
 <%@ page import = "com.project2.ranking.RankingDTO" %>
 <%@ page import = "com.project2.matchresult.MatchResultDTO" %>
 <%@ page import = "com.project2.matchresult.MatchResultDAO" %>
 <%@ page import = "com.project2.player.PlayerDTO" %>
 <%@ page import = "com.project2.player.PlayerDAO" %>
-<%@ page import="com.project2.match.MatchDTO" %>
+<%@ page import = "com.project2.match.MatchDTO" %>
+<%@ page import = "com.project2.match.MatchDAO" %>
 
 <!DOCTYPE html>
 <html lang="ko">
@@ -72,6 +73,7 @@
     .hero-card {
       position: relative;
       padding: 28px 32px;
+      margin-top: 28px; /*상단헤더 간격*/
       border-radius: 16px;
       background:
         radial-gradient(circle at 85% 20%, rgba(244, 63, 94, 0.18), transparent 45%),
@@ -320,136 +322,232 @@
     }
     
     </style>
-    
-    <%
-	String team_idx_str = request.getParameter("team_idx");
-	int team_idx = 0;
-	
-	
-	
-	TeamDTO tdto = null;
-	RankingDTO rdto = null;
-	MatchDTO mdto = null;
-	
-	ArrayList<PlayerDTO> roster = new ArrayList<>();
-	MatchResultDAO matchresultDAO = new MatchResultDAO();
-	
-	if(team_idx_str !=null && !team_idx_str.isEmpty()){
-		team_idx = Integer.parseInt(team_idx_str);
-		TeamDAO dao= new TeamDAO();
-		tdto = dao.selectTeamByIdx(team_idx);
-	}
+<%
+  String team_idx_str = request.getParameter("team_idx");
+  String gameIdxStr = request.getParameter("game_idx");
 
-	if(team_idx > 0){
-		TeamDAO tdao = new TeamDAO();
-	}
-	
-	
-	  String teamName = (tdto != null && tdto.getTeam_name() != null)
-	      ? tdto.getTeam_name()  
-	      : "팀 정보 없음";
-	  String teamLogo = (tdto != null && tdto.getTeam_logo() != null && !tdto.getTeam_logo().isEmpty())
-	      ? tdto.getTeam_logo()
-	      : request.getContextPath() + "/images/default-team.png";
-	
+  int team_idx = 0;
+  Integer paramGameIdx = null;
+
+  TeamDTO tdto = null;
+  RankingDTO rdto = null;
+
+  if (team_idx_str != null && !team_idx_str.trim().isEmpty()) {
+    try {
+      team_idx = Integer.parseInt(team_idx_str.trim());
+    } catch (NumberFormatException ignored) {}
+  }
+
+  if (gameIdxStr != null && !gameIdxStr.trim().isEmpty()) {
+    try {
+      paramGameIdx = Integer.parseInt(gameIdxStr.trim());
+    } catch (NumberFormatException ignored) {}
+  }
+
+  if (team_idx > 0) {
+    TeamDAO tdao = new TeamDAO();
+    tdto = tdao.selectTeamByIdx(team_idx);
+
+    int gameIdx = 1;
+    if (paramGameIdx != null) {
+      gameIdx = paramGameIdx;
+    } else if (tdto != null) {
+      // TeamDTO에 game_idx getter가 있다면 여기서 반영 (예: tdto.getGame_idx())
+    }
+
+    MatchResultDAO rdao = new MatchResultDAO();
+    ArrayList<RankingDTO> rankList = rdao.getRankingByGame(gameIdx);
+    if (rankList != null) {
+      for (RankingDTO r : rankList) {
+        if (r.getTeamIdx() == team_idx) {
+          rdto = r;
+          break;
+        }
+      }
+    }
+  }
+
+  String teamName = (tdto != null && tdto.getTeam_name() != null)
+      ? tdto.getTeam_name()
+      : "팀 정보 없음";
+  String teamLogo = (tdto != null && tdto.getTeam_logo() != null && !tdto.getTeam_logo().trim().isEmpty())
+      ? tdto.getTeam_logo()
+      : request.getContextPath() + "/images/default-team.png";
+  int teamPoints = (rdto != null) ? rdto.getPoints() : 0;
+  int teamRank = (rdto != null) ? rdto.getRank() : 0;
 %>
 </head>
 <body>
-  <!-- 상단 네비게이션 -->
-  <header class="top-bar">
-    <a href="../ranking/ranking.jsp" class="back-link">&larr; 랭킹</a>
-    <span class="top-title">TEAM PROFILE</span>
-    <span class="league-badge">VCT PACIFIC</span>
-  </header>
+<%@include file="../duoheader.jsp" %>
 
   <!-- 팀 히어로 카드 -->
   <section class="hero-card">
-   <div class="hero-meta">
-  <span>KR</span>
-  <span>POWER RANK / <%= (rdto.getRank() > 0) ? rdto.getRank() : "-" %></span>
-</div>
-    <div class="hero-main">
-      <div class="hero-left">
-      
-        <div class="team-logo-box">
-		  <img src="<%= teamLogo %>" alt="<%= teamName %> 로고">
-		</div>
-		<div>
-		  <h1 class="team-name"><%= teamName %></h1>
-		  <div class="tag-row">
-		    <span class="tag">KR</span>
-		    <span class="tag accent">LeagueOfLegends</span>
+  <div class="hero-meta">
+    <span>KR</span>
+    <span>POWER RANK / <%= (teamRank > 0) ? teamRank : "-" %></span>
   </div>
-</div>
-      	</div>
-      <div class="score-box">
-	  <div class="score-label">SCORE</div>
-	  <div class="score-value"><%= rdto.getPoints() %></div>
-		</div>
+  <div class="hero-main">
+    <div class="hero-left">
+      <div class="team-logo-box">
+        <img src="<%= teamLogo %>" alt="<%= teamName %> 로고">
+      </div>
+      <div>
+        <h1 class="team-name"><%= teamName %></h1>
+        <div class="tag-row">
+          <span class="tag">KR</span>
+          <span class="tag accent">LeagueOfLegends</span>
+        </div>
+      </div>
     </div>
-  </section>
+    <div class="score-box">
+      <div class="score-label">SCORE</div>
+      <div class="score-value"><%= teamPoints %></div>
+    </div>
+  </div>
+</section>
+
+<%
+  ArrayList<MatchDTO> recentMatches = new ArrayList<>();
+  int wCount = 0, lCount = 0, dCount = 0;
+
+  if (team_idx > 0) {
+    MatchDAO mdao = new MatchDAO(); // getRecentMatchesByTeam이 있는 DAO로 변경 가능
+    ArrayList<MatchDTO> fetched = mdao.getRecentMatchesByTeam(team_idx, 5);
+    if (fetched != null) {
+      recentMatches = fetched;
+    }
+    for (MatchDTO m : recentMatches) {
+      if (m.getWinnerTeamIdx() == null) {
+        dCount++;
+      } else if (m.getWinnerTeamIdx().intValue() == team_idx) {
+        wCount++;
+      } else {
+        lCount++;
+      }
+    }
+  }
+  java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MM.dd");
+%>
 
   <!-- 최근 전적 -->
   <section class="section">
     <div class="section-header">
-      <h2 class="section-title">최근 전적(아직미구현)</h2>
+      <h2 class="section-title">최근 전적</h2>
       <span class="section-sub">RESULTS</span>
     </div>
     <div class="panel">
-      <div class="form-summary">
-        <span>최근 5경기 &middot; 4승 1패</span>
-        <div class="form-badges">
-          <span class="form-badge w">W</span>
-          <span class="form-badge w">W</span>
-          <span class="form-badge l">L</span>
-          <span class="form-badge w">W</span>
-          <span class="form-badge w">W</span>
+      <% if (recentMatches.isEmpty()) { %>
+        <div class="list-row">
+          <span class="row-main">최근 경기 기록이 없습니다.</span>
         </div>
-      </div>
-      <div class="list-row">
-        <div class="row-left">
-          <span class="row-date">07.22</span>
-          <span class="row-main">Paper Rex</span>
+      <% } else { %>
+        <div class="form-summary">
+          <span>
+            최근 <%= recentMatches.size() %>경기 &middot; <%= wCount %>승 <%= lCount %>패
+            <% if (dCount > 0) { %> <%= dCount %>무<% } %>
+          </span>
+          <div class="form-badges">
+            <%
+              for (MatchDTO m : recentMatches) {
+                String code = "D";
+                String cssClass = "d";
+                if (m.getWinnerTeamIdx() != null) {
+                  if (m.getWinnerTeamIdx().intValue() == team_idx) {
+                    code = "W";
+                    cssClass = "w";
+                  } else {
+                    code = "L";
+                    cssClass = "l";
+                  }
+                }
+            %>
+              <span class="form-badge <%= cssClass %>"><%= code %></span>
+            <% } %>
+          </div>
         </div>
-        <div class="row-right">
-          <span class="score-text">2 : 0</span>
-          <span class="form-badge w">W</span>
-        </div>
-      </div>
-      <div class="list-row">
-        <div class="row-left">
-          <span class="row-date">07.20</span>
-          <span class="row-main">Team Secret</span>
-        </div>
-        <div class="row-right">
-          <span class="score-text">2 : 1</span>
-          <span class="form-badge w">W</span>
-        </div>
-      </div>
+
+        <%
+          for (MatchDTO m : recentMatches) {
+            boolean isTeam1 = (m.getTeam1Idx() == team_idx);
+            String oppName = isTeam1 ? m.getTeam2Name() : m.getTeam1Name();
+            if (oppName == null || oppName.trim().isEmpty()) {
+              oppName = "상대 팀 미정";
+            }
+            int myScore = isTeam1 ? m.getTeam1Score() : m.getTeam2Score();
+            int oppScore = isTeam1 ? m.getTeam2Score() : m.getTeam1Score();
+
+            String code = "D";
+            String cssClass = "d";
+            if (m.getWinnerTeamIdx() != null) {
+              if (m.getWinnerTeamIdx().intValue() == team_idx) {
+                code = "W";
+                cssClass = "w";
+              } else {
+                code = "L";
+                cssClass = "l";
+              }
+            }
+            String dateStr = (m.getMatchDate() != null) ? sdf.format(m.getMatchDate()) : "-";
+        %>
+          <div class="list-row">
+            <div class="row-left">
+              <span class="row-date"><%= dateStr %></span>
+              <span class="row-main"><%= oppName %></span>
+            </div>
+            <div class="row-right">
+              <span class="score-text"><%= myScore %> : <%= oppScore %></span>
+              <span class="form-badge <%= cssClass %>"><%= code %></span>
+            </div>
+          </div>
+        <% } %>
+      <% } %>
     </div>
   </section>
+
+<%
+  ArrayList<MatchDTO> upcomingMatches = new ArrayList<>();
+  if (team_idx > 0) {
+    MatchDAO scheduleDao = new MatchDAO();
+    ArrayList<MatchDTO> fetchedSchedule = scheduleDao.getUpcomingMatchesByTeam(team_idx, 2);
+    if (fetchedSchedule != null) {
+      upcomingMatches = fetchedSchedule;
+    }
+  }
+  java.text.SimpleDateFormat schedDateFmt = new java.text.SimpleDateFormat("MM.dd");
+  java.text.SimpleDateFormat schedTimeFmt = new java.text.SimpleDateFormat("HH:mm");
+%>
 
   <!-- 경기 일정 -->
   <section class="section">
     <div class="section-header">
-      <h2 class="section-title">경기 일정(아직미구현)</h2>
+      <h2 class="section-title">경기 일정</h2>
       <span class="section-sub">SCHEDULE</span>
     </div>
     <div class="panel">
-      <div class="list-row">
-        <div class="row-left">
-          <span class="row-date">07.26</span>
-          <span class="row-main">Rex Regum Qeon</span>
+      <% if (upcomingMatches.isEmpty()) { %>
+        <div class="list-row">
+          <span class="row-main">예정된 경기가 없습니다.</span>
         </div>
-        <span class="schedule-time">17:00 KST</span>
-      </div>
-      <div class="list-row">
-        <div class="row-left">
-          <span class="row-date">07.29</span>
-          <span class="row-main">Talon</span>
-        </div>
-        <span class="schedule-time">19:00 KST</span>
-      </div>
+      <% } else { %>
+        <%
+          for (MatchDTO m : upcomingMatches) {
+            boolean isTeam1 = (m.getTeam1Idx() == team_idx);
+            String oppName = isTeam1 ? m.getTeam2Name() : m.getTeam1Name();
+            if (oppName == null || oppName.trim().isEmpty()) {
+              oppName = "상대 팀 미정";
+            }
+            String dateStr = (m.getMatchDate() != null) ? schedDateFmt.format(m.getMatchDate()) : "-";
+            String timeStr = (m.getMatchDate() != null) ? schedTimeFmt.format(m.getMatchDate()) + " KST" : "시간 미정";
+        %>
+          <div class="list-row">
+            <div class="row-left">
+              <span class="row-date"><%= dateStr %></span>
+              <span class="row-main"><%= teamName%> vs <%= oppName %></span>
+            </div>
+            <span class="schedule-time"><%= timeStr %></span>
+          </div>
+        <% } %>
+      <% } %>
     </div>
   </section>
 

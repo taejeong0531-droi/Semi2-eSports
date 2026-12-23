@@ -282,4 +282,119 @@ public class MatchDAO {
 			close();
 		}
 	}
+	//**
+	public ArrayList<MatchDTO> getRecentMatchesByTeam(int teamIdx, int limit) {
+	    ArrayList<MatchDTO> list = new ArrayList<>();
+
+	    String sql =
+	        "SELECT * FROM ( " +
+	        "  SELECT m.match_idx, m.game_idx, m.venue_idx, m.team1_idx, m.team2_idx, " +
+	        "         m.match_date, m.round_name, m.best_of, m.status, " +
+	        "         t1.team_name AS team1_name, t1.team_logo AS team1_logo, " +
+	        "         t2.team_name AS team2_name, t2.team_logo AS team2_logo, " +
+	        "         mr.result_idx, mr.winner_team_idx, mr.team1_score, mr.team2_score " +
+	        "  FROM MATCH_SCHEDULE m " +
+	        "  JOIN MATCH_RESULT mr ON m.match_idx = mr.match_idx " +
+	        "  LEFT JOIN TEAM t1 ON m.team1_idx = t1.team_idx " +
+	        "  LEFT JOIN TEAM t2 ON m.team2_idx = t2.team_idx " +
+	        "  WHERE m.status = '종료' " +
+	        "    AND (m.team1_idx = ? OR m.team2_idx = ?) " +
+	        "  ORDER BY m.match_date DESC, m.match_idx DESC " +
+	        ") WHERE ROWNUM <= ?";
+
+	    try (Connection conn = com.project2.db.Project2DB.getConn();
+	         PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+	        pstmt.setInt(1, teamIdx);
+	        pstmt.setInt(2, teamIdx);
+	        pstmt.setInt(3, limit);
+
+	        try (ResultSet rs = pstmt.executeQuery()) {
+	            while (rs.next()) {
+	                MatchDTO dto = new MatchDTO();
+	                dto.setMatchIdx(rs.getInt("match_idx"));
+	                dto.setGameIdx(rs.getInt("game_idx"));
+	                dto.setVenueIdx(rs.getInt("venue_idx"));
+	                dto.setTeam1Idx(rs.getInt("team1_idx"));
+	                dto.setTeam2Idx(rs.getInt("team2_idx"));
+	                dto.setTeam1Name(rs.getString("team1_name"));
+	                dto.setTeam1Logo(rs.getString("team1_logo"));
+	                dto.setTeam2Name(rs.getString("team2_name"));
+	                dto.setTeam2Logo(rs.getString("team2_logo"));
+	                dto.setMatchDate(rs.getTimestamp("match_date"));
+	                dto.setRoundName(rs.getString("round_name"));
+	                dto.setBestOf(rs.getInt("best_of"));
+	                dto.setStatus(rs.getString("status"));
+
+	                int resIdx = rs.getInt("result_idx");
+	                dto.setResultIdx(rs.wasNull() ? null : resIdx);
+
+	                int winIdx = rs.getInt("winner_team_idx");
+	                dto.setWinnerTeamIdx(rs.wasNull() ? null : winIdx);
+
+	                dto.setTeam1Score(rs.getInt("team1_score"));
+	                dto.setTeam2Score(rs.getInt("team2_score"));
+
+	                list.add(dto);
+	            }
+	        }
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+
+	    return list;
+	}
+	
+	//**최신 2경기 뽑아오기
+	public ArrayList<MatchDTO> getUpcomingMatchesByTeam(int teamIdx, int limit) {
+	    ArrayList<MatchDTO> list = new ArrayList<>();
+
+	    String sql =
+	        "SELECT * FROM ( " +
+	        "  SELECT m.match_idx, m.game_idx, m.venue_idx, m.team1_idx, m.team2_idx, " +
+	        "         m.match_date, m.round_name, m.best_of, m.status, " +
+	        "         g.game_name, v.venue_name, " +
+	        "         t1.team_name AS team1_name, t2.team_name AS team2_name " +
+	        "  FROM MATCH_SCHEDULE m " +
+	        "  LEFT JOIN GAME g   ON m.game_idx  = g.game_idx " +
+	        "  LEFT JOIN VENUE v  ON m.venue_idx = v.venue_idx " +
+	        "  LEFT JOIN TEAM t1  ON m.team1_idx = t1.team_idx " +
+	        "  LEFT JOIN TEAM t2  ON m.team2_idx = t2.team_idx " +
+	        "  WHERE (m.team1_idx = ? OR m.team2_idx = ?) " +
+	        "    AND m.status IN ('예정', '진행중') " +
+	        "  ORDER BY m.match_date ASC, m.match_idx ASC " +
+	        ") WHERE ROWNUM <= ?";
+
+	    try (Connection conn = com.project2.db.Project2DB.getConn();
+	         PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+	        pstmt.setInt(1, teamIdx);
+	        pstmt.setInt(2, teamIdx);
+	        pstmt.setInt(3, limit);
+
+	        try (ResultSet rs = pstmt.executeQuery()) {
+	            while (rs.next()) {
+	                MatchDTO dto = new MatchDTO();
+	                dto.setMatchIdx(rs.getInt("match_idx"));
+	                dto.setGameIdx(rs.getInt("game_idx"));
+	                dto.setVenueIdx(rs.getInt("venue_idx"));
+	                dto.setTeam1Idx(rs.getInt("team1_idx"));
+	                dto.setTeam2Idx(rs.getInt("team2_idx"));
+	                dto.setGameName(rs.getString("game_name"));
+	                dto.setVenueName(rs.getString("venue_name"));
+	                dto.setTeam1Name(rs.getString("team1_name"));
+	                dto.setTeam2Name(rs.getString("team2_name"));
+	                dto.setMatchDate(rs.getTimestamp("match_date"));
+	                dto.setRoundName(rs.getString("round_name"));
+	                dto.setBestOf(rs.getInt("best_of"));
+	                dto.setStatus(rs.getString("status"));
+	                list.add(dto);
+	            }
+	        }
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+
+	    return list;
+	}
 }
