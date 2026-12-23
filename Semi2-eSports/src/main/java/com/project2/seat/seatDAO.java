@@ -27,7 +27,7 @@ public class seatDAO {
             ps = conn.prepareStatement(sql);
             conn = com.project2.db.Project2DB.getConn();
             ps = conn.prepareStatement(sql);
-            ps.setInt(1, gameIdx); // ´©¶ôµÈ 1¹ø ? ¹ÙÀÎµù
+            ps.setInt(1, gameIdx); // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 1ï¿½ï¿½ ? ï¿½ï¿½ï¿½Îµï¿½
             rs = ps.executeQuery();
             rs = ps.executeQuery();
             while (rs.next()) {
@@ -97,5 +97,6 @@ public class seatDAO {
             if (conn != null) { try { conn.close(); } catch (SQLException e) {e.printStackTrace();} }
         }
         return reservedSeats;
-    }   
+    }  
+    
 }

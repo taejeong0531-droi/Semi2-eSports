@@ -21,8 +21,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <!-- 기존 공통 CSS (실제 파일명/확장자가 .css인지 확인) -->
-<link rel="stylesheet" href="<%= ctx %>/css/Allcss.jsp">
-<link rel="stylesheet" href="<%= ctx %>/css/css.jsp">
+<link rel="stylesheet" href="<%= ctx %>/css/All.css">
+<link rel="stylesheet" href="<%= ctx %>/css/index.css">
 
 <style>
     *, *::before, *::after {

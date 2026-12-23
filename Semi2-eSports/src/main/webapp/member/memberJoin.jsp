@@ -7,7 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Semi2 eSports - 회원가입</title>
-<link rel="stylesheet" href="<%= request.getContextPath() %>/css/Allcss.jsp">
+<link rel="stylesheet" href="<%= request.getContextPath() %>/css/All.css">
 </head>
 <body>
 
