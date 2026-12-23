@@ -8,7 +8,6 @@
 <%@ page import = "com.project2.player.PlayerDTO" %>
 <%@ page import = "com.project2.player.PlayerDAO" %>
 <%@ page import="com.project2.match.MatchDTO" %>
-<%@ page import = "com.project2.ranking.RankingDTO" %>
 
 <!DOCTYPE html>
 <html lang="ko">

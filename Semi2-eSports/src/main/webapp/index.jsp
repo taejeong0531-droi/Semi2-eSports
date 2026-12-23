@@ -363,7 +363,7 @@
                 <a href="member/myPage.jsp">마이페이지</a>
             <% } %>
             <% if (isAdmin) { %>
-                <a href="<%= request.getContextPath() %>/admin/matches/admin.jsp" class="admin-link">관리자 페이지</a>
+                <a href="<%= request.getContextPath() %>/admin/admin.jsp" class="admin-link">관리자 페이지</a>
             <% } %>
             <a href="matchList.jsp">예매확인</a>
             <a href="board/boardList.jsp">공지사항</a>

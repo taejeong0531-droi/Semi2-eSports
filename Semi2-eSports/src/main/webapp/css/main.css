@@ -30,7 +30,7 @@ body {
                 var(--bg-page);
     color: var(--text-main);
     min-height: 100vh;
-    padding: 24px 16px 48px;
+    padding: 0 0 48px;
 }
 
 a {
@@ -40,8 +40,9 @@ a {
 
 /* 레이아웃 셸 & 상단바 */
 .page-shell {
+    width: calc(100% - 32px);
     max-width: 1200px;
-    margin: 0 auto;
+    margin: 24px auto 0;
     background-color: var(--bg-shell);
     border: 1px solid #1f2937;
     border-radius: 12px;
@@ -237,6 +238,7 @@ a {
     padding: 0 12px;
     font-size: 12px;
 }
+
 .hero-banner {
     display: flex;
     align-items: flex-end;
@@ -424,6 +426,7 @@ a {
     border-color: var(--accent);
     color: var(--accent-dark);
 }
+
 .post-header {
     padding: 22px 24px;
     background: linear-gradient(90deg, rgba(163, 230, 53, 0.07) 0%, rgba(15, 22, 34, 0.95) 65%);
@@ -566,6 +569,7 @@ a {
 .comment-del-link:hover {
     text-decoration: underline;
 }
+
 .form-card {
     padding: 24px;
 }
@@ -635,6 +639,7 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
 .table-checkbox {
     width: 16px;
     height: 16px;

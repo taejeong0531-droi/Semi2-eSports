@@ -545,7 +545,6 @@ button:hover { background: #354b73; }
 		</section>
 	</div>
 </section>
-
 <!-- 월간 달력 모달 -->
 <div class="modal-backdrop <%= "cal".equals(modalParam) ? "open" : "" %>" id="calModal">
 	<div class="modal-card">
@@ -593,6 +592,6 @@ function closeModal(id) {
 	document.getElementById(id).classList.remove('open');
 }
 </script>
-
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>

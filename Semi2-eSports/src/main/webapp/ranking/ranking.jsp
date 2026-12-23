@@ -104,5 +104,6 @@
             }
         %>
     </table>
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>
