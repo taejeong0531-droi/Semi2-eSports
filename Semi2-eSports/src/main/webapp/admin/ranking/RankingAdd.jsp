@@ -2,7 +2,7 @@
 <%@ page import="java.util.*, com.project2.match.MatchDTO" %>
 <jsp:useBean id="mdao" class="com.project2.match.MatchDAO" />
 <%
-	ArrayList<MatchDTO> matchList = mdao.MatchList();
+	ArrayList<MatchDTO> matchList = mdao.MatchAllList();
 %>
 <!DOCTYPE html>
 <html lang="ko">
