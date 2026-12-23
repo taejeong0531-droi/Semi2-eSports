@@ -35,6 +35,8 @@
     }
 
     request.setAttribute("loginError", errorMsg);
+
     request.setAttribute("loginRedirect", redirectUrl);
-    request.getRequestDispatcher("/index.jsp").forward(request, response);
+    
+    request.getRequestDispatcher("../index.jsp").forward(request, response);
 %>

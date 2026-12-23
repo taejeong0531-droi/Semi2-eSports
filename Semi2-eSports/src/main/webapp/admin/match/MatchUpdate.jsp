@@ -58,55 +58,51 @@
 <title>MatchUpdate.jsp</title>
 <script>
 function check() {
-	var fm = document.fm;
-	var matchIdx = fm.matchIdx.value.trim();
-	var date = fm.date.value.trim();
-	var time = fm.time.value.trim();
-	var roundName = fm.roundName ? fm.roundName.value.trim() : "";
-	var sameTeamConfirmed = fm.sameTeamConfirmed;
+	var fmm = document.fmm;
+	var matchIdx = fmm.matchIdx.value.trim();
+	var date = fmm.date.value.trim();
+	var time = fmm.time.value.trim();
+	var roundName = fmm.roundName ? fmm.roundName.value.trim() : "";
+	var sameTeamConfirmed = fmm.sameTeamConfirmed;
 	sameTeamConfirmed.value = "N";
 
-	if (!matchIdx) {
-		alert("매치IDX를 입력해 주세요.");
-		fm.matchIdx.focus();
-		return false;
-	}
+
 	if (!fm.gameIdx.value) {
 		alert("게임을 선택해 주세요.");
-		fm.gameIdx.focus();
+		fmm.gameIdx.focus();
 		return false;
 	}
 	if (!fm.venueIdx.value) {
 		alert("경기장을 선택해 주세요.");
-		fm.venueIdx.focus();
+		fmm.venueIdx.focus();
 		return false;
 	}
 	if (!roundName) {
 		alert("라운드를 입력해 주세요.");
-		fm.roundName.focus();
+		fmm.roundName.focus();
 		return false;
 	}
 	if (!date) {
 		alert("경기 일자를 선택해 주세요.");
-		fm.date.focus();
+		fmm.date.focus();
 		return false;
 	}
 	if (!time) {
 		alert("경기 시간을 선택해 주세요.");
-		fm.time.focus();
+		fmm.time.focus();
 		return false;
 	}
 
 	if (fm.team1Idx.value === fm.team2Idx.value) {
 		var firstOk = confirm("1팀과 2팀이 동일합니다. 정말 같은 팀 경기로 등록하시겠습니까?");
 		if (!firstOk) {
-			fm.team2Idx.focus();
+			fmm.team2Idx.focus();
 			return false;
 		}
 
 		var secondOk = confirm("2차 확인: 이벤트/내전 매치가 맞습니까? 계속 진행하려면 확인을 눌러주세요.");
 		if (!secondOk) {
-			fm.team2Idx.focus();
+			fmm.team2Idx.focus();
 			return false;
 		}
 
@@ -116,20 +112,20 @@ function check() {
 }
 
 function loadData() {
-	var idx = document.fm.matchIdx.value.trim();
+	var idx = document.fmm.matchIdx.value.trim();
 	if (!idx) {
 		alert("매치IDX를 입력해 주세요.");
-		document.fm.matchIdx.focus();
+		document.fmm.matchIdx.focus();
 		return;
 	}
-	location.href = "MatchUpdate.jsp?idx=" + encodeURIComponent(idx);
+	location.href = "Match.jsp?idx=" + encodeURIComponent(idx);
 }
 </script>
 </head>
 <body>
 	<section>
 		<article>
-		<form name="fm" action="MatchUpdate_ok.jsp" method="post" onsubmit="return check()">
+		<form name="fmm" action="MatchUpdate_ok.jsp" method="post" onsubmit="return check()">
 		<input type="hidden" name="sameTeamConfirmed" value="N">
 			<fieldset>
 				<legend>MatchUpdate</legend>
