@@ -6,11 +6,14 @@ import com.project2.db.Project2DB;
 
 public class CommentDAO {
 
-    public List<CommentDTO> getComments(int boardIdx) {
+	public List<CommentDTO> getComments(int boardIdx) {
         List<CommentDTO> list = new ArrayList<>();
         String sql =
-            "SELECT COMMENT_IDX, BOARD_IDX, MEMBER_IDX, CONTENT, REG_DATE " +
-            "FROM BOARD_COMMENT WHERE BOARD_IDX = ? ORDER BY COMMENT_IDX ASC";
+            "SELECT C.COMMENT_IDX, C.BOARD_IDX, C.MEMBER_IDX, " +
+            "       NVL(M.USER_NAME, '알 수 없음') AS WRITER_NAME, C.CONTENT, C.REG_DATE " +
+            "FROM BOARD_COMMENT C " +
+            "LEFT JOIN MEMBER M ON C.MEMBER_IDX = M.MEMBER_IDX " +
+            "WHERE C.BOARD_IDX = ? ORDER BY C.COMMENT_IDX ASC";
 
         try (Connection conn = Project2DB.getConn();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -21,6 +24,7 @@ public class CommentDAO {
                     dto.setCommentIdx(rs.getInt("COMMENT_IDX"));
                     dto.setBoardIdx(rs.getInt("BOARD_IDX"));
                     dto.setMemberIdx(rs.getInt("MEMBER_IDX"));
+                    dto.setWriterName(rs.getString("WRITER_NAME"));
                     dto.setContent(rs.getString("CONTENT"));
                     dto.setRegDate(rs.getDate("REG_DATE"));
                     list.add(dto);
