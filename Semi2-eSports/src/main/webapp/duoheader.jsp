@@ -116,7 +116,7 @@
                 <a href="<%= ctx %>/ranking/ranking.jsp">랭킹</a>
                 <a href="#">리그</a>
                 <a href="#">팀/선수</a>
-                <a href="<%= ctx %>/seat/seatSelect.jsp">예매하기</a>
+                <a href="<%= ctx %>/seat/matchSelect.jsp">예매하기</a>
                 <a href="<%= ctx %>/board/boardList.jsp">커뮤니티</a>
             </nav>
         </div>

@@ -364,24 +364,23 @@
                 <a href="member/myPage.jsp">마이페이지</a>
             <% } %>
             <% if (isAdmin) { %>
-                <a href="<%= request.getContextPath() %>/admin/admin.jsp" class="admin-link">관리자 페이지</a>
+                <a href="<%= ctx %>/admin/admin.jsp" class="admin-link">관리자 페이지</a>
             <% } %>
-            <a href="/Semi2-eSports/seat/matchSelect.jsp">예매확인</a>
-            <a href="board/boardList.jsp">공지사항</a>
+            <a href="<%= request.getContextPath() %>/board/boardList.jsp?category=NOTICE">공지사항</a>
         </div>
 
         <!-- 3. 왼쪽 메뉴 -->
         <div class="ui-box menu-area">
-            <a href="/Semi2-eSports/game/MatchSchedule.jsp">대회 / 경기 일정</a>
-            <a href="/Semi2-eSports/ranking/ranking.jsp">팀 / 순위표</a>
-            <a href="/Semi2-eSports/seat/matchSelect.jsp">관람석 예매</a>
-            <a href="board/boardList.jsp">커뮤니티 게시판</a>
+            <a href="<%= request.getContextPath() %>/game/MatchSchedule.jsp">대회 / 경기 일정</a>
+            <a href="<%= request.getContextPath() %>/ranking/ranking.jsp">팀 / 순위표</a>
+            <a href="<%= request.getContextPath() %>/seat/matchSelect.jsp">관람석 예매</a>
+            <a href="<%= request.getContextPath() %>/board/boardList.jsp">커뮤니티</a>
 
         </div>
 
         <!-- 4. 오른쪽 배너 (3초마다 자동 변경) -->
         <div class="ui-box banner-area">
-            <img id="slideImg" src="<%= request.getContextPath() %>/img/banner/banner1.jpg" alt="일정 배너">
+            <img id="slideImg" src="<%= request.getContextPath() %>/img/banner/ba.jpg" alt="일정 배너">
             <div class="banner-label" id="slideText">2026 스프링 결승전 안내</div>
         </div>
     </div>
@@ -389,10 +388,11 @@
     <script>
         var ctx = '<%= ctx %>';
         var banners = [
-            { img: ctx + '/img/banner/banner1.jpg', text: '2026 스프링 결승전 안내' },
-            { img: ctx + '/img/banner/banner2.jpg', text: '4강 1경기 (T1 vs GEN)' },
-            { img: ctx + '/img/banner/banner3.jpg', text: '4강 2경기 (HLE vs DK)' },
-            { img: ctx + '/img/banner/banner4.jpg', text: 'T1 월드 챔피언십 우승 기념' }
+            { img: ctx + '/img/banner/2025.jpg', text: '2025 롤드컵 우승' },
+            { img: ctx + '/img/banner/2024.jpg', text: '2024 롤드컵 우승' },
+            { img: ctx + '/img/banner/images.jpg', text: 'T1 월드 챔피언십 우승 기념 스킨' },
+            { img: ctx + '/img/banner/2023.jpg', text: '2023 롤드컵 우승 ' },
+            { img: ctx + '/img/banner/2022.jpg', text: '2022 롤드컵 우승 ' }
         ];
         var idx = 0;
 

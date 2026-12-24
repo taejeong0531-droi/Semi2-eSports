@@ -156,7 +156,7 @@
             </div>
 
             <div class="btn-group">
-                <a class="btn-cancel" href="<%= ctx %>/myPage.jsp">취소</a>
+                <a class="btn-cancel" href="<%= ctx %>/member/myPage.jsp">취소</a>
                 <button type="submit" class="btn-submit">저장하기</button>
             </div>
         </form>

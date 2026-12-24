@@ -3,6 +3,7 @@
 <%@ page import="java.util.*" %>
 <%@ page import="java.text.SimpleDateFormat" %>
 <%@ page import="com.project2.member.memberDAO" %>
+<%@ page import="com.project2.board.BoardDAO, com.project2.board.BoardDTO" %>
 <%
     String ctx = request.getContextPath();
 
@@ -42,7 +43,19 @@
         e.printStackTrace();
     }
 
+    List<BoardDTO> myBoards = Collections.emptyList();
+    try {
+        BoardDAO bDao = new BoardDAO();
+        List<BoardDTO> fetchedBoards = bDao.getBoardsByMemberId(member_id);
+        if (fetchedBoards != null) {
+            myBoards = fetchedBoards;
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+    long nowMs = System.currentTimeMillis();
 %>
 <!DOCTYPE html>
 <html>
@@ -162,6 +175,8 @@
                             String matchDateStr = (matchDateObj instanceof java.util.Date)
                                 ? sdf.format((java.util.Date) matchDateObj)
                                 : "-";
+                            boolean isPastMatch = (matchDateObj instanceof java.util.Date)
+                                && (((java.util.Date) matchDateObj).getTime() <= nowMs);
                             Object seatCode = res.get("SEAT_CODE");
                             Object status = res.get("STATUS");
                     %>
@@ -172,10 +187,14 @@
                             <td><%= seatCode != null ? seatCode : res.get("SEAT_IDX") %></td>
                             <td><span class="badge badge-blue"><%= status != null ? status : "예매완료" %></span></td>
                             <td>
-                                <button type="button" class="btn btn-danger btn-sm"
-                                        onclick="if(confirm('예매를 취소하시겠습니까?')) location.href='reserveCancel.jsp?idx=<%= resIdx %>';">
-                                    취소
-                                </button>
+                                <% if (!isPastMatch) { %>
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                            onclick="if(confirm('예매를 취소하시겠습니까?')) location.href='reserveCancel.jsp?idx=<%= resIdx %>';">
+                                        취소
+                                    </button>
+                                <% } else { %>
+                                    <span style="color: #8892a4; font-size: 12px;">-</span>
+                                <% } %>
                             </td>
                         </tr>
                     <%  }
@@ -194,19 +213,42 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th style="width: 10%;">번호</th>
-                        <th style="width: 55%;">제목</th>
-                        <th style="width: 20%;">작성일</th>
-                        <th style="width: 15%;">조회수</th>
+                        <th style="width: 8%;">번호</th>
+                        <th style="width: 12%;">말머리</th>
+                        <th>제목</th>
+                        <th style="width: 10%;">조회수</th>
+                        <th style="width: 10%;">좋아요</th>
+                        <th style="width: 16%;">작성일</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>12</td>
-                        <td class="text-left"><a href="<%= ctx %>/board/boardContent.jsp?boardIdx=12"></a></td>
-                        <td>2026-12-19</td>
-                        <td>42</td>
-                    </tr>
+                    <% if (myBoards == null || myBoards.isEmpty()) { %>
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 20px; color: #8892a4;">
+                                작성한 게시글이 없습니다.
+                            </td>
+                        </tr>
+                    <% } else {
+                        for (BoardDTO b : myBoards) {
+                            String cat = b.getCategory();
+                            String catClass = "cat-free";
+                            if ("NOTICE".equals(cat)) catClass = "cat-notice";
+                            else if ("MATCH".equals(cat)) catClass = "cat-match";
+                    %>
+                        <tr>
+                            <td><%= b.getBoardIdx() %></td>
+                            <td><span class="cat-pill <%= catClass %>"><%= cat != null ? cat : "-" %></span></td>
+                            <td class="text-left">
+                                <a href="<%= ctx %>/board/boardContent.jsp?boardIdx=<%= b.getBoardIdx() %>">
+                                    <%= b.getTitle() %>
+                                </a>
+                            </td>
+                            <td><%= b.getHitCnt() %></td>
+                            <td><%= b.getLikeCnt() %></td>
+                            <td><%= b.getRegDate() %></td>
+                        </tr>
+                    <%  }
+                       } %>
                 </tbody>
             </table>
         </section>

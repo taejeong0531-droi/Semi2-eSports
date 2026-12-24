@@ -34,10 +34,11 @@ public class BoardDAO {
         String sql =
             "SELECT * FROM ( " +
             "  SELECT ROWNUM AS RNUM, A.* FROM ( " +
-            "    SELECT B.BOARD_IDX, B.MEMBER_IDX, B.MATCH_IDX, B.CATEGORY, B.TITLE, " +
-            "           B.HIT_CNT, B.REG_DATE, " +
+            "    SELECT B.BOARD_IDX, B.MEMBER_IDX, NVL(M.USER_NAME, '알 수 없음') AS WRITER_NAME, " +
+            "           B.MATCH_IDX, B.CATEGORY, B.TITLE, B.HIT_CNT, B.REG_DATE, " +
             "           (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_IDX = B.BOARD_IDX) AS LIKE_CNT " +
-            "    FROM BOARD B" + whereSql +
+            "    FROM BOARD B " +
+            "    LEFT JOIN MEMBER M ON B.MEMBER_IDX = M.MEMBER_IDX" + whereSql +
             "    ORDER BY B.BOARD_IDX DESC " +
             "  ) A WHERE ROWNUM <= ? " +
             ") WHERE RNUM >= ?";
@@ -54,6 +55,7 @@ public class BoardDAO {
                     BoardDTO dto = new BoardDTO();
                     dto.setBoardIdx(rs.getInt("BOARD_IDX"));
                     dto.setMemberIdx(rs.getInt("MEMBER_IDX"));
+                    dto.setWriterName(rs.getString("WRITER_NAME"));
                     int matchVal = rs.getInt("MATCH_IDX");
                     dto.setMatchIdx(rs.wasNull() ? null : matchVal);
                     dto.setCategory(rs.getString("CATEGORY"));
@@ -72,10 +74,12 @@ public class BoardDAO {
 
     public BoardDTO getBoard(int boardIdx) {
         String sql =
-            "SELECT B.BOARD_IDX, B.MEMBER_IDX, B.MATCH_IDX, B.CATEGORY, B.TITLE, B.CONTENT, " +
-            "       B.HIT_CNT, B.REG_DATE, " +
+            "SELECT B.BOARD_IDX, B.MEMBER_IDX, NVL(M.USER_NAME, '알 수 없음') AS WRITER_NAME, " +
+            "       B.MATCH_IDX, B.CATEGORY, B.TITLE, B.CONTENT, B.HIT_CNT, B.REG_DATE, " +
             "       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_IDX = B.BOARD_IDX) AS LIKE_CNT " +
-            "FROM BOARD B WHERE B.BOARD_IDX = ?";
+            "FROM BOARD B " +
+            "LEFT JOIN MEMBER M ON B.MEMBER_IDX = M.MEMBER_IDX " +
+            "WHERE B.BOARD_IDX = ?";
 
         try (Connection conn = Project2DB.getConn();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -85,6 +89,7 @@ public class BoardDAO {
                     BoardDTO dto = new BoardDTO();
                     dto.setBoardIdx(rs.getInt("BOARD_IDX"));
                     dto.setMemberIdx(rs.getInt("MEMBER_IDX"));
+                    dto.setWriterName(rs.getString("WRITER_NAME"));
                     int matchVal = rs.getInt("MATCH_IDX");
                     dto.setMatchIdx(rs.wasNull() ? null : matchVal);
                     dto.setCategory(rs.getString("CATEGORY"));
@@ -168,5 +173,40 @@ public class BoardDAO {
             e.printStackTrace();
         }
         return 0;
+    }
+    
+    public List<BoardDTO> getBoardsByMemberId(String memberId) {
+        List<BoardDTO> list = new ArrayList<>();
+        String sql =
+            "SELECT B.BOARD_IDX, B.MEMBER_IDX, B.MATCH_IDX, B.CATEGORY, B.TITLE, " +
+            "       B.HIT_CNT, B.REG_DATE, " +
+            "       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_IDX = B.BOARD_IDX) AS LIKE_CNT " +
+            "FROM BOARD B " +
+            "JOIN MEMBER M ON B.MEMBER_IDX = M.MEMBER_IDX " +
+            "WHERE M.USER_ID = ? " +
+            "ORDER BY B.BOARD_IDX DESC";
+
+        try (Connection conn = Project2DB.getConn();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, memberId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    BoardDTO dto = new BoardDTO();
+                    dto.setBoardIdx(rs.getInt("BOARD_IDX"));
+                    dto.setMemberIdx(rs.getInt("MEMBER_IDX"));
+                    int matchVal = rs.getInt("MATCH_IDX");
+                    dto.setMatchIdx(rs.wasNull() ? null : matchVal);
+                    dto.setCategory(rs.getString("CATEGORY"));
+                    dto.setTitle(rs.getString("TITLE"));
+                    dto.setHitCnt(rs.getInt("HIT_CNT"));
+                    dto.setRegDate(rs.getDate("REG_DATE"));
+                    dto.setLikeCnt(rs.getInt("LIKE_CNT"));
+                    list.add(dto);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
     }
 }

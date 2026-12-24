@@ -27,7 +27,7 @@ public class SeatSelectServlet extends HttpServlet {
                 matchId = Integer.parseInt(matchIdParam.trim());
             }
         } catch (NumberFormatException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Àß¸øµÈ °æ±â ¹øÈ£ÀÔ´Ï´Ù.");
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "ï¿½ß¸ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½È£ï¿½Ô´Ï´ï¿½.");
             return;
         }
 
@@ -36,14 +36,14 @@ public class SeatSelectServlet extends HttpServlet {
         Set<String> reservedSeats = new HashSet<>();
 
         try {
-            blockedSeats = dao.getBlockedSeatCodes();
+        	blockedSeats = dao.getBlockedSeatCodes(matchId);
             reservedSeats = dao.getReservedSeatCodes(matchId);
             System.out.println("[SeatSelect] matchId=" + matchId
                     + ", blocked=" + blockedSeats.size()
                     + ", reserved=" + reservedSeats.size());
         } catch (Exception e) {
             e.printStackTrace();
-            request.setAttribute("errorMsg", "ÁÂ¼® Á¤º¸¸¦ ºÒ·¯¿À´Â Áß ¿À·ù°¡ ¹ß»ýÇß½À´Ï´Ù.");
+            request.setAttribute("errorMsg", "ï¿½Â¼ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ò·ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ß»ï¿½ï¿½ß½ï¿½ï¿½Ï´ï¿½.");
         }
 
         request.setAttribute("matchId", matchId);

@@ -13,7 +13,8 @@ public class BoardDTO {
     private int hitCnt;
     private Date regDate;
     private int likeCnt;
-
+    private String writerName;
+    
 	public BoardDTO() {
 
 	}
@@ -136,14 +137,16 @@ public class BoardDTO {
 		return likeCnt;
 	}
 
-
-
 	public void setLikeCnt(int likeCnt) {
 		this.likeCnt = likeCnt;
 	}
 
+	public String getWriterName() {
+	    return writerName;
+	}
 
-
-	
+	public void setWriterName(String writerName) {
+	    this.writerName = writerName;
+	}
 
 }

@@ -1,37 +1,38 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
-<%@ page import = "com.project2.matchresult.*" %>
-<jsp:useBean id="mrdto" class = "com.project2.matchresult.MatchResultDTO"></jsp:useBean>
-<jsp:setProperty name = "mrdto" property = "*"/>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.project2.match.*, com.project2.matchresult.*" %>
+<% request.setCharacterEncoding("UTF-8"); %>
+<jsp:useBean id="mrdto" class="com.project2.matchresult.MatchResultDTO" />
+<jsp:setProperty name="mrdto" property="*" />
 <%
-    request.setCharacterEncoding("UTF-8");
-%>
-<%
-	String winnerParam = request.getParameter("winner_team_idx");
-	Integer winnerTeamIdx = null;
-	
-	MatchResultDAO mrdao = new MatchResultDAO();
-	
-	int result = mrdao.insertMatchResult(mrdto);
-	if (result > 0) {
-        //MATCH_SCHEDULE의 status를 종료로 업데이트
-        response.sendRedirect("RankingList.jsp");
-    } else {
-%>
+    MatchDTO m = new MatchDAO().MatchList(mrdto.getMatch_idx());
+int need = m.getBestOf() / 2 + 1;
+int s1 = 0, s2 = 0;
+boolean valid = true, blank = false;
+java.util.List<Integer> sets = new java.util.ArrayList<Integer>();
 
+for (String p : request.getParameterValues("set_winner")) {
+    if (p.isEmpty()) { blank = true; continue; }
+    if (blank || s1 == need || s2 == need) valid = false;  // 건너뛰었거나 초과
+    if (p.equals("1")) { s1++; sets.add(m.getTeam1Idx()); }
+    else { s2++; sets.add(m.getTeam2Idx()); }
+}
+
+String msg = "세트 입력이 경기 방식에 맞지 않습니다.";
+
+if (valid && (s1 == need || s2 == need)) {
+    mrdto.setTeam1_score(s1);
+    mrdto.setTeam2_score(s2);
+    mrdto.setWinner_team_idx(s1 > s2 ? m.getTeam1Idx() : m.getTeam2Idx());
+    int result = new MatchResultDAO().insertMatchResult(mrdto, sets);
+
+    if (result > 0) {
+        response.sendRedirect("../../ranking/ranking.jsp");
+        return;
+    }
+    msg = (result == -2) ? "이미 결과가 등록된 경기입니다." : "등록에 실패했습니다.";
+}
+%>
 <script>
-  alert("경기 결과 등록에 실패했습니다.");
+  alert("<%= msg %>");
   history.back();
 </script>
-<%
-    }
-%>
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
-</head>
-<body>
-</body>
-</html>

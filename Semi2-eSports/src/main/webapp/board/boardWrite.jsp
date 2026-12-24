@@ -1,4 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.util.*" %>
+<%@ page import="java.text.SimpleDateFormat" %>
+<%@ page import="com.project2.match.MatchDAO, com.project2.match.MatchDTO" %>
 <%
     request.setCharacterEncoding("UTF-8");
 
@@ -16,6 +19,19 @@
     if (defaultCategory == null || defaultCategory.isBlank()) {
         defaultCategory = "FREE";
     }
+
+    String selectedMatchIdx = request.getParameter("matchIdx");
+    if (selectedMatchIdx == null) selectedMatchIdx = "";
+
+    ArrayList<MatchDTO> matchList = new ArrayList<MatchDTO>();
+    try {
+        MatchDAO matDao = new MatchDAO();
+        ArrayList<MatchDTO> fetched = matDao.MatchAllList();
+        if (fetched != null) matchList = fetched;
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    SimpleDateFormat matchFmt = new SimpleDateFormat("MM/dd HH:mm");
 
     String ctx = request.getContextPath();
     String displayAuthor = (loginNickname != null && !loginNickname.isBlank()) ? loginNickname : loginMemberId;
@@ -50,7 +66,7 @@
           <div class="form-grid-2">
             <div class="form-group">
               <label for="category" class="form-label">말머리</label>
-              <select id="category" name="category" class="filter-select form-control" required>
+              <select id="category" name="category" class="filter-select form-control" required onchange="toggleMatchSelect();">
                 <option value="FREE" <%= "FREE".equals(defaultCategory) ? "selected" : "" %>>자유</option>
                 <option value="MATCH" <%= "MATCH".equals(defaultCategory) ? "selected" : "" %>>경기</option>
                 <% if (isAdmin) { %>
@@ -60,8 +76,21 @@
             </div>
 
             <div class="form-group">
-              <label for="matchIdx" class="form-label">경기 번호 (선택)</label>
-              <input type="number" id="matchIdx" name="matchIdx" min="1" placeholder="예: 1" class="form-input">
+              <label for="matchIdx" class="form-label">경기 선택 (선택)</label>
+              <select id="matchIdx" name="matchIdx" class="filter-select form-control">
+                <option value="">선택 안 함</option>
+                <% for (MatchDTO m : matchList) {
+                    String mIdxStr = String.valueOf(m.getMatchIdx());
+                    String dateStr = (m.getMatchDate() != null) ? matchFmt.format(m.getMatchDate()) : "날짜미정";
+                    String t1 = (m.getTeam1Name() != null) ? m.getTeam1Name() : "";
+                    String t2 = (m.getTeam2Name() != null) ? m.getTeam2Name() : "";
+                    String round = (m.getRoundName() != null && !m.getRoundName().isBlank()) ? " · " + m.getRoundName() : "";
+                %>
+                  <option value="<%= mIdxStr %>" <%= mIdxStr.equals(selectedMatchIdx) ? "selected" : "" %>>
+                    [<%= dateStr %>] <%= t1 %> vs <%= t2 %><%= round %>
+                  </option>
+                <% } %>
+              </select>
             </div>
           </div>
 
@@ -83,6 +112,21 @@
       </article>
     </main>
   </div>
+
+  <script>
+    function toggleMatchSelect() {
+      var category = document.getElementById('category').value;
+      var matchSelect = document.getElementById('matchIdx');
+      if (category === 'MATCH') {
+        matchSelect.disabled = false;
+      } else {
+        matchSelect.value = '';
+        matchSelect.disabled = true;
+      }
+    }
+    toggleMatchSelect();
+  </script>
+
 <jsp:include page="/duofooter.jsp" />
 </body>
 </html>

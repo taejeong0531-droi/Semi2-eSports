@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ include file="boardAuth.jsp" %>
-<%@ page import="java.util.List, com.project2.board.*, com.project2.comment.*" %>
+<%@ page import="java.util.List, java.text.SimpleDateFormat, com.project2.board.*, com.project2.comment.*, com.project2.match.*" %>
 <%
     int boardIdx = 0;
     try {
@@ -20,6 +20,25 @@
     if (board == null) {
         response.sendRedirect("boardList.jsp");
         return;
+    }
+
+    String matchLabel = null;
+    if (board.getMatchIdx() != null) {
+        try {
+            MatchDAO matchDAO = new MatchDAO();
+            MatchDTO matched = matchDAO.MatchList(board.getMatchIdx());
+            if (matched != null && matched.getMatchIdx() > 0) {
+                SimpleDateFormat matchFmt = new SimpleDateFormat("MM/dd HH:mm");
+                String dStr = (matched.getMatchDate() != null) ? matchFmt.format(matched.getMatchDate()) : "";
+                String t1 = (matched.getTeam1Name() != null) ? matched.getTeam1Name() : "";
+                String t2 = (matched.getTeam2Name() != null) ? matched.getTeam2Name() : "";
+                matchLabel = (dStr.isEmpty() ? "" : dStr + " ") + t1 + " vs " + t2;
+            } else {
+                matchLabel = "경기 #" + board.getMatchIdx();
+            }
+        } catch (Exception e) {
+            matchLabel = "경기 #" + board.getMatchIdx();
+        }
     }
 
     boolean canManageBoard = isAdmin || (board.getMemberIdx() == loginMemberIdx);
@@ -52,13 +71,13 @@
         <div class="post-header">
           <div class="post-meta-top">
             <span class="cat-pill <%= catClass %>"><%= board.getCategory() %></span>
-            <% if (board.getMatchIdx() != null) { %>
-              <span class="match-chip">경기 #<%= board.getMatchIdx() %></span>
+            <% if (matchLabel != null) { %>
+              <span class="match-chip"><%= matchLabel %></span>
             <% } %>
           </div>
           <h1 class="post-title"><%= board.getTitle() %></h1>
           <div class="post-meta">
-            <span>작성자 회원번호: <strong><%= board.getMemberIdx() %></strong></span>
+            <span>작성자: <strong><%= board.getWriterName() != null ? board.getWriterName() : board.getMemberIdx() %></strong></span>
             <span>조회수: <strong><%= board.getHitCnt() %></strong></span>
             <span>작성일: <strong><%= board.getRegDate() %></strong></span>
           </div>
@@ -99,7 +118,7 @@
           %>
             <li class="comment-item">
               <div>
-                <span class="comment-author">회원번호 <%= c.getMemberIdx() %></span>
+                <span class="comment-author"><%= c.getWriterName() != null ? c.getWriterName() : ("회원번호 " + c.getMemberIdx()) %></span>
                 <span class="comment-text"><%= c.getContent() %></span>
                 <span class="comment-date"><%= c.getRegDate() %></span>
               </div>

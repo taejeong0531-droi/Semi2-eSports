@@ -82,7 +82,7 @@ public class MatchResultDAO {
 	}
 	
 	//관리자 페이지 승점입력
-	public int insertMatchResult(MatchResultDTO dto) {
+	public int insertMatchResult(MatchResultDTO dto, List<Integer> sets) {
 	    int result = 0;
 	    PreparedStatement checkPs = null;
 	    PreparedStatement insertPs = null;
@@ -99,6 +99,9 @@ public class MatchResultDAO {
 	        if (rs.next() && rs.getInt(1) > 0) {
 	            return -2;
 	        }
+
+	        // 여기부터 두 작업을 하나로 묶음
+	        conn.setAutoCommit(false);
 
 	        // 2. 경기결과 INSERT
 	        String insertSql =
@@ -117,17 +120,37 @@ public class MatchResultDAO {
 	        }
 
 	        result = insertPs.executeUpdate();
+
+	        // 3. 경기일정의 점수와 상태 UPDATE
+	        String updateSql = "UPDATE match_schedule SET status = '종료' WHERE match_idx = ?";
+	        try (PreparedStatement up = conn.prepareStatement(updateSql)) {
+	            up.setInt(1, dto.getMatch_idx());
+	            up.executeUpdate();
+	        }
+	        
+	        String setSql = "INSERT INTO match_set_result VALUES "
+	                + "(seq_match_set_result.nextval, ?, ?, ?)";
+			  try (PreparedStatement sp = conn.prepareStatement(setSql)) {
+			      for (int i = 0; i < sets.size(); i++) {
+			          sp.setInt(1, dto.getMatch_idx());
+			          sp.setInt(2, i + 1);
+			          sp.setInt(3, sets.get(i));
+			          sp.executeUpdate();
+			      }
+			  }
+
+	        conn.commit();   // 둘 다 성공하면 저장
 	        return result;
 
 	    } catch (Exception e) {
 	        e.printStackTrace();
+	        try { if (conn != null) conn.rollback(); } catch (SQLException ignore) {}
 	        return -1;
 	    } finally {
 	        try {
 	            if (rs != null) rs.close();
 	            if (checkPs != null) checkPs.close();
 	            if (insertPs != null) insertPs.close();
-	            if (ps != null) ps.close();
 	            if (conn != null) conn.close();
 	        } catch (Exception e2) {
 	            e2.printStackTrace();

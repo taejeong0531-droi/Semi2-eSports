@@ -6,6 +6,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -48,13 +50,13 @@ public class ReservationCreateServlet extends HttpServlet {
         try {
             matchId = Integer.parseInt(request.getParameter("matchId"));
         } catch (Exception e) {
-            redirectWithError(request, response, 1, "∞Ê±‚ ¡§∫∏∞° ø√πŸ∏£¡ˆ æ Ω¿¥œ¥Ÿ.");
+            redirectWithError(request, response, 1, "Í≤ΩÍ∏∞ Ï†ïÎ≥¥Í∞Ä Ïò¨Î∞îÎ•¥ÏßÄ ÏïäÏäµÎãàÎã§.");
             return;
         }
 
         String selectedSeatsParam = request.getParameter("selectedSeats");
         if (selectedSeatsParam == null || selectedSeatsParam.trim().isEmpty()) {
-            redirectWithError(request, response, matchId, "øπ∏≈«“ ¡¬ºÆ¿ª º±≈√«ÿ ¡÷ººø‰.");
+            redirectWithError(request, response, matchId, "ÏòàÎß§Ìï† Ï¢åÏÑùÏùÑ ÏÑ†ÌÉùÌï¥ Ï£ºÏÑ∏Ïöî.");
             return;
         }
 
@@ -71,7 +73,7 @@ public class ReservationCreateServlet extends HttpServlet {
                     request,
                     response,
                     matchId,
-                    "¡¬ºÆ¿∫ 1ºÆ ¿ÃªÛ " + MAX_SEATS + "ºÆ ¿Ã«œ∑Œ º±≈√«ÿ ¡÷ººø‰."
+                    "Ï¢åÏÑùÏùÄ 1ÏÑù Ïù¥ÏÉÅ " + MAX_SEATS + "ÏÑù Ïù¥ÌïòÎ°ú ÏÑ†ÌÉùÌï¥ Ï£ºÏÑ∏Ïöî."
             );
             return;
         }
@@ -100,7 +102,7 @@ public class ReservationCreateServlet extends HttpServlet {
                     try (ResultSet rs = pstmt.executeQuery()) {
                         if (!rs.next()) {
                             conn.rollback();
-                            redirectWithError(request, response, matchId, "¡∏¿Á«œ¡ˆ æ ¥¬ ¡¬ºÆ¿‘¥œ¥Ÿ: " + seatCode);
+                            redirectWithError(request, response, matchId, "Ï°¥Ïû¨ÌïòÏßÄ ÏïäÎäî Ï¢åÏÑùÏûÖÎãàÎã§: " + seatCode);
                             return;
                         }
                         seatIdx = rs.getLong("seat_idx");
@@ -110,7 +112,7 @@ public class ReservationCreateServlet extends HttpServlet {
 
                 if (!"Y".equalsIgnoreCase(isUsable)) {
                     conn.rollback();
-                    redirectWithError(request, response, matchId, seatCode + " ¡¬ºÆ¿∫ øπ∏≈«“ ºˆ æ¯¥¬ ¡¬ºÆ¿‘¥œ¥Ÿ.");
+                    redirectWithError(request, response, matchId, seatCode + " Ï¢åÏÑùÏùÄ ÏòàÎß§Ìï† Ïàò ÏóÜÎäî Ï¢åÏÑùÏûÖÎãàÎã§.");
                     return;
                 }
 
@@ -121,7 +123,7 @@ public class ReservationCreateServlet extends HttpServlet {
                         rs.next();
                         if (rs.getInt(1) > 0) {
                             conn.rollback();
-                            redirectWithError(request, response, matchId, seatCode + " ¡¬ºÆ¿∫ ¿ÃπÃ øπ∏≈µ» ¡¬ºÆ¿‘¥œ¥Ÿ.");
+                            redirectWithError(request, response, matchId, seatCode + " Ï¢åÏÑùÏùÄ Ïù¥ÎØ∏ ÏòàÎß§Îêú Ï¢åÏÑùÏûÖÎãàÎã§.");
                             return;
                         }
                     }
@@ -135,12 +137,60 @@ public class ReservationCreateServlet extends HttpServlet {
                 }
             }
 
+            String gameName = "Î¶¨Í∑∏ Ïò§Î∏å Î†àÏ†ÑÎìú";
+            String matchTitle = "Í≤ΩÍ∏∞ #" + matchId;
+
+            String matchSql =
+                    "SELECT ms.GAME_IDX, ms.ROUND_NAME, ms.MATCH_DATE, " +
+                    "       t1.TEAM_NAME AS TEAM1_NAME, t2.TEAM_NAME AS TEAM2_NAME " +
+                    "FROM MATCH_SCHEDULE ms " +
+                    "LEFT JOIN TEAM t1 ON ms.TEAM1_IDX = t1.TEAM_IDX " +
+                    "LEFT JOIN TEAM t2 ON ms.TEAM2_IDX = t2.TEAM_IDX " +
+                    "WHERE ms.MATCH_IDX = ?";
+
+            try (PreparedStatement pstmt = conn.prepareStatement(matchSql)) {
+                pstmt.setInt(1, matchId);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                        int gameIdx = rs.getInt("GAME_IDX");
+                        if (gameIdx == 2) {
+                            gameName = "Î∞úÎ°úÎûÄÌä∏";
+                        } else if (gameIdx == 3) {
+                            gameName = "FC Ïò®ÎùºÏù∏";
+                        } else {
+                            gameName = "Î¶¨Í∑∏ Ïò§Î∏å Î†àÏ†ÑÎìú";
+                        }
+
+                        String roundName = rs.getString("ROUND_NAME");
+                        String team1 = rs.getString("TEAM1_NAME");
+                        String team2 = rs.getString("TEAM2_NAME");
+                        Timestamp matchDate = rs.getTimestamp("MATCH_DATE");
+                        String datePart = (matchDate != null)
+                                ? new SimpleDateFormat("yyyy-MM-dd HH:mm").format(matchDate)
+                                : "";
+
+                        String teamsPart = (team1 != null && team2 != null) ? (team1 + " vs " + team2) : "";
+                        StringBuilder sb = new StringBuilder();
+                        if (roundName != null && !roundName.trim().isEmpty()) sb.append(roundName.trim());
+                        if (!teamsPart.isEmpty()) sb.append(sb.length() > 0 ? " (" + teamsPart + ")" : teamsPart);
+                        if (!datePart.isEmpty()) sb.append(" - ").append(datePart);
+                        if (sb.length() > 0) matchTitle = sb.toString();
+                    }
+                }
+            } catch (Exception matchEx) {
+                matchEx.printStackTrace();
+            }
+
             conn.commit();
-            
+
+            HttpSession session = request.getSession();
+            session.setAttribute("lastGameName", gameName);
+            session.setAttribute("lastMatchTitle", matchTitle);
+
             String seatsParam = URLEncoder.encode(String.join(", ", seatCodes), "UTF-8");
-            String gameNameParam = URLEncoder.encode(request.getParameter("gameName") != null ? request.getParameter("gameName") : "eSports", "UTF-8");
-            String matchTitleParam = URLEncoder.encode(request.getParameter("matchTitle") != null ? request.getParameter("matchTitle") : ("∞Ê±‚ #" + matchId), "UTF-8");
-            
+            String gameNameParam = URLEncoder.encode(gameName, "UTF-8");
+            String matchTitleParam = URLEncoder.encode(matchTitle, "UTF-8");
+
             response.sendRedirect(
                     request.getContextPath()
                     + "/seat/seatSelect_ok.jsp"
@@ -158,7 +208,7 @@ public class ReservationCreateServlet extends HttpServlet {
                 }
             }
             e.printStackTrace();
-            redirectWithError(request, response, matchId, "øπ∏≈ √≥∏Æ ¡ﬂ ø¿∑˘∞° πﬂª˝«ﬂΩ¿¥œ¥Ÿ.");
+            redirectWithError(request, response, matchId, "ÏòàÎß§ Ï≤òÎ¶¨ Ï§ë Ïò§Î•òÍ∞Ä Î∞úÏÉùÌñàÏäµÎãàÎã§.");
         } finally {
             if (conn != null) {
                 try {

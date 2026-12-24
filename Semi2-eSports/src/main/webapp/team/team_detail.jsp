@@ -9,6 +9,8 @@
 <%@ page import = "com.project2.player.PlayerDAO" %>
 <%@ page import = "com.project2.match.MatchDTO" %>
 <%@ page import = "com.project2.match.MatchDAO" %>
+<%@ page import="com.project2.player.PlayerDTO" %>
+<%@ page import="com.project2.player.PlayerDAO" %>
 
 <!DOCTYPE html>
 <html lang="ko">
@@ -323,42 +325,23 @@
     
     </style>
 <%
-  String team_idx_str = request.getParameter("team_idx");
-  String gameIdxStr = request.getParameter("game_idx");
-
   int team_idx = 0;
-  Integer paramGameIdx = null;
-
-  TeamDTO tdto = null;
-  RankingDTO rdto = null;
-
+  String team_idx_str = request.getParameter("team_idx");
   if (team_idx_str != null && !team_idx_str.trim().isEmpty()) {
     try {
       team_idx = Integer.parseInt(team_idx_str.trim());
     } catch (NumberFormatException ignored) {}
   }
 
-  if (gameIdxStr != null && !gameIdxStr.trim().isEmpty()) {
-    try {
-      paramGameIdx = Integer.parseInt(gameIdxStr.trim());
-    } catch (NumberFormatException ignored) {}
-  }
+  TeamDTO tdto = null;
+  RankingDTO rdto = null;
 
   if (team_idx > 0) {
-    TeamDAO tdao = new TeamDAO();
-    tdto = tdao.selectTeamByIdx(team_idx);
+    tdto = new TeamDAO().selectTeamByIdx(team_idx);
 
-    int gameIdx = 1;
-    if (paramGameIdx != null) {
-      gameIdx = paramGameIdx;
-    } else if (tdto != null) {
-      // TeamDTO에 game_idx getter가 있다면 여기서 반영 (예: tdto.getGame_idx())
-    }
-
-    MatchResultDAO rdao = new MatchResultDAO();
-    ArrayList<RankingDTO> rankList = rdao.getRankingByGame(gameIdx);
-    if (rankList != null) {
-      for (RankingDTO r : rankList) {
+    if (tdto != null) {
+      // 팀이 속한 게임의 랭킹에서 우리 팀 찾기
+      for (RankingDTO r : new MatchResultDAO().getRankingByGame(tdto.getGame_idx())) {
         if (r.getTeamIdx() == team_idx) {
           rdto = r;
           break;
@@ -373,6 +356,7 @@
   String teamLogo = (tdto != null && tdto.getTeam_logo() != null && !tdto.getTeam_logo().trim().isEmpty())
       ? tdto.getTeam_logo()
       : request.getContextPath() + "/images/default-team.png";
+  String gameName = (tdto != null && tdto.getGame_idx() == 2) ? "VALORANT" : "League of Legends";
   int teamPoints = (rdto != null) ? rdto.getPoints() : 0;
   int teamRank = (rdto != null) ? rdto.getRank() : 0;
 %>
@@ -426,7 +410,8 @@
       }
     }
   }
-  java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MM.dd");
+  java.text.SimpleDateFormat dateFmt = new java.text.SimpleDateFormat("MM.dd");
+  java.text.SimpleDateFormat timeFmt = new java.text.SimpleDateFormat("HH:mm");
 %>
 
   <!-- 최근 전적 -->
@@ -446,24 +431,7 @@
             최근 <%= recentMatches.size() %>경기 &middot; <%= wCount %>승 <%= lCount %>패
             <% if (dCount > 0) { %> <%= dCount %>무<% } %>
           </span>
-          <div class="form-badges">
-            <%
-              for (MatchDTO m : recentMatches) {
-                String code = "D";
-                String cssClass = "d";
-                if (m.getWinnerTeamIdx() != null) {
-                  if (m.getWinnerTeamIdx().intValue() == team_idx) {
-                    code = "W";
-                    cssClass = "w";
-                  } else {
-                    code = "L";
-                    cssClass = "l";
-                  }
-                }
-            %>
-              <span class="form-badge <%= cssClass %>"><%= code %></span>
-            <% } %>
-          </div>
+          
         </div>
 
         <%
@@ -477,17 +445,10 @@
             int oppScore = isTeam1 ? m.getTeam2Score() : m.getTeam1Score();
 
             String code = "D";
-            String cssClass = "d";
             if (m.getWinnerTeamIdx() != null) {
-              if (m.getWinnerTeamIdx().intValue() == team_idx) {
-                code = "W";
-                cssClass = "w";
-              } else {
-                code = "L";
-                cssClass = "l";
-              }
+              code = (m.getWinnerTeamIdx().intValue() == team_idx) ? "W" : "L";
             }
-            String dateStr = (m.getMatchDate() != null) ? sdf.format(m.getMatchDate()) : "-";
+            String dateStr = (m.getMatchDate() != null) ? dateFmt.format(m.getMatchDate()) : "-";
         %>
           <div class="list-row">
             <div class="row-left">
@@ -496,7 +457,7 @@
             </div>
             <div class="row-right">
               <span class="score-text"><%= myScore %> : <%= oppScore %></span>
-              <span class="form-badge <%= cssClass %>"><%= code %></span>
+              <span class="form-badge <%= code.toLowerCase() %>"><%= code %></span>
             </div>
           </div>
         <% } %>
@@ -505,16 +466,10 @@
   </section>
 
 <%
-  ArrayList<MatchDTO> upcomingMatches = new ArrayList<>();
+  ArrayList<MatchDTO> upcomingMatches = new ArrayList<MatchDTO>();
   if (team_idx > 0) {
-    MatchDAO scheduleDao = new MatchDAO();
-    ArrayList<MatchDTO> fetchedSchedule = scheduleDao.getUpcomingMatchesByTeam(team_idx, 2);
-    if (fetchedSchedule != null) {
-      upcomingMatches = fetchedSchedule;
-    }
+    upcomingMatches = new MatchDAO().getUpcomingMatchesByTeam(team_idx, 2);
   }
-  java.text.SimpleDateFormat schedDateFmt = new java.text.SimpleDateFormat("MM.dd");
-  java.text.SimpleDateFormat schedTimeFmt = new java.text.SimpleDateFormat("HH:mm");
 %>
 
   <!-- 경기 일정 -->
@@ -536,8 +491,8 @@
             if (oppName == null || oppName.trim().isEmpty()) {
               oppName = "상대 팀 미정";
             }
-            String dateStr = (m.getMatchDate() != null) ? schedDateFmt.format(m.getMatchDate()) : "-";
-            String timeStr = (m.getMatchDate() != null) ? schedTimeFmt.format(m.getMatchDate()) + " KST" : "시간 미정";
+            String dateStr = (m.getMatchDate() != null) ? dateFmt.format(m.getMatchDate()) : "-";
+            String timeStr = (m.getMatchDate() != null) ? timeFmt.format(m.getMatchDate()) + " KST" : "시간 미정";
         %>
           <div class="list-row">
             <div class="row-left">
@@ -552,62 +507,29 @@
   </section>
 
   <!-- 선수 명단 -->
+  <% ArrayList<PlayerDTO> players = new PlayerDAO().getPlayersByTeam(team_idx); %>
   <section class="section">
     <div class="section-header">
-      <h2 class="section-title">선수 명단(player테이블에서 불러오기)</h2>
-      <span class="section-sub">ROSTER / 05</span>
+      <h2 class="section-title">선수 명단</h2>
+      <span class="section-sub">ROSTER / <%= players.size() %></span>
     </div>
     <div class="panel">
-      <a href="#" class="list-row roster-row">
-        <div class="row-left">
-          <span class="row-num">01</span>
-          <span class="row-main">BuZz</span>
-        </div>
-        <div class="row-right">
-          <span class="role-pill">DUELIST</span>
-          <span class="chevron">&rsaquo;</span>
-        </div>
-      </a>
-      <a href="#" class="list-row roster-row">
-        <div class="row-left">
-          <span class="row-num">02</span>
-          <span class="row-main">iZu</span>
-        </div>
-        <div class="row-right">
-          <span class="role-pill">INITIATOR</span>
-          <span class="chevron">&rsaquo;</span>
-        </div>
-      </a>
-      <a href="#" class="list-row roster-row">
-        <div class="row-left">
-          <span class="row-num">03</span>
-          <span class="row-main">stax</span>
-        </div>
-        <div class="row-right">
-          <span class="role-pill">INITIATOR</span>
-          <span class="chevron">&rsaquo;</span>
-        </div>
-      </a>
-      <a href="#" class="list-row roster-row">
-        <div class="row-left">
-          <span class="row-num">04</span>
-          <span class="row-main">Meteor</span>
-        </div>
-        <div class="row-right">
-          <span class="role-pill">SENTINEL</span>
-          <span class="chevron">&rsaquo;</span>
-        </div>
-      </a>
-      <a href="#" class="list-row roster-row">
-        <div class="row-left">
-          <span class="row-num">05</span>
-          <span class="row-main">Sylvan</span>
-        </div>
-        <div class="row-right">
-          <span class="role-pill">CONTROLLER</span>
-          <span class="chevron">&rsaquo;</span>
-        </div>
-      </a>
+      <% if (players.isEmpty()) { %>
+        <div class="list-row"><span class="row-main">등록된 선수가 없습니다.</span></div>
+      <% } %>
+      <% for (int i = 0; i < players.size(); i++) {
+           PlayerDTO p = players.get(i); %>
+        <a href="../player/player_infor.jsp?player_idx=<%= p.getPlayer_idx() %>" class="list-row roster-row">
+          <div class="row-left">
+            <span class="row-num"><%= String.format("%02d", i + 1) %></span>
+            <span class="row-main"><%= p.getPlayer_nick() %></span>
+          </div>
+          <div class="row-right">
+            <span class="role-pill"><%= p.getPosition() %></span>
+            <span class="chevron">&rsaquo;</span>
+          </div>
+        </a>
+      <% } %>
     </div>
   </section>
 

@@ -1,5 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.List, java.net.URLEncoder, com.project2.board.BoardDAO, com.project2.board.BoardDTO" %>
+<%@ page import="java.util.*, java.text.SimpleDateFormat, java.net.URLEncoder" %>
+<%@ page import="com.project2.board.BoardDAO, com.project2.board.BoardDTO" %>
+<%@ page import="com.project2.match.MatchDAO, com.project2.match.MatchDTO" %>
 <%
     request.setCharacterEncoding("UTF-8");
     String category = request.getParameter("category");
@@ -26,6 +28,21 @@
     int endRow = currentPage * pageSize;
     List<BoardDTO> list = dao.getBoardList(startRow, endRow, category);
 
+    // 경기 번호 -> 경기 정보 맵 (match-chip 표시용)
+    Map<Integer, MatchDTO> matchMap = new HashMap<Integer, MatchDTO>();
+    try {
+        MatchDAO matDao = new MatchDAO();
+        ArrayList<MatchDTO> matchList = matDao.MatchAllList();
+        if (matchList != null) {
+            for (MatchDTO m : matchList) {
+                matchMap.put(m.getMatchIdx(), m);
+            }
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    SimpleDateFormat matchFmt = new SimpleDateFormat("MM/dd HH:mm");
+
     int startPage = ((currentPage - 1) / pageBlock) * pageBlock + 1;
     int endPage = Math.min(startPage + pageBlock - 1, totalPage);
     String encodedCategory = URLEncoder.encode(category, "UTF-8");
@@ -49,7 +66,6 @@
       <div>
         <div class="hero-kicker">Community Hub · Match &amp; Fan Talk</div>
         <h1 class="hero-title">게시판</h1>
-        <p class="hero-sub">경기 후기, 자유 토론, 공지사항을 확인하세요.</p>
       </div>
       <div class="hero-stat">
         <div class="hero-stat-label">TOTAL POSTS</div>
@@ -100,6 +116,19 @@
                    String catClass = "cat-free";
                    if ("NOTICE".equals(cat)) catClass = "cat-notice";
                    else if ("MATCH".equals(cat)) catClass = "cat-match";
+
+                   String matchLabel = null;
+                   if (dto.getMatchIdx() != null) {
+                     MatchDTO matched = matchMap.get(dto.getMatchIdx());
+                     if (matched != null) {
+                       String dStr = (matched.getMatchDate() != null) ? matchFmt.format(matched.getMatchDate()) : "";
+                       String t1 = (matched.getTeam1Name() != null) ? matched.getTeam1Name() : "";
+                       String t2 = (matched.getTeam2Name() != null) ? matched.getTeam2Name() : "";
+                       matchLabel = (dStr.isEmpty() ? "" : dStr + " ") + t1 + " vs " + t2;
+                     } else {
+                       matchLabel = "경기 #" + dto.getMatchIdx();
+                     }
+                   }
             %>
               <tr>
                 <td><%= dto.getBoardIdx() %></td>
@@ -108,11 +137,11 @@
                   <a class="post-link" href="boardContent.jsp?boardIdx=<%= dto.getBoardIdx() %>&page=<%= currentPage %>&category=<%= encodedCategory %>">
                     <%= dto.getTitle() %>
                   </a>
-                  <% if (dto.getMatchIdx() != null) { %>
-                    <span class="match-chip">경기 #<%= dto.getMatchIdx() %></span>
+                  <% if (matchLabel != null) { %>
+                    <span class="match-chip"><%= matchLabel %></span>
                   <% } %>
                 </td>
-                <td><%= dto.getMemberIdx() %></td>
+                <td><%= dto.getWriterName() != null ? dto.getWriterName() : dto.getMemberIdx() %></td>
                 <td><%= dto.getHitCnt() %></td>
                 <td><%= dto.getLikeCnt() %></td>
                 <td><%= dto.getRegDate() %></td>
