@@ -8,72 +8,95 @@
 <meta charset="UTF-8">
 <title>Semi2 eSports - 회원가입</title>
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/All.css">
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    main.join-main {
+        flex: 1 0 auto;
+        width: calc(100% - 32px);
+        max-width: 1200px;
+        margin: 24px auto;
+        padding: 36px 40px;
+        box-sizing: border-box;
+    }
+    .join-card {
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 28px 32px;
+        background-color: #111622;
+        border: 1px solid #263044;
+        border-radius: 12px;
+        box-sizing: border-box;
+    }
+    .join-card .page-title {
+        margin-top: 0;
+    }
+</style>
 </head>
 <body>
 
-    <header class="common-header">
-        <a href="index.jsp" class="logo">Semi2 eSports</a>
-        <nav class="nav">
-            <a href="index.jsp">홈으로</a>
-            <a href="matchList.jsp">경기일정</a>
-            <a href="bbsList.jsp">공지사항</a>
-        </nav>
-    </header>
+    <jsp:include page="/duoheader.jsp" />
 
-    <main class="container" style="max-width: 520px; min-height: auto;">
-        <h1 class="page-title">회원가입</h1>
+    <main class="container join-main">
+        <div class="join-card">
+            <h1 class="page-title">회원가입</h1>
 
-        <% if (joinError != null) { %>
-            <div class="error-msg mb-20"><%= joinError %></div>
-        <% } %>
+            <% if (joinError != null) { %>
+                <div class="error-msg mb-20"><%= joinError %></div>
+            <% } %>
 
-        <form action="memberJoin_ok.jsp" method="post" onsubmit="return checkForm();" onreset="resetIdCheck();">
-            <div class="form-group">
-                <label for="userId">아이디</label>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" id="userId" name="userId" class="form-control" placeholder="아이디를 입력하세요" oninput="resetIdCheck();" required>
-                    <button type="button" class="btn btn-secondary" style="white-space: nowrap;" onclick="checkDuplicateId();">중복확인</button>
+            <form class="join-form" action="memberJoin_ok.jsp" method="post" onsubmit="return checkForm();" onreset="resetIdCheck();">
+                <div class="form-group">
+                    <label for="userId">아이디</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="userId" name="userId" class="form-control" placeholder="아이디를 입력하세요" oninput="resetIdCheck();" required>
+                        <button type="button" class="btn btn-secondary" style="white-space: nowrap;" onclick="checkDuplicateId();">중복확인</button>
+                    </div>
+                    <div id="idCheckMsg" style="font-size: 13px; margin-top: 6px;"></div>
                 </div>
-                <div id="idCheckMsg" style="font-size: 13px; margin-top: 6px;"></div>
-            </div>
 
-            <div class="form-group">
-                <label for="userPw">비밀번호</label>
-                <input type="password" id="userPw" name="userPw" class="form-control" placeholder="비밀번호를 입력하세요" required>
-            </div>
+                <div class="form-group">
+                    <label for="userPw">비밀번호</label>
+                    <input type="password" id="userPw" name="userPw" class="form-control" placeholder="비밀번호를 입력하세요" required>
+                </div>
 
-            <div class="form-group">
-                <label for="userPwConfirm">비밀번호 확인</label>
-                <input type="password" id="userPwConfirm" name="userPwConfirm" class="form-control" placeholder="비밀번호를 다시 입력하세요" required>
-            </div>
+                <div class="form-group">
+                    <label for="userPwConfirm">비밀번호 확인</label>
+                    <input type="password" id="userPwConfirm" name="userPwConfirm" class="form-control" placeholder="비밀번호를 다시 입력하세요" required>
+                </div>
 
-            <div class="form-group">
-                <label for="userName">닉네임 (이름)</label>
-                <input type="text" id="userName" name="userName" class="form-control" placeholder="사용할 닉네임을 입력하세요" required>
-            </div>
+                <div class="form-group">
+                    <label for="userName">닉네임 (이름)</label>
+                    <input type="text" id="userName" name="userName" class="form-control" placeholder="사용할 닉네임을 입력하세요" required>
+                </div>
 
-            <div class="text-right mt-20">
-                <button type="reset" class="btn btn-secondary">취소</button>
-                <button type="submit" class="btn btn-primary">가입하기</button>
-            </div>
-        </form>
+                <div class="text-right mt-20">
+                    <button type="reset" class="btn btn-secondary">취소</button>
+                    <button type="submit" class="btn btn-primary">가입하기</button>
+                </div>
+            </form>
+        </div>
     </main>
 
-    <footer class="common-footer">
-        &copy; 2026 Semi2 eSports. All rights reserved.
-    </footer>
+    <jsp:include page="/duofooter.jsp" />
 
     <script>
         var isIdChecked = false;
 
-        // 아이디를 수정하거나 초기화 버튼을 누르면 중복확인 상태 해제
         function resetIdCheck() {
             isIdChecked = false;
             var msg = document.getElementById('idCheckMsg');
             msg.innerText = '';
         }
 
-        // 아이디 중복확인 AJAX 요청
         function checkDuplicateId() {
             var userId = document.getElementById('userId').value.trim();
             var msg = document.getElementById('idCheckMsg');
@@ -85,7 +108,7 @@
                 return;
             }
 
-            fetch('<%= request.getContextPath() %>/idCheck.jsp?userId=' + encodeURIComponent(userId))
+            fetch('<%= request.getContextPath() %>/member/idCheck.jsp?userId=' + encodeURIComponent(userId))
                 .then(function(response) {
                     return response.text();
                 })
@@ -112,7 +135,6 @@
                 });
         }
 
-        // 가입 제출 전 검사
         function checkForm() {
             if (!isIdChecked) {
                 alert('아이디 중복확인을 해주세요.');

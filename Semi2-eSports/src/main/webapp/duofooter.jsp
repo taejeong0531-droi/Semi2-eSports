@@ -71,7 +71,7 @@
                 <a href="<%= fCtx %>/index.jsp">홈</a>
                 <a href="<%= fCtx %>/game/MatchSchedule.jsp">경기일정</a>
                 <a href="<%= fCtx %>/ranking/ranking.jsp">랭킹</a>
-                <a href="<%= fCtx %>/seat/seatSelect.jsp">예매하기</a>
+                <a href="<%= fCtx %>/seat/matchSelect.jsp">예매하기</a>
                 <a href="<%= fCtx %>/board/boardList.jsp">커뮤니티</a>
                 <a href="<%= fCtx %>/board/boardList.jsp?category=NOTICE">공지</a>
             </nav>

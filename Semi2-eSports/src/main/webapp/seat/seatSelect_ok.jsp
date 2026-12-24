@@ -1,28 +1,28 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%
+    request.setCharacterEncoding("UTF-8");
     String ctx = request.getContextPath();
 
-    // 세션 또는 파라미터로 전달된 예매 정보 수신
     String gameName = request.getParameter("gameName");
     String matchTitle = request.getParameter("matchTitle");
     String seatList = request.getParameter("seats");
     String memberName = (String) session.getAttribute("nickname");
 
-    if (gameName == null || gameName.trim().isEmpty()) {
-        gameName = "-";
+    String sessionGame = (String) session.getAttribute("lastGameName");
+    if (gameName == null || gameName.trim().isEmpty()
+            || "eSports".equalsIgnoreCase(gameName.trim())
+            || "롤".equals(gameName.trim())) {
+        gameName = (sessionGame != null && !sessionGame.trim().isEmpty()) ? sessionGame : "리그 오브 레전드";
     }
-    if (matchTitle == null || matchTitle.trim().isEmpty()) {
-        matchTitle = "-";
+
+    String sessionMatch = (String) session.getAttribute("lastMatchTitle");
+    if (matchTitle == null || matchTitle.trim().isEmpty() || matchTitle.indexOf('\uFFFD') >= 0) {
+        matchTitle = (sessionMatch != null && !sessionMatch.trim().isEmpty()) ? sessionMatch : "-";
     }
-    if (seatList == null || seatList.trim().isEmpty()) {
-        seatList = "-";
-    }
-    if (memberName == null || memberName.trim().isEmpty()) {
-        memberName = (String) session.getAttribute("memberId");
-    }
-    if (memberName == null || memberName.trim().isEmpty()) {
-        memberName = "회원";
-    }
+
+    if (seatList == null || seatList.trim().isEmpty()) seatList = "-";
+    if (memberName == null || memberName.trim().isEmpty()) memberName = (String) session.getAttribute("memberId");
+    if (memberName == null || memberName.trim().isEmpty()) memberName = "회원";
 %>
 <!DOCTYPE html>
 <html lang="ko">

@@ -100,7 +100,8 @@
     <div class="box">
         <h2>관리 메뉴</h2>
         <a href="/Semi2-eSports/admin/match/Match.jsp" class="menu-btn">대회 / 경기 관리</a>
-        <a href="teamEquipManage.jsp" class="menu-btn">팀관리</a>
+        <a href="/Semi2-eSports/admin/player/PlayerAdd.jsp" class="menu-btn">팀 관리</a>
+        <a href="/Semi2-eSports/admin/ranking/RankingAdd.jsp" class="menu-btn">랭킹 관리</a>
         <a href="/Semi2-eSports/seat/seatManage.jsp" class="menu-btn">좌석 예매 현황 & 수정</a>
         <a href="/Semi2-eSports/admin/board/boardManage.jsp" class="menu-btn">커뮤니티 관리</a>
     </div>

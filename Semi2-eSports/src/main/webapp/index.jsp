@@ -363,18 +363,17 @@
                 <a href="member/myPage.jsp">마이페이지</a>
             <% } %>
             <% if (isAdmin) { %>
-                <a href="<%= request.getContextPath() %>/admin/admin.jsp" class="admin-link">관리자 페이지</a>
+                <a href="<%= ctx %>/admin/admin.jsp" class="admin-link">관리자 페이지</a>
             <% } %>
-            <a href="/Semi2-eSports/seat/matchSelect.jsp">예매확인</a>
-            <a href="board/boardList.jsp">공지사항</a>
+            <a href="<%= request.getContextPath() %>/board/boardList.jsp?category=NOTICE">공지사항</a>
         </div>
 
         <!-- 3. 왼쪽 메뉴 -->
         <div class="ui-box menu-area">
-            <a href="/Semi2-eSports/game/MatchSchedule.jsp">대회 / 경기 일정</a>
-            <a href="/Semi2-eSports/ranking/ranking.jsp">팀 / 순위표</a>
-            <a href="/Semi2-eSports/seat/matchSelect.jsp">관람석 예매</a>
-            <a href="board/boardList.jsp">커뮤니티 게시판</a>
+            <a href="<%= request.getContextPath() %>/game/MatchSchedule.jsp">대회 / 경기 일정</a>
+            <a href="<%= request.getContextPath() %>/ranking/ranking.jsp">팀 / 순위표</a>
+            <a href="<%= request.getContextPath() %>/seat/matchSelect.jsp">관람석 예매</a>
+            <a href="<%= request.getContextPath() %>/board/boardList.jsp">커뮤니티</a>
 
         </div>
 

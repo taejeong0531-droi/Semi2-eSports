@@ -9,6 +9,7 @@ public class CommentDTO {
     private int memberIdx;
     private String content;
     private Date regDate;
+    private String writerName;
 
 	public CommentDTO() {
 
@@ -86,6 +87,12 @@ public class CommentDTO {
 	}
 
 
+	public String getWriterName() {
+	    return writerName;
+	}
 
+	public void setWriterName(String writerName) {
+	    this.writerName = writerName;
+	}
 	
 }

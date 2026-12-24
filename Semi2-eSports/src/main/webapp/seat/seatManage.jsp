@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.*, com.project2.seat.seatDAO, com.project2.match.MatchDTO" %>
+<%@ page import="java.util.*, java.text.SimpleDateFormat, com.project2.seat.seatDAO, com.project2.match.MatchDTO, com.project2.team.TeamDAO, com.project2.team.TeamDTO" %>
 <%
     request.setCharacterEncoding("UTF-8");
     String ctx = request.getContextPath();
@@ -36,6 +37,23 @@
     String err = request.getParameter("err");
 
     String[] rows = {"A","B","C","D","E"," ","F","G","H","I","J","K","L","M"};
+    
+    Map<Integer, String> teamNameMap = new HashMap<>();
+    SimpleDateFormat matchFmt = new SimpleDateFormat("MM/dd HH:mm");
+    if (isGameSelected) {
+        seatDAO dao = new seatDAO();
+        matchList = dao.getMatchesByGame(Integer.parseInt(game_idx));
+
+        TeamDAO teamDao = new TeamDAO();
+        ArrayList<TeamDTO> teamList = teamDao.TeamNameList();
+        if (teamList != null) {
+            for (TeamDTO td : teamList) {
+                if (td.getTeam_name() != null) {
+                    teamNameMap.put(td.getTeam_idx(), td.getTeam_name().trim());
+                }
+            }
+        }
+    }
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -52,15 +70,83 @@
         background: #070a0f;
         color: #e6edf7;
     }
-<<<<<<< HEAD
-=======
     .container {
         width: calc(100% - 32px);
         max-width: 1200px;
         margin: 16px auto 0;
     }
->>>>>>> 4233db4c94e7d51d07e28a2bc3979168665425af
-    .top-header {
+
+    /* 관리자 페이지 스타일 헤더 & 관리 메뉴 */
+    .admin-header-box {
+        background-color: #161a24;
+        border: 1px solid #c8aa6e;
+        padding: 15px 20px;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+    .admin-header-box h1 {
+        margin: 0 0 8px 0;
+        font-size: 22px;
+        color: #f0e6d2;
+    }
+    .admin-badge {
+        background-color: #e2012d;
+        color: #ffffff;
+        font-size: 12px;
+        padding: 2px 6px;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+    .admin-header-links {
+        display: inline-flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .admin-home-link {
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    .admin-home-link:hover {
+        color: #c8aa6e;
+    }
+    .admin-nav-box {
+        background-color: #161a24;
+        border: 1px solid #333333;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+    }
+    .admin-nav-title {
+        margin: 0 0 12px 0;
+        font-size: 16px;
+        color: #c8aa6e;
+    }
+    .admin-menu-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+    .admin-menu-btn {
+        display: inline-block;
+        padding: 10px 16px;
+        background-color: #232a3a;
+        border: 1px solid #555555;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    .admin-menu-btn:hover {
+        background-color: #2e374d;
+        border-color: #c8aa6e;
+    }
+    .admin-menu-btn.is-active {
+        background-color: #2e374d;
+        border-color: #c8aa6e;
+    }
+
+    .filter-bar {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -68,16 +154,9 @@
         gap: 12px;
         background: #101726;
         border: 1px solid #2b3a55;
-        padding: 18px 24px;
+        padding: 14px 20px;
         border-radius: 12px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         margin-bottom: 16px;
-    }
-    .top-header h1 {
-        margin: 0;
-        font-size: 21px;
-        font-weight: 800;
-        color: #ffffff;
     }
     .controls {
         display: flex;
@@ -279,56 +358,33 @@
 </style>
 </head>
 <body>
-<<<<<<< HEAD
-
-=======
-<jsp:include page="/duoheader.jsp" />
 
 <div class="container">
->>>>>>> 4233db4c94e7d51d07e28a2bc3979168665425af
+    <div class="admin-header-box">
+        <h1><span class="admin-badge">ADMIN</span>Semi2 eSports 관리자 페이지</h1>
+        <div class="admin-header-links">
+            <a href="<%= ctx %>/index.jsp" class="admin-home-link">[ 메인 화면으로 돌아가기 ]</a>
+            <a href="<%= ctx %>/admin/admin.jsp" class="admin-home-link">[ 관리자 페이지로 돌아가기 ]</a>
+        </div>
+    </div>
 
-    <div class="top-header">
-        <h1>좌석 상태 및 예약 관리</h1>
+    <div class="admin-nav-box">
+        <h2 class="admin-nav-title">관리 메뉴</h2>
+        <div class="admin-menu-list">
+            <a href="<%= ctx %>/admin/match/Match.jsp" class="admin-menu-btn">대회 / 경기 관리</a>
+            <a href="<%= ctx %>/admin/player/PlayerAdd.jsp" class="admin-menu-btn">팀 관리</a>
+            <a href="<%= ctx %>/admin/ranking/RankingAdd.jsp" class="admin-menu-btn">랭킹 관리</a>
+            <a href="<%= ctx %>/seat/seatManage.jsp" class="admin-menu-btn is-active">좌석 예매 현황 &amp; 수정</a>
+            <a href="<%= ctx %>/admin/board/boardManage.jsp" class="admin-menu-btn">커뮤니티 관리</a>
+        </div>
+    </div>
+
+    <div class="filter-bar">
         <div class="controls">
-<<<<<<< HEAD
-            <form method="get" action="<%= request.getContextPath() %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
-            <select id="game" name="game" onchange="this.form.submit()">
-            <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
-            <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
-            <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
-      	  	</select>
-      	  	</form>
-<!-- 2. 경기 일정 선택 폼 (DB 조회 결과 동적 출력 + 선택 즉시 조회) -->
-<div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
-    <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0;">
-        <input type="hidden" name="game" value=
-        "<%= request.getParameter("game") != null && !"null".equals(request.getParameter("game")) ? request.getParameter("game") : "" %>">
-        <select id="matchId" name="matchId" onchange="this.form.submit()" required>
-            <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
-            <%
-                if (matchList != null && !matchList.isEmpty()) {
-                    for (MatchDTO m : matchList) {
-                        String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
-                        String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
-                        boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
-            %>
-                        <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
-            <%
-                    }
-                } else if (isGameSelected) {
-            %>
-                    <option value="" disabled selected>등록된 경기 일정이 없습니다</option>
-            <%
-                }
-            %>
-        </select>
-    </form>
-</div>
-       
             <form method="get" action="<%= ctx %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
                 <select id="game" name="game" onchange="this.form.submit()">
-                    <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
-                    <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
+                    <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택 --</option>
+                    <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>리그 오브 레전드</option>
                     <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
                 </select>
             </form>
@@ -341,8 +397,14 @@
                         <%
                             if (matchList != null && !matchList.isEmpty()) {
                                 for (MatchDTO m : matchList) {
-                                    String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
-                                    String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
+                                    String t1Name = (m.getTeam1Name() != null && !m.getTeam1Name().isBlank())
+                                            ? m.getTeam1Name().trim()
+                                            : teamNameMap.getOrDefault(m.getTeam1Idx(), "팀#" + m.getTeam1Idx());
+                                    String t2Name = (m.getTeam2Name() != null && !m.getTeam2Name().isBlank())
+                                            ? m.getTeam2Name().trim()
+                                            : teamNameMap.getOrDefault(m.getTeam2Idx(), "팀#" + m.getTeam2Idx());
+                                    String dateText = (m.getMatchDate() != null) ? matchFmt.format(m.getMatchDate()) : "";
+                                    String label = m.getRoundName() + " (" + t1Name + " vs " + t2Name + " / " + dateText + ")";
                                     boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
                         %>
                                     <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
@@ -357,7 +419,10 @@
                     </select>
                 </form>
             </div>
-            <a href="<%= ctx %>/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
+        </div>
+
+        <div class="controls">
+            <a href="<%= ctx %>/seat/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
         </div>
     </div>
 

@@ -116,7 +116,7 @@
                 <a href="<%= ctx %>/ranking/ranking.jsp">랭킹</a>
                 <a href="#">리그</a>
                 <a href="#">팀/선수</a>
-                <a href="<%= ctx %>/seat/seatSelect.jsp">예매하기</a>
+                <a href="<%= ctx %>/seat/matchSelect.jsp">예매하기</a>
                 <a href="<%= ctx %>/board/boardList.jsp">커뮤니티</a>
             </nav>
         </div>
@@ -129,7 +129,7 @@
                 </span>
                 <a href="<%= ctx %>/member/myPage.jsp">마이페이지</a>
                 <% if (headerIsAdmin) { %>
-                    <a href="<%= ctx %>/admin/matches/admin.jsp">관리자</a>
+                    <a href="<%= ctx %>/admin/admin.jsp">관리자</a>
                 <% } %>
                 <a href="<%= ctx %>/member/logout.jsp">로그아웃</a>
             <% } else { %>
