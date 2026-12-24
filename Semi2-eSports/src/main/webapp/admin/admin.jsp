@@ -1,4 +1,22 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.util.List, java.util.Map" %>
+<%@ page import="com.project2.member.memberDAO" %>
+<%
+    String ctx = request.getContextPath();
+    String memberId = (String) session.getAttribute("memberId");
+    if (memberId == null) {
+        memberId = (String) session.getAttribute("userId");
+    }
+    String role = (String) session.getAttribute("role");
+
+    if (memberId == null || !"ADMIN".equalsIgnoreCase(role)) {
+        response.sendRedirect(ctx + "/index.jsp");
+        return;
+    }
+
+    memberDAO memberDao = new memberDAO();
+    List memberList = memberDao.getAllMembers();
+%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -94,38 +112,59 @@
 
     <div class="header">
         <h1><span class="badge">ADMIN</span>Semi2 eSports 관리자 페이지</h1>
-       <a href="<%= request.getContextPath() %>/index.jsp">[ 메인 화면으로 돌아가기 ]</a>
+        <a href="<%= ctx %>/index.jsp">[ 메인 화면으로 돌아가기 ]</a>
     </div>
 
     <div class="box">
         <h2>관리 메뉴</h2>
-        <a href="/Semi2-eSports/admin/match/Match.jsp" class="menu-btn">대회 / 경기 관리</a>
+        <a href="<%= ctx %>/member/memberManage.jsp" class="menu-btn">회원 관리 (추가/수정/삭제)</a>
+        <a href="<%= ctx %>/admin/match/Match.jsp" class="menu-btn">대회 / 경기 관리</a>
         <a href="teamEquipManage.jsp" class="menu-btn">팀관리</a>
-        <a href="/Semi2-eSports/seat/seatManage.jsp" class="menu-btn">좌석 예매 현황 & 수정</a>
-        <a href="/Semi2-eSports/admin/board/boardManage.jsp" class="menu-btn">커뮤니티 관리</a>
+        <a href="<%= ctx %>/seat/seatManage.jsp" class="menu-btn">좌석 예매 현황 & 수정</a>
+        <a href="<%= ctx %>/admin/board/boardManage.jsp" class="menu-btn">커뮤니티 관리</a>
     </div>
 
     <div class="box">
-        <h2>회원 목록 (임시 데이터)</h2>
+        <h2>회원 목록 (총 <%= memberList != null ? memberList.size() : 0 %>명)</h2>
         <table>
             <tr>
+                <th>번호</th>
                 <th>아이디</th>
                 <th>이름</th>
                 <th>닉네임</th>
                 <th>권한</th>
             </tr>
+            <%
+                if (memberList == null || memberList.isEmpty()) {
+            %>
             <tr>
-                <td>admin</td>
-                <td>관리자</td>
-                <td>운영자</td>
-                <td>ADMIN</td>
+                <td colspan="5">가입된 회원이 없습니다.</td>
             </tr>
+            <%
+                } else {
+                    for (int i = 0; i < memberList.size(); i++) {
+                        Object rowObj = memberList.get(i);
+                        if (!(rowObj instanceof Map)) continue;
+                        @SuppressWarnings("unchecked")
+                        Map<String, Object> m = (Map<String, Object>) rowObj;
+
+                        Object userId = m.get("USER_ID");
+                        Object userName = m.get("USER_NAME");
+                        Object nickname = m.get("NICKNAME");
+                        if (nickname == null) nickname = userName;
+                        Object userRole = m.get("ROLE");
+            %>
             <tr>
-                <td>user1</td>
-                <td>홍길동</td>
-                <td>유저1</td>
-                <td>USER</td>
+                <td><%= m.get("MEMBER_IDX") %></td>
+                <td><%= userId != null ? userId : "-" %></td>
+                <td><%= userName != null ? userName : "-" %></td>
+                <td><%= nickname != null ? nickname : "-" %></td>
+                <td><%= userRole != null ? userRole : "USER" %></td>
             </tr>
+            <%
+                    }
+                }
+            %>
         </table>
     </div>
 

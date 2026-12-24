@@ -380,7 +380,7 @@
 
         <!-- 4. 오른쪽 배너 (3초마다 자동 변경) -->
         <div class="ui-box banner-area">
-            <img id="slideImg" src="<%= request.getContextPath() %>/img/banner/banner1.jpg" alt="일정 배너">
+            <img id="slideImg" src="<%= request.getContextPath() %>/img/banner/ba.jpg" alt="일정 배너">
             <div class="banner-label" id="slideText">2026 스프링 결승전 안내</div>
         </div>
     </div>
@@ -388,10 +388,11 @@
     <script>
         var ctx = '<%= ctx %>';
         var banners = [
-            { img: ctx + '/img/banner/banner1.jpg', text: '2026 스프링 결승전 안내' },
-            { img: ctx + '/img/banner/banner2.jpg', text: '4강 1경기 (T1 vs GEN)' },
-            { img: ctx + '/img/banner/banner3.jpg', text: '4강 2경기 (HLE vs DK)' },
-            { img: ctx + '/img/banner/banner4.jpg', text: 'T1 월드 챔피언십 우승 기념' }
+            { img: ctx + '/img/banner/2025.jpg', text: '2025 롤드컵 우승' },
+            { img: ctx + '/img/banner/2024.jpg', text: '2024 롤드컵 우승' },
+            { img: ctx + '/img/banner/images.jpg', text: 'T1 월드 챔피언십 우승 기념 스킨' },
+            { img: ctx + '/img/banner/2023.jpg', text: '2023 롤드컵 우승 ' },
+            { img: ctx + '/img/banner/2022.jpg', text: '2022 롤드컵 우승 ' }
         ];
         var idx = 0;
 

@@ -4,11 +4,26 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import com.project2.db.Project2DB;
 
 public class memberDAO {
+
+    private String getOptionalColumn(ResultSet rs, String... candidates) {
+        for (String col : candidates) {
+            try {
+                String val = rs.getString(col);
+                if (val != null) {
+                    return val;
+                }
+            } catch (SQLException ignored) {
+            }
+        }
+        return null;
+    }
+
     // 로그인 처리 메서드 (성공 시 MemberDTO 반환, 실패 시 null 반환)
     public memberDTO login(String inputId, String inputPw) throws Exception {
         memberDTO dto = null;
@@ -41,7 +56,7 @@ public class memberDAO {
         return dto;
     }
 
-    // 회원가입 처리 메서드 (성공 시 1 반환)
+    // 회원가입 처리 메서드 (성공 시 1 반환, USER 권한 고정)
     public int join(memberDTO dto) throws Exception {
         Connection conn = null;
         PreparedStatement pstmt = null;
@@ -207,6 +222,53 @@ public class memberDAO {
         }
     }
 
+    // 관리자용 회원 수정 (아이디, 이름, 선택적 새 비밀번호만 수정 / ROLE은 미변경)
+    public boolean updateMemberByAdmin(int memberIdx, String userId, String userName, String newPw) {
+        String trimmedId = (userId != null) ? userId.trim() : "";
+        String trimmedName = (userName != null) ? userName.trim() : "";
+        boolean changePw = (newPw != null && !newPw.trim().isEmpty());
+
+        if (trimmedId.isEmpty() || trimmedName.isEmpty()) {
+            return false;
+        }
+
+        String sql = changePw
+                ? "UPDATE MEMBER SET USER_ID = ?, USER_NAME = ?, USER_PW = ? WHERE MEMBER_IDX = ?"
+                : "UPDATE MEMBER SET USER_ID = ?, USER_NAME = ? WHERE MEMBER_IDX = ?";
+
+        try (Connection conn = Project2DB.getConn();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, trimmedId);
+            pstmt.setString(2, trimmedName);
+            if (changePw) {
+                pstmt.setString(3, newPw.trim());
+                pstmt.setInt(4, memberIdx);
+            } else {
+                pstmt.setInt(3, memberIdx);
+            }
+            return pstmt.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // 관리자용 회원 삭제
+    public boolean deleteMemberByIdx(int memberIdx) {
+        String sql = "DELETE FROM MEMBER WHERE MEMBER_IDX = ?";
+
+        try (Connection conn = Project2DB.getConn();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, memberIdx);
+            return pstmt.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     // 마이페이지용: 로그인 아이디(member_id)로 좌석 예매 내역 조회
     @SuppressWarnings("rawtypes")
     public List getMyReservations(String member_id) throws Exception {
@@ -252,6 +314,82 @@ public class memberDAO {
                     row.put("STATUS", "예매완료");
                     list.add(row);
                 }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // 마이페이지용: 로그인 아이디(member_id) -> MEMBER_IDX 변환 후 게시글 조회
+    @SuppressWarnings("rawtypes")
+    public List getMyPosts(String member_id) {
+        if (member_id == null || member_id.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        try {
+            Integer memberIdx = getMemberIdxByUserId(member_id.trim());
+            if (memberIdx == null || memberIdx.intValue() <= 0) {
+                return Collections.emptyList();
+            }
+            return getMyPostsByIdx(memberIdx.intValue());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
+    // 마이페이지용: MEMBER_IDX로 내가 작성한 게시글 조회
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public List getMyPostsByIdx(int memberIdx) {
+        List list = new ArrayList();
+        String sql =
+            "SELECT b.board_idx, b.title, b.reg_date, b.read_count " +
+            "FROM board b " +
+            "WHERE b.member_idx = ? " +
+            "ORDER BY b.board_idx DESC";
+
+        try (Connection conn = Project2DB.getConn();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, memberIdx);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map row = new HashMap();
+                    row.put("BOARD_IDX", rs.getInt("board_idx"));
+                    row.put("TITLE", rs.getString("title"));
+                    row.put("REG_DATE", rs.getTimestamp("reg_date"));
+                    row.put("READ_COUNT", rs.getInt("read_count"));
+                    list.add(row);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // 관리자용: 전체 회원 조회 (비밀번호 포함)
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public List getAllMembers() {
+        List list = new ArrayList();
+        String sql = "SELECT * FROM MEMBER ORDER BY MEMBER_IDX DESC";
+
+        try (Connection conn = Project2DB.getConn();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+                Map row = new LinkedHashMap();
+                row.put("MEMBER_IDX", rs.getInt("MEMBER_IDX"));
+                row.put("USER_ID", getOptionalColumn(rs, "USER_ID", "MEMBER_ID", "ID"));
+                row.put("USER_PW", getOptionalColumn(rs, "USER_PW", "PASSWORD", "PWD", "PW"));
+                row.put("USER_NAME", getOptionalColumn(rs, "USER_NAME", "NAME"));
+                row.put("NICKNAME", getOptionalColumn(rs, "NICKNAME"));
+                row.put("ROLE", getOptionalColumn(rs, "ROLE"));
+                row.put("REG_DATE", rs.getTimestamp("REG_DATE"));
+                list.add(row);
             }
         } catch (Exception e) {
             e.printStackTrace();
