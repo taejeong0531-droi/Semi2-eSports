@@ -47,15 +47,16 @@
       </select>
     </div>
 
-    <div class="form-row">
-      <label for="team1Score">1팀 점수</label>
-      <input id="team1Score" type="number" name="team1_score" min="0" value="0" required>
-    </div>
-
-    <div class="form-row">
-      <label for="team2Score">2팀 점수</label>
-      <input id="team2Score" type="number" name="team2_score" min="0" value="0" required>
-    </div>
+    <% for (int i = 1; i <= 5; i++) { %>
+		<div class="form-row">
+		  <label><%= i %>세트 승자</label>
+		  <select name="set_winner">
+		    <option value="">-- 안 함 --</option>
+		    <option value="1">1팀(왼쪽)</option>
+		    <option value="2">2팀(오른쪽)</option>
+		  </select>
+		</div>
+		<% } %>
 
     <div class="form-row">
       <label for="winnerSelect">승리 팀</label>
@@ -63,12 +64,7 @@
         <option value="">-- 경기를 먼저 선택하세요 --</option>
       </select>
     </div>
-
-    <div class="form-row">
-      <label for="setWinners">세트별 승자 (선택)</label>
-      <input id="setWinners" type="text" name="set_winners" placeholder="예: 1,2,1,2,1 (팀 idx 콤마 구분)">
-    </div>
-
+    
     <button type="submit">결과 등록</button>
   </form>
 
