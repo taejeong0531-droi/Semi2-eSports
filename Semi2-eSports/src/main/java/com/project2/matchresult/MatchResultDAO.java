@@ -199,4 +199,44 @@ public class MatchResultDAO {
 
 	    return list;
 	}
+	
+	// 팀 스코어 조회
+	public MatchResultDTO GetMatchResult(int matchIdx) {
+		String sql =
+			"SELECT m.result_idx, m.match_idx, m.team1_score, m.team2_score, m.winner_team_idx " +
+			"FROM MATCH_RESULT m " +
+			"WHERE m.match_idx = ?";
+
+		MatchResultDTO dto = null;
+
+		try (Connection conn = com.project2.db.Project2DB.getConn();
+		     PreparedStatement ps = conn.prepareStatement(sql)) {
+
+			ps.setInt(1, matchIdx);
+
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					dto = new MatchResultDTO();
+					dto.setResult_idx(rs.getInt("result_idx"));
+					dto.setMatch_idx(rs.getInt("match_idx"));
+					dto.setTeam1_score(rs.getInt("team1_score"));
+					dto.setTeam2_score(rs.getInt("team2_score"));
+					dto.setWinner_team_idx(rs.getInt("winner_team_idx"));
+				} else {
+					dto = new MatchResultDTO();
+					dto.setMatch_idx(matchIdx);
+					dto.setTeam1_score(0);
+					dto.setTeam2_score(0);
+				}
+
+			}
+			return dto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+	}
+
+	
+	
 }

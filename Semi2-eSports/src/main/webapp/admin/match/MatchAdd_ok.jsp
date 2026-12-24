@@ -5,6 +5,8 @@
 <%
 request.setCharacterEncoding("UTF-8");
 
+String returnUrl = request.getContextPath() + "/admin/match/Match.jsp";
+
 String gameIdxStr  = request.getParameter("gameIdx");
 String venueIdxStr = request.getParameter("venueIdx");
 String team1IdxStr = request.getParameter("team1Idx");
@@ -18,41 +20,63 @@ if (dateStr == null || dateStr.trim().isEmpty()) {
 %>
 <script>
 	alert("경기 날짜를 선택해 주세요.");
-	location.href = "/Semi2-eSports/admin/matches/MatchAdd.jsp";
+	location.href = "<%= returnUrl %>";
 </script>
 <%
 	return;
 }
 
-int gameIdx  = Integer.parseInt(gameIdxStr);
-int venueIdx = Integer.parseInt(venueIdxStr);
-int team1Idx = Integer.parseInt(team1IdxStr);
-int team2Idx = Integer.parseInt(team2IdxStr);
-int bestOf   = Integer.parseInt(bestOfStr);
+int gameIdx = 0, venueIdx = 0, team1Idx = 0, team2Idx = 0, bestOf = 3;
+try {
+	gameIdx  = Integer.parseInt(gameIdxStr.trim());
+	venueIdx = Integer.parseInt(venueIdxStr.trim());
+	team1Idx = Integer.parseInt(team1IdxStr.trim());
+	team2Idx = Integer.parseInt(team2IdxStr.trim());
+	bestOf   = (bestOfStr == null || bestOfStr.trim().isEmpty()) ? 3 : Integer.parseInt(bestOfStr.trim());
+} catch (Exception e) {
+%>
+<script>
+	alert("입력값 형식이 올바르지 않습니다.");
+	location.href = "<%= returnUrl %>";
+</script>
+<%
+	return;
+}
 
 if (team1Idx <= 0 || team2Idx <= 0) {
 %>
 <script>
-	alert("1팀과 2팀을 올바르게 선택해 주세요. (team1=" + <%= team1Idx %> + ", team2=" + <%= team2Idx %> + ")");
-	location.href = "/Semi2-eSports/admin/matches/MatchAdd.jsp";
+	alert("1팀과 2팀을 올바르게 선택해 주세요. (team1=<%= team1Idx %>, team2=<%= team2Idx %>)");
+	location.href = "<%= returnUrl %>";
 </script>
 <%
 	return;
 }
 
-dateStr = dateStr.trim();
-timeStr = (timeStr == null || timeStr.trim().isEmpty()) ? "00:00:00" : timeStr.trim();
-if (timeStr.length() == 5) {
-	timeStr = timeStr + ":00";
+Timestamp matchDate = null;
+try {
+	String cleanDate = dateStr.trim();
+	String cleanTime = (timeStr == null || timeStr.trim().isEmpty()) ? "00:00:00" : timeStr.trim();
+	if (cleanTime.length() == 5) {
+		cleanTime = cleanTime + ":00";
+	}
+	matchDate = Timestamp.valueOf(cleanDate + " " + cleanTime);
+} catch (Exception e) {
+%>
+<script>
+	alert("경기 일자/시간 형식이 올바르지 않습니다.");
+	location.href = "<%= returnUrl %>";
+</script>
+<%
+	return;
 }
-Timestamp matchDate = Timestamp.valueOf(dateStr + " " + timeStr);
 
 MatchDTO matdto = new MatchDTO();
 matdto.setGameIdx(gameIdx);
 matdto.setVenueIdx(venueIdx);
 matdto.setTeam1Idx(team1Idx);
 matdto.setTeam2Idx(team2Idx);
-matdto.setRoundName(roundName);
+matdto.setRoundName(roundName != null ? roundName.trim() : "");
 matdto.setBestOf(bestOf);
 matdto.setMatchDate(matchDate);
 
@@ -62,6 +86,6 @@ int count = matdao.MatchAdd(matdto);
 String msg = (count > 0) ? "Match가 정상적으로 추가되었습니다." : "Match 추가를 실패하였습니다.";
 %>
 <script>
-	alert('<%= msg %>');
-	location.href = "/Semi2-eSports/admin/match/Match.jsp";
+	alert("<%= msg %>");
+	location.href = "<%= returnUrl %>";
 </script>

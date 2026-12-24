@@ -538,8 +538,6 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 	</div>
 </section>
 
-
-
 <!-- 캘린더 라인 -->
 <section class="cal">
 	<div>
@@ -620,6 +618,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 		<%
 			boolean isLiveSummary = (liveMatch != null);
 			MatchDTO summaryMatch = isLiveSummary ? liveMatch : nextMatchAfterNow;
+			MatchResultDTO liveResultDto = isLiveSummary ? dao.GetMatchResult(summaryMatch.getMatchIdx()) : null;
 		%>
 		<article class="live-card">
 			<div class="live-header">
@@ -665,10 +664,13 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 						<span><%= lt1 %></span>
 					</div>
 					<div class="score">
-						<% if (isLiveSummary) { %>
-							<span><%= summaryMatch.getTeam1Score() %></span>
+						<% if (isLiveSummary) {
+							int liveS1 = (liveResultDto != null) ? liveResultDto.getTeam1_score() : 0;
+							int liveS2 = (liveResultDto != null) ? liveResultDto.getTeam2_score() : 0;
+						%>
+							<span><%= liveS1 %></span>
 							<span>vs</span>
-							<span><%= summaryMatch.getTeam2Score() %></span>
+							<span><%= liveS2 %></span>
 						<% } else { %>
 							<span>vs</span>
 						<% } %>
@@ -701,7 +703,6 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 			<% } %>
 		</article>
 
-
 		<!-- 본문 경기 목록 (tab=date / tab=all) -->
 		<section class="schedule-block">
 			<div class="card-head">
@@ -724,6 +725,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 				<div class="date-group-title"><%= dateTitle %></div>
 				<% for (int i = 0; i < dayMatches.size(); i++) {
 					MatchDTO m = dayMatches.get(i);
+
 					TeamDTO t1Dto = teamByIdxMap.get(m.getTeam1Idx());
 					TeamDTO t2Dto = teamByIdxMap.get(m.getTeam2Idx());
 					if (t1Dto == null && m.getTeam1Idx() > 0) {
@@ -751,6 +753,13 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 					String st = (m.getStatus() != null) ? m.getStatus().trim() : "";
 					String venue = (m.getVenueName() != null) ? m.getVenueName() : "-";
 					boolean isDone = "종료".equals(st) || "COMPLETED".equalsIgnoreCase(st);
+					boolean isLive = "진행중".equals(st) || "진행 중".equals(st) || "LIVE".equalsIgnoreCase(st);
+					boolean showScore = isDone || isLive;
+
+					MatchResultDTO matresultdto = null;
+					if (showScore) {
+						matresultdto = dao.GetMatchResult(m.getMatchIdx());
+					}
 				%>
 				<div class="match-box">
 					<div class="match-time">
@@ -758,7 +767,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 					</div>
 					<div class="match-content">
 						<div class="match-row-top">
-							<% if (isDone) { %>
+							<% if (showScore) { %>
 							<div class="match-teams-done">
 								<div class="team-side home">
 									<% if (!logo1.isEmpty()) { %>
@@ -766,7 +775,13 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 									<% } %>
 									<strong><%= t1 %></strong>
 								</div>
-								<div class="match-score-center"><%= m.getTeam1Score() %> : <%= m.getTeam2Score() %></div>
+								<div class="match-score-center">
+									<% if (matresultdto != null) { %>
+										<%= matresultdto.getTeam1_score() %> : <%= matresultdto.getTeam2_score() %>
+									<% } else { %>
+										0 : 0
+									<% } %>
+								</div>
 								<div class="team-side away">
 									<strong><%= t2 %></strong>
 									<% if (!logo2.isEmpty()) { %>
@@ -775,7 +790,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 								</div>
 							</div>
 							<div class="match-right-meta">
-								<span class="match-status">종료</span>
+								<span class="match-status"><%= isDone ? "종료" : st %></span>
 							</div>
 							<% } else { %>
 							<div class="match-teams-inline">
@@ -857,6 +872,13 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 						String st = (m.getStatus() != null) ? m.getStatus().trim() : "";
 						String venue = (m.getVenueName() != null) ? m.getVenueName() : "-";
 						boolean isDone = "종료".equals(st) || "COMPLETED".equalsIgnoreCase(st);
+						boolean isLive = "진행중".equals(st) || "진행 중".equals(st) || "LIVE".equalsIgnoreCase(st);
+						boolean showScore = isDone || isLive;
+
+						MatchResultDTO matresultdto = null;
+						if (showScore) {
+							matresultdto = dao.GetMatchResult(m.getMatchIdx());
+						}
 			%>
 			<div class="match-box">
 				<div class="match-time">
@@ -864,7 +886,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 				</div>
 				<div class="match-content">
 					<div class="match-row-top">
-						<% if (isDone) { %>
+						<% if (showScore) { %>
 						<div class="match-teams-done">
 							<div class="team-side home">
 								<% if (!logo1.isEmpty()) { %>
@@ -872,7 +894,13 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 								<% } %>
 								<strong><%= t1 %></strong>
 							</div>
-							<div class="match-score-center"><%= m.getTeam1Score() %> : <%= m.getTeam2Score() %></div>
+							<div class="match-score-center">
+								<% if (matresultdto != null) { %>
+									<%= matresultdto.getTeam1_score() %> : <%= matresultdto.getTeam2_score() %>
+								<% } else { %>
+									0 : 0
+								<% } %>
+							</div>
 							<div class="team-side away">
 								<strong><%= t2 %></strong>
 								<% if (!logo2.isEmpty()) { %>
@@ -881,7 +909,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 							</div>
 						</div>
 						<div class="match-right-meta">
-							<span class="match-status">종료</span>
+							<span class="match-status"><%= isDone ? "종료" : st %></span>
 						</div>
 						<% } else { %>
 						<div class="match-teams-inline">
@@ -933,6 +961,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 		</section>
 	</div>
 </section>
+
 <!-- 월간 달력 모달 -->
 <div class="modal-backdrop <%= "cal".equals(modalParam) ? "open" : "" %>" id="calModal">
 	<div class="modal-card">
