@@ -52,14 +52,11 @@
         background: #070a0f;
         color: #e6edf7;
     }
-<<<<<<< HEAD
-=======
     .container {
         width: calc(100% - 32px);
         max-width: 1200px;
         margin: 16px auto 0;
     }
->>>>>>> 4233db4c94e7d51d07e28a2bc3979168665425af
     .top-header {
         display: flex;
         justify-content: space-between;
@@ -279,84 +276,45 @@
 </style>
 </head>
 <body>
-<<<<<<< HEAD
-
-=======
 <jsp:include page="/duoheader.jsp" />
 
 <div class="container">
->>>>>>> 4233db4c94e7d51d07e28a2bc3979168665425af
-
     <div class="top-header">
         <h1>좌석 상태 및 예약 관리</h1>
         <div class="controls">
-<<<<<<< HEAD
-            <form method="get" action="<%= request.getContextPath() %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
-            <select id="game" name="game" onchange="this.form.submit()">
-            <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
-            <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
-            <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
-      	  	</select>
-      	  	</form>
-<!-- 2. 경기 일정 선택 폼 (DB 조회 결과 동적 출력 + 선택 즉시 조회) -->
-<div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
-    <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0;">
-        <input type="hidden" name="game" value=
-        "<%= request.getParameter("game") != null && !"null".equals(request.getParameter("game")) ? request.getParameter("game") : "" %>">
-        <select id="matchId" name="matchId" onchange="this.form.submit()" required>
-            <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
-            <%
-                if (matchList != null && !matchList.isEmpty()) {
-                    for (MatchDTO m : matchList) {
-                        String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
-                        String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
-                        boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
-            %>
-                        <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
-            <%
-                    }
-                } else if (isGameSelected) {
-            %>
-                    <option value="" disabled selected>등록된 경기 일정이 없습니다</option>
-            <%
-                }
-            %>
-        </select>
-    </form>
-</div>
-       
             <form method="get" action="<%= ctx %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
-                <select id="game" name="game" onchange="this.form.submit()">
-                    <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
-                    <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
-                    <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
-                </select>
-            </form>
-
-            <div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
-                <form method="get" action="<%= ctx %>/seatManage" style="margin:0;">
-                    <input type="hidden" name="game" value="<%= request.getParameter("game") != null && !"null".equals(request.getParameter("game")) ? request.getParameter("game") : "" %>">
-                    <select id="matchId" name="matchId" onchange="this.form.submit()" required>
-                        <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
-                        <%
-                            if (matchList != null && !matchList.isEmpty()) {
-                                for (MatchDTO m : matchList) {
-                                    String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
-                                    String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
-                                    boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
-                        %>
-                                    <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
-                        <%
-                                }
-                            } else if (isGameSelected) {
-                        %>
-                                <option value="" disabled selected>등록된 경기 일정이 없습니다</option>
-                        <%
-                            }
-                        %>
-                    </select>
-                </form>
-            </div>
+			    <select id="game" name="game" onchange="this.form.submit()">
+			        <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택 --</option>
+			        <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>리그 오브 레전드</option>
+			        <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
+			    </select>
+			</form>
+			<!-- 2. 경기 일정 선택 폼 (DB 조회 결과 동적 출력 + 선택 즉시 조회) -->
+			<div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
+			    <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0;">
+			        <input type="hidden" name="game" value=
+			        "<%= request.getParameter("game") != null && !"null".equals(request.getParameter("game")) ? request.getParameter("game") : "" %>">
+			        <select id="matchId" name="matchId" onchange="this.form.submit()" required>
+			            <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
+			            <%
+			                if (matchList != null && !matchList.isEmpty()) {
+			                    for (MatchDTO m : matchList) {
+			                        String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
+			                        String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
+			                        boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
+			            %>
+			                        <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
+			            <%
+			                    }
+			                } else if (isGameSelected) {
+			            %>
+			                    <option value="" disabled selected>등록된 경기 일정이 없습니다</option>
+			            <%
+			                }
+			            %>
+			        </select>
+			    </form>
+			</div>
             <a href="<%= ctx %>/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
         </div>
     </div>

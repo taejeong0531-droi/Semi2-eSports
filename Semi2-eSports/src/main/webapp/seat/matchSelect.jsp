@@ -93,7 +93,7 @@
             <label for="game">게임 선택</label>
             <select id="game" name="game" onchange="this.form.submit()">
                 <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 게임을 선택하세요 --</option>
-                <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
+                <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>리그 오브 레전드</option>
                 <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
             </select>
         </form>
@@ -124,5 +124,6 @@
         </div>
     </div>
 </main>
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>
