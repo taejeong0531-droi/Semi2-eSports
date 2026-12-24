@@ -63,7 +63,18 @@
 			<form name="fm" action="Match.jsp" method="get">
 				<input type="hidden" name="mode" value="search">
 				<div class="table-wrap">
-					<table border="1" class="list-table">
+					<table border="1" class="list-table match-list-table">
+						<colgroup>
+							<col style="width: 7%;">   <!-- MATCH_IDX -->
+							<col style="width: 11%;">  <!-- GAME_NAME -->
+							<col style="width: 13%;">  <!-- VENUE_NAME -->
+							<col style="width: 17%;">  <!-- TEAM1_NAME -->
+							<col style="width: 17%;">  <!-- TEAM2_NAME -->
+							<col style="width: 11%;">  <!-- MATCH_DATE -->
+							<col style="width: 9%;">   <!-- ROUND_NAME -->
+							<col style="width: 7%;">   <!-- BEST_OF -->
+							<col style="width: 8%;">   <!-- STATUS -->
+						</colgroup>
 						<% if ("search".equals(mode)) { %>
 						<tr>
 							<td colspan="9">
@@ -85,13 +96,13 @@
 						</tr>
 						<% } %>
 						<tr>
-							<th>MATCH_IDX</th>
+							<th>IDX</th>
 							<th>GAME_NAME</th>
 							<th>VENUE_NAME</th>
 							<th>TEAM1_NAME</th>
 							<th>TEAM2_NAME</th>
 							<th>MATCH_DATE</th>
-							<th>ROUND_NAME</th>
+							<th>ROUND</th>
 							<th>BEST_OF</th>
 							<th>STATUS</th>
 						</tr>
@@ -108,8 +119,8 @@
 							<td><%= dto.getMatchIdx() %></td>
 							<td><%= dto.getGameName() %></td>
 							<td><%= dto.getVenueName() %></td>
-							<td><%= dto.getTeam1Name() %></td>
-							<td><%= dto.getTeam2Name() %></td>
+							<td title="<%= dto.getTeam1Name() %>"><%= dto.getTeam1Name() %></td>
+							<td title="<%= dto.getTeam2Name() %>"><%= dto.getTeam2Name() %></td>
 							<td class="date-cell"><%= dateHtml %></td>
 							<td><%= dto.getRoundName() %></td>
 							<td><%= dto.getBestOf() %></td>

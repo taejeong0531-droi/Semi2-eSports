@@ -2,8 +2,7 @@
     pageEncoding="UTF-8"%>
 <section>
 	<article>
-		<form name="fmd" action="MatchDel_ok.jsp" method="post"
-		      onsubmit="return confirm('해당 경기 일정을 정말 삭제하시겠습니까?');">
+		<form name="fmd" action="MatchDel_ok.jsp" method="post" onsubmit="return confirm('해당 경기 일정을 정말 삭제하시겠습니까?');">
 			<fieldset>
 				<legend>MatchDel</legend>
 				<label for="delMatchIdx">매치IDX :</label>

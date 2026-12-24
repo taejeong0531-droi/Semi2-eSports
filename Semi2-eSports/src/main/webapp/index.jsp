@@ -356,6 +356,7 @@
                     </div>
                 <% } %>
             </div>
+          
             
         <!-- 2. 오른쪽 상단: 마이페이지 / 관리자 링크 -->
         <div class="ui-box mypage-area">

@@ -3,6 +3,7 @@ package com.project2.match;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 public class MatchDAO {
@@ -438,18 +439,36 @@ public class MatchDAO {
 		}
 	}
 
+	/**일정 삭제*/
 	public int MatchDel(int matchIdx) {
-		try {
-			conn = com.project2.db.Project2DB.getConn();
-			String sql = "DELETE FROM match_schedule WHERE match_idx = ?";
-			ps = conn.prepareStatement(sql);
-			ps.setInt(1, matchIdx);
-			return ps.executeUpdate();
+		String[] deleteSqls = {
+			"DELETE FROM match_seat_block WHERE match_idx = ?",
+			"DELETE FROM match_result WHERE match_idx = ?",
+			"DELETE FROM match_schedule WHERE match_idx = ?"
+		};
+
+		try (Connection conn = com.project2.db.Project2DB.getConn()) {
+			
+			int count = 0;
+
+			try {
+				for (int i = 0; i < deleteSqls.length; i++) {
+					try (PreparedStatement ps = conn.prepareStatement(deleteSqls[i])) {
+						ps.setInt(1, matchIdx);
+						count = ps.executeUpdate();
+					}
+				}
+				return count;
+			} catch (Exception e) {
+				e.printStackTrace();
+				return -1;
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return -1;
 		} catch (Exception e) {
 			e.printStackTrace();
 			return -1;
-		} finally {
-			close();
 		}
 	}
 
