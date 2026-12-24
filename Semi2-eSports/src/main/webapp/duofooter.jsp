@@ -4,7 +4,6 @@
 %>
 <style type="text/css">
 .site-footer {
-    width: calc(100% - 32px);
     max-width: 1200px;
     margin: 16px auto 0;
     background: #101726;

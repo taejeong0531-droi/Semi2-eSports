@@ -14,7 +14,7 @@
 <style type="text/css">
 /* 헤더 레이아웃 */
 .site-header {
-    width: calc(100% - 32px);
+
     max-width: 1200px;
     margin: 24px auto 0;
     background: #101726;

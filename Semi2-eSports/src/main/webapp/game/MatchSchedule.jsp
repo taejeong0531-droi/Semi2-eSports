@@ -209,7 +209,7 @@
 <meta charset="UTF-8">
 <title>MatchSchedule.jsp</title>
 
-<link rel="stylesheet" href="<%= ctxPath %>/css/Allcss.jsp">
+<link rel="stylesheet" href="../../css/main.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -250,6 +250,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 /* 상단 배너: 검정 기본 + 형광 포인트 */
 .hi-banner {
 	display: flex;
+	height : 230px;
 	justify-content: space-between;
 	align-items: center;
 	gap: 24px;
@@ -817,7 +818,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 							<span><%= round.isEmpty() ? ("Bo" + m.getBestOf()) : (round + " · Bo" + m.getBestOf()) %></span>
 							<span class="match-venue"><%= venue %></span>
 							<% if (isAdmin) { %>
-							<a class="admin-edit-link" href="<%= ctxPath %>/admin/match/MatchUpdate.jsp?idx=<%= m.getMatchIdx() %>">수정</a>
+							<a class="admin-edit-link" href="<%= ctxPath %>/admin/match/Match.jsp?idx=<%= m.getMatchIdx() %>">수정</a>
 							<% } %>
 						</div>
 					</div>
@@ -936,7 +937,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 						<span><%= round.isEmpty() ? ("Bo" + m.getBestOf()) : (round + " · Bo" + m.getBestOf()) %></span>
 						<span class="match-venue"><%= venue %></span>
 						<% if (isAdmin) { %>
-						<a class="admin-edit-link" href="<%= ctxPath %>/admin/match/MatchUpdate.jsp?idx=<%= m.getMatchIdx() %>">수정</a>
+						<a class="admin-edit-link" href="<%= ctxPath %>/admin/match/Match.jsp?idx=<%= m.getMatchIdx() %>">수정</a>
 						<% } %>
 					</div>
 				</div>

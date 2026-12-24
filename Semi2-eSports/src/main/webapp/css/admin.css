@@ -7,7 +7,6 @@
 /* 1. 전체 화면 기본 */
 body {
     width: 1080px;
-    max-width: calc(100% - 28px);
     margin: 0 auto 28px;
     font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
     background-color: #0b0e14;
