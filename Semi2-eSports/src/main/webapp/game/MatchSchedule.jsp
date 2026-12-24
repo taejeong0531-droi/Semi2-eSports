@@ -40,6 +40,7 @@
 	if (teamList != null) {
 		for (int t = 0; t < teamList.size(); t++) {
 			TeamDTO td = teamList.get(t);
+			teamByIdxMap.put(td.getTeam_idx(), td);
 			if (td.getTeam_name() != null && td.getTeam_logo() != null && !td.getTeam_logo().trim().isEmpty()) {
 				String raw = td.getTeam_logo().trim();
 				teamLogoMap.put(td.getTeam_name().trim().toLowerCase(), raw);
@@ -122,12 +123,12 @@
 	HashMap<String, Integer> dateCountMap = new HashMap<String, Integer>();
 
 	MatchDTO liveMatch = null;
-	MatchDTO nextUpcomingMatch = null;
+	MatchDTO nextMatchAfterNow = null;
 	ArrayList<MatchDTO> lolList = new ArrayList<MatchDTO>();
 	ArrayList<MatchDTO> dateMatches = new ArrayList<MatchDTO>();
 	Map<String, ArrayList<MatchDTO>> allByDateMap = new LinkedHashMap<String, ArrayList<MatchDTO>>();
 
-	// 1차: LoL 필터 + 상단 LIVE/예정 요약 추출 + 주간/월간 카운트
+	// 1차: LoL 필터 + 상단 LIVE/다음경기 요약 추출 + 주간/월간 카운트
 	for (int i = 0; i < allList.size(); i++) {
 		MatchDTO m = allList.get(i);
 		String gName = (m.getGameName() == null) ? "" : m.getGameName().trim().toLowerCase();
@@ -147,13 +148,17 @@
 		String matchDay = (mDate != null) ? dayFmt.format(mDate) : "";
 
 		boolean isLiveStatus = "진행중".equals(status) || "LIVE".equalsIgnoreCase(status);
-		boolean isUpcomingStatus = "예정".equals(status) || "SCHEDULED".equalsIgnoreCase(status);
+		boolean isFinishedStatus = "종료".equals(status) || "FINISHED".equalsIgnoreCase(status);
 
 		if (liveMatch == null && isLiveStatus) {
 			liveMatch = m;
 		}
-		if (nextUpcomingMatch == null && isUpcomingStatus) {
-			nextUpcomingMatch = m;
+
+		// 진행중이 없을 때 쓸 '현재 시각 기준 바로 다음 경기'
+		if (!isLiveStatus && !isFinishedStatus && mDate != null && !mDate.before(nowTime)) {
+			if (nextMatchAfterNow == null || mDate.before(nextMatchAfterNow.getMatchDate())) {
+				nextMatchAfterNow = m;
+			}
 		}
 
 		if (!matchDay.isEmpty()) {
@@ -167,6 +172,7 @@
 			}
 		}
 	}
+
 
 	// 2차: 탭 분기 (상단 요약과 중복 노출 허용)
 	// - tab=all: 예정 / 진행중 / 종료 모두 날짜별로 묶음
@@ -241,22 +247,58 @@ button {
 }
 button:hover { background: #263b5e; border-color: var(--accent); }
 
-/* 상단 배너 */
+/* 상단 배너: 검정 기본 + 형광 포인트 */
 .hi-banner {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: 24px;
 	margin-top: 12px;
-	padding: 22px 26px;
-	background: linear-gradient(135deg, #132138 0%, #0d1626 100%);
-	border: 1px solid var(--border);
+	padding: 22px 28px;
+	background:
+		radial-gradient(ellipse 45% 120% at 92% 55%, rgba(182, 255, 46, 0.12), transparent 70%),
+		#090e11;
+	border: 1px solid #1e292b;
 	border-radius: 14px;
 }
-.hi-banner h2 { font-size: 28px; font-weight: 800; margin: 4px 0; letter-spacing: -0.3px; }
-.main_img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; vertical-align: middle; }
+.banner-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	color: #b6ff2c;
+}
+.hi-banner h2 {
+	font-size: 28px;
+	font-weight: 900;
+	margin: 4px 0 3px;
+	letter-spacing: -0.3px;
+	color: #fff;
+}
+.banner-sub { font-size: 13px; color: #849490; }
+.banner-venue { font-size: 11px; color: #677673; letter-spacing: 0.06em; margin-top: 2px; }
+.main_img { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; vertical-align: middle; }
+.banner-date-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.banner-today-pill {
+	font-size: 11px;
+	font-weight: 700;
+	color: #cde88a;
+	background: rgba(182, 255, 46, 0.1);
+	border: 1px solid rgba(182, 255, 46, 0.3);
+	padding: 3px 10px;
+	border-radius: 6px;
+}
+.banner-date-num {
+	font-size: 38px;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	color: #b6ff2c;
+}
 
-/* 주간 캘린더 */
+/* 주간 캘린더: 예전 스타일 복원 */
 .cal {
 	display: flex;
 	align-items: center;
@@ -283,7 +325,8 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 .cal-ul.active-day li:last-child { color: var(--accent); font-weight: 700; }
 .cal-button { white-space: nowrap; }
 
-/* 본문 2단 레이아웃 */
+
+/* [복원] 본문 2단 레이아웃 */
 .main-layout { display: flex; gap: 20px; margin-top: 18px; align-items: flex-start; }
 .left-side {
 	width: 270px;
@@ -305,7 +348,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 
 .main-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
 
-/* LIVE / 예정 요약 카드 */
+/* [복원] LIVE / 예정 요약 카드 */
 .live-card { display: flex; flex-direction: column; gap: 10px; }
 .live-header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; font-size: 13px; color: var(--muted); }
 .live-box {
@@ -341,7 +384,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 .map-list li { display: flex; gap: 6px; }
 .live-footer { white-space: nowrap; }
 
-/* 일정 섹션 */
+/* [복원] 일정 섹션 */
 .schedule-block { display: flex; flex-direction: column; gap: 10px; }
 .card-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; font-size: 13px; color: var(--muted); }
 .card-tabs { display: flex; align-items: center; gap: 10px; }
@@ -357,7 +400,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 .date-group { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
 .date-group-title { font-size: 15px; font-weight: 800; color: var(--text); padding: 2px 4px; }
 
-/* 경기 카드 */
+/* [복원] 경기 카드 */
 .match-box {
 	display: flex;
 	align-items: center;
@@ -381,30 +424,10 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 	font-weight: 900;
 	white-space: nowrap;
 }
-.match-content {
-	flex: 1;
-	min-width: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	padding: 12px 20px;
-}
-.match-row-top {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-}
-.match-row-bottom {
-	display: flex;
-	justify-content: flex-end;
-	align-items: center;
-	gap: 12px;
-	font-size: 12px;
-	color: var(--muted);
-}
+.match-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 20px; }
+.match-row-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.match-row-bottom { display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
 
-/* 예정/진행중 카드: 팀명 중앙 정렬 + 우측 상태 */
 .match-teams-inline {
 	flex: 1;
 	min-width: 0;
@@ -415,8 +438,6 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 	font-size: 20px;
 	white-space: nowrap;
 }
-
-/* 종료 카드: 왼쪽 팀 — 중앙 0 : 0 스코어 — 오른쪽 팀 */
 .match-teams-done {
 	flex: 1;
 	min-width: 0;
@@ -435,13 +456,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 .match-vs { font-size: 14px; color: var(--muted); font-weight: 700; padding: 0 4px; }
 .match-score-center { font-size: 22px; font-weight: 900; color: var(--accent); padding: 0 8px; white-space: nowrap; }
 
-.match-right-meta {
-	width: 92px;
-	flex-shrink: 0;
-	display: flex;
-	justify-content: flex-end;
-	align-items: center;
-}
+.match-right-meta { width: 92px; flex-shrink: 0; display: flex; justify-content: flex-end; align-items: center; }
 .match-status { font-size: 13px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
 .admin-edit-link {
 	font-size: 12px;
@@ -455,7 +470,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 .match-venue { white-space: nowrap; }
 .team-logo { width: 24px; height: 24px; object-fit: contain; }
 
-/* 월간 달력 모달 */
+/* [복원] 월간 달력 모달 */
 .modal-backdrop {
 	display: none;
 	position: fixed;
@@ -497,27 +512,33 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 .cal-cell.selected { border-color: var(--accent); }
 .cal-cell-count { font-size: 11px; color: var(--accent); font-weight: 700; }
 </style>
+
+
+
 </head>
 <body>
 
 <%@include file="../duoheader.jsp" %>
 
+
 <!-- 상단 배너 -->
 <section class="hi-banner">
 	<div>
-		<div>
+		<div class="banner-eyebrow">
 			<img alt="LCK" src="../img/banner/lck.jpg" class="main_img">
 			<span>SEASON 2026 / LCK FINALS</span>
 		</div>
-		<div><h2>프로 e스포츠 경기 일정</h2></div>
-		<div>리그 오브 레전드 · 2026 우리은행 LCK 파이널</div>
-		<div>SEOUL / KSPO DOME</div>
+		<h2>프로 e스포츠 경기 일정</h2>
+		<p class="banner-sub">리그 오브 레전드 · 2026 우리은행 LCK 파이널</p>
+		<p class="banner-venue">SEOUL / KSPO DOME</p>
 	</div>
-	<div>
-		<span>기준일 · TODAY</span>
-		<div><%= todayStr.substring(5).replace('-', '.') %></div>
+	<div class="banner-date-box">
+		<span class="banner-today-pill">기준일 · TODAY</span>
+		<div class="banner-date-num"><%= todayStr.substring(5).replace('-', '.') %></div>
 	</div>
 </section>
+
+
 
 <!-- 캘린더 라인 -->
 <section class="cal">
@@ -595,14 +616,17 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 	</aside>
 
 	<div class="main-right">
-		<!-- 상단 진행중 / 예정 요약 영역 (하단 목록과 중복 노출 허용) -->
+		<!-- 상단 진행중 요약 / 없을 시 현재시간 기준 다음 경기 -->
+		<%
+			boolean isLiveSummary = (liveMatch != null);
+			MatchDTO summaryMatch = isLiveSummary ? liveMatch : nextMatchAfterNow;
+		%>
 		<article class="live-card">
 			<div class="live-header">
-				<span>진행 중 · 예정 경기</span>
-				<span>LIVE &amp; UPCOMING</span>
+				<span><%= isLiveSummary ? "진행 중 경기" : "다음 경기" %></span>
+				<span><%= isLiveSummary ? "LIVE" : "NEXT MATCH" %></span>
 			</div>
 			<%
-				MatchDTO summaryMatch = (liveMatch != null) ? liveMatch : nextUpcomingMatch;
 				if (summaryMatch != null) {
 					TeamDTO t1Dto = teamByIdxMap.get(summaryMatch.getTeam1Idx());
 					TeamDTO t2Dto = teamByIdxMap.get(summaryMatch.getTeam2Idx());
@@ -627,11 +651,10 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 					String lLogo2 = (t2Dto != null && t2Dto.getTeam_logo() != null && !t2Dto.getTeam_logo().isBlank())
 						? t2Dto.getTeam_logo().trim()
 						: teamLogoMap.getOrDefault(lt2.trim().toLowerCase(), "");
-					boolean isLiveSummary = (liveMatch != null);
 			%>
 			<div class="live-box <%= isLiveSummary ? "is-live" : "" %>">
 				<div class="live-sub">
-					<span class="live-badge <%= isLiveSummary ? "" : "upcoming" %>"><%= isLiveSummary ? "LIVE" : "예정" %></span>
+					<span class="live-badge <%= isLiveSummary ? "" : "upcoming" %>"><%= isLiveSummary ? "LIVE" : "다음 경기" %></span>
 					<span><%= summaryMatch.getMatchDate() != null ? viewFmt.format(summaryMatch.getMatchDate()) : "-" %> <%= summaryMatch.getRoundName() != null ? summaryMatch.getRoundName() : "" %> (Bo<%= summaryMatch.getBestOf() %>)</span>
 				</div>
 				<div class="scoreboard">
@@ -642,9 +665,13 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 						<span><%= lt1 %></span>
 					</div>
 					<div class="score">
-						<span><%= summaryMatch.getTeam1Score() %></span>
-						<span>vs</span>
-						<span><%= summaryMatch.getTeam2Score() %></span>
+						<% if (isLiveSummary) { %>
+							<span><%= summaryMatch.getTeam1Score() %></span>
+							<span>vs</span>
+							<span><%= summaryMatch.getTeam2Score() %></span>
+						<% } else { %>
+							<span>vs</span>
+						<% } %>
 					</div>
 					<div class="team">
 						<span><%= lt2 %></span>
@@ -668,11 +695,12 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 			<div class="live-box">
 				<div class="live-sub">
 					<span class="live-badge empty">LIVE</span>
-					<span>현재 진행 중이거나 예정된 경기가 없습니다.</span>
+					<span>현재 진행 중이거나 예정된 다음 경기가 없습니다.</span>
 				</div>
 			</div>
 			<% } %>
 		</article>
+
 
 		<!-- 본문 경기 목록 (tab=date / tab=all) -->
 		<section class="schedule-block">
