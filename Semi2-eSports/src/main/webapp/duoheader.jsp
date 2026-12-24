@@ -129,7 +129,7 @@
                 </span>
                 <a href="<%= ctx %>/member/myPage.jsp">마이페이지</a>
                 <% if (headerIsAdmin) { %>
-                    <a href="<%= ctx %>/admin/matches/admin.jsp">관리자</a>
+                    <a href="<%= ctx %>/admin/admin.jsp">관리자</a>
                 <% } %>
                 <a href="<%= ctx %>/member/logout.jsp">로그아웃</a>
             <% } else { %>
