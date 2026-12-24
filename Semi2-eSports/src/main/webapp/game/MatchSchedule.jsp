@@ -908,7 +908,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 						<span><%= round.isEmpty() ? ("Bo" + m.getBestOf()) : (round + " · Bo" + m.getBestOf()) %></span>
 						<span class="match-venue"><%= venue %></span>
 						<% if (isAdmin) { %>
-						<a class="admin-edit-link" href="<%= ctxPath %>/admin/match/MatchUpdate.jsp?idx=<%= m.getMatchIdx() %>">수정</a>
+						<a class="admin-edit-link" href="/Semi2-eSports/admin/match/Match.jsp?idx=<%= m.getMatchIdx() %>">수정</a>
 						<% } %>
 					</div>
 				</div>

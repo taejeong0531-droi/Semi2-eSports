@@ -4,13 +4,8 @@
 <%@ page import="com.project2.team.TeamDTO" %>
 <jsp:useBean id="teamdao" class="com.project2.team.TeamDAO"></jsp:useBean>
 
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>MatchAdd</title>
 <script>
-function check() {
+function checkMatchAdd() {
 	var fm = document.fm;
 	var date = fm.date.value.trim();
 	var time = fm.time.value.trim();
@@ -28,7 +23,6 @@ function check() {
 		fm.venueIdx.focus();
 		return false;
 	}
-
 	if (!roundName) {
 		alert("라운드를 입력해 주세요.");
 		fm.roundName.focus();
@@ -51,24 +45,21 @@ function check() {
 			fm.team2Idx.focus();
 			return false;
 		}
-
 		var secondOk = confirm("2차 확인: 이벤트/내전 매치가 맞습니까? 계속 진행하려면 확인을 눌러주세요.");
 		if (!secondOk) {
 			fm.team2Idx.focus();
 			return false;
 		}
-
 		sameTeamConfirmed.value = "Y";
 	}
 	return true;
 }
 </script>
-</head>
-<body>
-	<section>
-		<article>
-		<form name="fm" action="MatchAdd_ok.jsp" method="post" onsubmit="return check()">
-		<input type="hidden" name="sameTeamConfirmed" value="N"><!-- 1,2팀 같다고 했을떄 2차 확인 -->
+
+<section>
+	<article>
+		<form name="fm" action="MatchAdd_ok.jsp" method="post" onsubmit="return checkMatchAdd()">
+			<input type="hidden" name="sameTeamConfirmed" value="N">
 			<fieldset>
 				<legend>MatchAdd</legend>
 				<table>
@@ -82,8 +73,8 @@ function check() {
 							</select>
 						</td>
 					</tr>
-					<tr> 
-						<td>경기장 선택: </td>
+					<tr>
+						<td>경기장 선택:</td>
 						<td>
 							<select name="venueIdx">
 								<option value="1">롤파크(LoL PARK)</option>
@@ -99,7 +90,7 @@ function check() {
 						<td>
 							<select name="team1Idx">
 							<%
-								if (arr != null && !arr.equals("")) {
+								if (arr != null && !arr.isEmpty()) {
 									for (int i = 0; i < arr.size(); i++) {
 							%>
 										<option value="<%= arr.get(i).getTeam_idx() %>"><%= arr.get(i).getTeam_name() %></option>
@@ -119,7 +110,7 @@ function check() {
 						<td>
 							<select name="team2Idx">
 							<%
-								if (arr != null && !arr.equals("")) {
+								if (arr != null && !arr.isEmpty()) {
 									for (int i = 0; i < arr.size(); i++) {
 							%>
 										<option value="<%= arr.get(i).getTeam_idx() %>"><%= arr.get(i).getTeam_name() %></option>
@@ -171,7 +162,5 @@ function check() {
 				</table>
 			</fieldset>
 		</form>
-		</article>
-	</section>
-</body>
-</html>
+	</article>
+</section>
