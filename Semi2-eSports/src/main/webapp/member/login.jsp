@@ -22,14 +22,11 @@
         memberDTO member = dao.login(inputId, inputPw);
 
         if (member != null) {
+        	session.setAttribute("memberIdx", member.getMemberIdx());
             session.setAttribute("memberId", member.getUserId());
             session.setAttribute("nickname", member.getUserName());
             session.setAttribute("role", member.getRole());
-<<<<<<< Updated upstream
-            response.sendRedirect("index.jsp");
-=======
             response.sendRedirect(redirectUrl);
->>>>>>> Stashed changes
             return;
         } else {
             errorMsg = "아이디 또는 비밀번호가 일치하지 않습니다.";
@@ -39,6 +36,8 @@
     }
 
     request.setAttribute("loginError", errorMsg);
+
     request.setAttribute("loginRedirect", redirectUrl);
-    request.getRequestDispatcher("/index.jsp").forward(request, response);
+    
+    request.getRequestDispatcher("../index.jsp").forward(request, response);
 %>

@@ -1,6 +1,11 @@
 package com.project2.member;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import com.project2.db.Project2DB;
 
 public class memberDAO {
@@ -200,5 +205,57 @@ public class memberDAO {
             if (pstmt != null) try { pstmt.close(); } catch (Exception e) {}
             if (conn != null) try { conn.close(); } catch (Exception e) {}
         }
+    }
+
+    // 마이페이지용: 로그인 아이디(member_id)로 좌석 예매 내역 조회
+    @SuppressWarnings("rawtypes")
+    public List getMyReservations(String member_id) throws Exception {
+        if (member_id == null || member_id.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        Integer memberIdx = getMemberIdxByUserId(member_id.trim());
+        if (memberIdx == null || memberIdx.intValue() <= 0) {
+            return Collections.emptyList();
+        }
+        return getMyReservationsByIdx(memberIdx.intValue());
+    }
+
+    // 마이페이지용: MEMBER_IDX로 좌석 예매 내역 조회
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public List getMyReservationsByIdx(int memberIdx) {
+        List list = new ArrayList();
+        String sql =
+            "SELECT r.res_idx, r.match_idx, r.seat_idx, r.member_idx, r.res_at, " +
+            "       s.seat_code, m.match_date, m.round_name " +
+            "FROM reservation r " +
+            "LEFT JOIN seat s ON r.seat_idx = s.seat_idx " +
+            "LEFT JOIN match_schedule m ON r.match_idx = m.match_idx " +
+            "WHERE r.member_idx = ? " +
+            "ORDER BY r.res_idx DESC";
+
+        try (Connection conn = Project2DB.getConn();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, memberIdx);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map row = new HashMap();
+                    row.put("RES_IDX", rs.getInt("res_idx"));
+                    row.put("MATCH_IDX", rs.getInt("match_idx"));
+                    row.put("SEAT_IDX", rs.getInt("seat_idx"));
+                    row.put("MEMBER_IDX", rs.getInt("member_idx"));
+                    row.put("RES_AT", rs.getTimestamp("res_at"));
+                    row.put("SEAT_CODE", rs.getString("seat_code"));
+                    row.put("ROUND_NAME", rs.getString("round_name"));
+                    row.put("MATCH_DATE", rs.getTimestamp("match_date"));
+                    row.put("STATUS", "예매완료");
+                    list.add(row);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
     }
 }

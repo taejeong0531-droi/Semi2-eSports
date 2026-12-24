@@ -1,14 +1,10 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.*" %>
+<%@ page import="java.util.*, com.project2.seat.seatDAO, com.project2.match.MatchDTO" %>
 <%
     request.setCharacterEncoding("UTF-8");
     String ctx = request.getContextPath();
 
-<<<<<<< Updated upstream
-    // 1. 경기 번호(matchId) 결정
-    // SeatManageServlet에서 request.setAttribute("matchId", ...)로 넘긴 값을 우선 사용하고,
-    // 없으면 URL 파라미터(?matchId=...)를 확인하며, 둘 다 없으면 기본값 1경기("1")로 설정
-=======
+    // 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
     String game_idx = request.getParameter("game");
     boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
 
@@ -18,7 +14,7 @@
         matchList = dao.getMatchesByGame(Integer.parseInt(game_idx));
     }
 
->>>>>>> Stashed changes
+    // 1. 경기 번호(matchId) 결정
     String matchIdParam = request.getParameter("matchId");
     Object matchIdAttr = request.getAttribute("matchId");
     String matchId = (matchIdAttr != null) ? String.valueOf(matchIdAttr)
@@ -46,11 +42,7 @@
 <head>
 <meta charset="UTF-8">
 <title>관리자 좌석 관리 (seatManage)</title>
-<<<<<<< Updated upstream
-<link rel="stylesheet" href="css/seat.css">
-=======
 <link rel="stylesheet" href="<%= ctx %>/css/seat.css">
->>>>>>> Stashed changes
 <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -60,11 +52,14 @@
         background: #070a0f;
         color: #e6edf7;
     }
+<<<<<<< HEAD
+=======
     .container {
         width: calc(100% - 32px);
         max-width: 1200px;
         margin: 16px auto 0;
     }
+>>>>>>> 4233db4c94e7d51d07e28a2bc3979168665425af
     .top-header {
         display: flex;
         justify-content: space-between;
@@ -107,15 +102,6 @@
     .controls select:hover, .controls button:hover, .controls a:hover {
         border-color: #c8aa6e;
         color: #c8aa6e;
-    }
-    .btn-apply {
-        background: #2563eb !important;
-        color: #ffffff !important;
-        border-color: #2563eb !important;
-    }
-    .btn-apply:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
     }
     .alert {
         padding: 12px 16px;
@@ -174,9 +160,7 @@
     .box-reserved { background: #334155; border: 1px solid #64748b; }
     .box-staged { background: #f59e0b; border: 2px dashed #92400e; }
 
-    .seat:hover {
-        transform: scale(1.08);
-    }
+    .seat:hover { transform: scale(1.08); }
     .seat.blocked {
         background: #1e293b;
         border: 1px dashed #64748b;
@@ -191,9 +175,7 @@
         background: #f59e0b;
         box-shadow: 0 0 0 2px #92400e inset;
     }
-    .seat.cart-selected {
-        box-shadow: 0 0 0 3px #ef4444;
-    }
+    .seat.cart-selected { box-shadow: 0 0 0 3px #ef4444; }
 
     /* 하단 2단 패널 */
     .bottom-panels {
@@ -203,9 +185,7 @@
         margin-top: 18px;
     }
     @media (max-width: 900px) {
-        .bottom-panels {
-            grid-template-columns: 1fr;
-        }
+        .bottom-panels { grid-template-columns: 1fr; }
     }
     .panel {
         background: #101726;
@@ -257,10 +237,7 @@
         font-size: 13px;
         cursor: pointer;
     }
-    .btn-reset:hover {
-        border-color: #64748b;
-        color: #ffffff;
-    }
+    .btn-reset:hover { border-color: #64748b; color: #ffffff; }
     .btn-save {
         background: #2563eb;
         color: #ffffff;
@@ -271,10 +248,7 @@
         font-size: 13px;
         cursor: pointer;
     }
-    .btn-save:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
+    .btn-save:disabled { opacity: 0.45; cursor: not-allowed; }
     .cart-item {
         display: flex;
         justify-content: space-between;
@@ -286,18 +260,9 @@
         margin-bottom: 8px;
         gap: 10px;
     }
-    .cart-meta {
-        font-size: 13px;
-    }
-    .cart-seat {
-        font-weight: 800;
-        color: #60a5fa;
-        margin-right: 8px;
-    }
-    .cart-user {
-        color: #cbd5e1;
-        font-weight: 700;
-    }
+    .cart-meta { font-size: 13px; }
+    .cart-seat { font-weight: 800; color: #60a5fa; margin-right: 8px; }
+    .cart-user { color: #cbd5e1; font-weight: 700; }
     .btn-cancel-res {
         background: #ef4444;
         color: #ffffff;
@@ -308,41 +273,58 @@
         font-weight: 700;
         cursor: pointer;
     }
-    .btn-cancel-res:hover {
-        background: #dc2626;
-    }
-    .btn-cancel-res:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
-    .muted {
-        color: #94a3b8;
-        font-size: 13px;
-    }
+    .btn-cancel-res:hover { background: #dc2626; }
+    .btn-cancel-res:disabled { opacity: 0.45; cursor: not-allowed; }
+    .muted { color: #94a3b8; font-size: 13px; }
 </style>
 </head>
 <body>
+<<<<<<< HEAD
+
+=======
 <jsp:include page="/duoheader.jsp" />
 
 <div class="container">
+>>>>>>> 4233db4c94e7d51d07e28a2bc3979168665425af
 
     <div class="top-header">
         <h1>좌석 상태 및 예약 관리</h1>
         <div class="controls">
-<<<<<<< Updated upstream
-            <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0; display:inline-flex; gap:8px;">
-                <select name="matchId" onchange="this.form.submit()">
-                    <option value="1" <%= "1".equals(matchId) ? "selected" : "" %>>1경기</option>
-                    <option value="2" <%= "2".equals(matchId) ? "selected" : "" %>>2경기</option>
-                    <option value="3" <%= "3".equals(matchId) ? "selected" : "" %>>3경기</option>
-                    <option value="9" <%= "9".equals(matchId) ? "selected" : "" %>>9경기</option>
-                </select>
-            </form>
-            <a href="<%= request.getContextPath() %>/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
-            <button type="button" class="btn-apply" id="topApplyBtn" onclick="submitSeatChanges()" disabled>
-                변경사항 적용 (<span id="topStagedCount">0</span>)
-            </button>
-=======
+<<<<<<< HEAD
+            <form method="get" action="<%= request.getContextPath() %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
+            <select id="game" name="game" onchange="this.form.submit()">
+            <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
+            <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>롤</option>
+            <option value="2" <%= "2".equals(game_idx) ? "selected" : "" %>>발로란트</option>
+      	  	</select>
+      	  	</form>
+<!-- 2. 경기 일정 선택 폼 (DB 조회 결과 동적 출력 + 선택 즉시 조회) -->
+<div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
+    <form method="get" action="<%= request.getContextPath() %>/seatManage" style="margin:0;">
+        <input type="hidden" name="game" value=
+        "<%= request.getParameter("game") != null && !"null".equals(request.getParameter("game")) ? request.getParameter("game") : "" %>">
+        <select id="matchId" name="matchId" onchange="this.form.submit()" required>
+            <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
+            <%
+                if (matchList != null && !matchList.isEmpty()) {
+                    for (MatchDTO m : matchList) {
+                        String dateText = (m.getMatchDate() != null) ? m.getMatchDate().toString() : "";
+                        String label = m.getRoundName() + " (" + m.getTeam1Idx() + " vs " + m.getTeam2Idx() + " / " + dateText + ")";
+                        boolean isSelected = String.valueOf(m.getMatchIdx()).equals(matchId);
+            %>
+                        <option value="<%= m.getMatchIdx() %>" <%= isSelected ? "selected" : "" %>><%= label %></option>
+            <%
+                    }
+                } else if (isGameSelected) {
+            %>
+                    <option value="" disabled selected>등록된 경기 일정이 없습니다</option>
+            <%
+                }
+            %>
+        </select>
+    </form>
+</div>
+       
             <form method="get" action="<%= ctx %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
                 <select id="game" name="game" onchange="this.form.submit()">
                     <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택--</option>
@@ -376,7 +358,6 @@
                 </form>
             </div>
             <a href="<%= ctx %>/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
->>>>>>> Stashed changes
         </div>
     </div>
 
@@ -463,12 +444,8 @@
             <div class="staged-list" id="stagedList">
                 <span class="muted">가능/불가 좌석을 클릭해 변경 사항을 담은 뒤 [변경사항 적용]을 누르세요.</span>
             </div>
-<<<<<<< Updated upstream
-            <form action="<%= request.getContextPath() %>/admin/seatApply" method="post" id="applySeatForm">
-=======
             <form action="<%= ctx %>/seatManage" method="post" id="applySeatForm">
                 <input type="hidden" name="action" value="apply">
->>>>>>> Stashed changes
                 <input type="hidden" name="matchId" value="<%= matchId %>">
                 <input type="hidden" name="changesJson" id="changesJsonInput" value="[]">
                 <div class="panel-actions">
@@ -478,17 +455,11 @@
             </form>
         </div>
 
-<<<<<<< Updated upstream
-        <!-- 우측: 예매 완료 좌석 장바구니형 취소 패널 -->
-=======
->>>>>>> Stashed changes
         <div class="panel">
             <h2>예약 취소 대기함 (<span id="cartCount">0</span>건)</h2>
             <div id="cancelCartList">
                 <div class="muted">어두운 '예매 완료' 좌석을 클릭하면 이곳에 담깁니다.</div>
             </div>
-<<<<<<< Updated upstream
-=======
             <form action="<%= ctx %>/seatManage" method="post" id="cancelBatchForm" style="margin-top:14px;">
                 <input type="hidden" name="action" value="cancelBatch">
                 <input type="hidden" name="game" value="<%= (game_idx != null) ? game_idx : "" %>">
@@ -499,24 +470,18 @@
                     <button type="submit" class="btn-cancel-res" id="batchCancelBtn" disabled>선택 예약 일괄 취소</button>
                 </div>
             </form>
->>>>>>> Stashed changes
         </div>
     </div>
 
 </div>
-<<<<<<< Updated upstream
-=======
 
 <jsp:include page="/duofooter.jsp" />
->>>>>>> Stashed changes
 
 <script>
     const CONTEXT_PATH = "<%= ctx %>";
     const MATCH_ID = "<%= matchId %>";
 
-    // seatCode -> { seatCode, fromStatus, toUsable ('Y' | 'N') }
     const stagedMap = new Map();
-    // seatCode -> { seatCode, reserver }
     const cancelCartMap = new Map();
 
     document.querySelectorAll(".seat").forEach(btn => {
@@ -550,9 +515,7 @@
 
     function renderStagedPanel() {
         const count = stagedMap.size;
-        document.getElementById("topStagedCount").textContent = count;
         document.getElementById("panelStagedCount").textContent = count;
-        document.getElementById("topApplyBtn").disabled = (count === 0);
         document.getElementById("panelApplyBtn").disabled = (count === 0);
 
         const listEl = document.getElementById("stagedList");
@@ -577,11 +540,6 @@
         renderStagedPanel();
     }
 
-    function submitSeatChanges() {
-        if (stagedMap.size === 0) return;
-        document.getElementById("applySeatForm").submit();
-    }
-
     function toggleCancelCart(seatCode, reserver, btn) {
         if (cancelCartMap.has(seatCode)) {
             cancelCartMap.delete(seatCode);
@@ -593,11 +551,27 @@
         renderCancelCart();
     }
 
+    function resetCancelCart() {
+        cancelCartMap.clear();
+        document.querySelectorAll(".seat.cart-selected").forEach(btn => btn.classList.remove("cart-selected"));
+        renderCancelCart();
+    }
+
     function renderCancelCart() {
         const listEl = document.getElementById("cancelCartList");
-        document.getElementById("cartCount").textContent = cancelCartMap.size;
+        const countEl = document.getElementById("cartCount");
+        const codesInput = document.getElementById("cancelSeatCodesInput");
+        const batchBtn = document.getElementById("batchCancelBtn");
+        if (!listEl || !countEl) return;
 
-        if (cancelCartMap.size === 0) {
+        const count = cancelCartMap.size;
+        countEl.textContent = count;
+
+        const codes = Array.from(cancelCartMap.keys());
+        if (codesInput) codesInput.value = codes.join(",");
+        if (batchBtn) batchBtn.disabled = (count === 0);
+
+        if (count === 0) {
             listEl.innerHTML = '<div class="muted">어두운 \'예매 완료\' 좌석을 클릭하면 이곳에 담깁니다.</div>';
             return;
         }
@@ -614,9 +588,21 @@
 
             const form = document.createElement("form");
             form.method = "post";
-            form.action = CONTEXT_PATH + "/admin/reservationCancel";
+            form.action = CONTEXT_PATH + "/seatManage";
             form.style.margin = "0";
             form.onsubmit = () => confirm(seatCode + " (" + info.reserver + ") 좌석 예매를 취소하시겠습니까?");
+
+            const actionInput = document.createElement("input");
+            actionInput.type = "hidden";
+            actionInput.name = "action";
+            actionInput.value = "cancel";
+            form.appendChild(actionInput);
+
+            const gameInput = document.createElement("input");
+            gameInput.type = "hidden";
+            gameInput.name = "game";
+            gameInput.value = "<%= (game_idx != null) ? game_idx : "" %>";
+            form.appendChild(gameInput);
 
             const matchInput = document.createElement("input");
             matchInput.type = "hidden";
@@ -641,6 +627,14 @@
             row.appendChild(form);
             listEl.appendChild(row);
         });
+
+        const batchForm = document.getElementById("cancelBatchForm");
+        if (batchForm) {
+            batchForm.onsubmit = () => {
+                if (cancelCartMap.size === 0) return false;
+                return confirm("선택한 " + cancelCartMap.size + "개 좌석 예매를 모두 취소하시겠습니까?");
+            };
+        }
     }
 
     function escapeHtml(str) {

@@ -6,7 +6,7 @@
     // 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
     String game_idx = request.getParameter("game");
     boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
-
+    
     List<MatchDTO> matchList = new ArrayList<>();
     if (isGameSelected) {
         seatDAO dao = new seatDAO();
@@ -124,7 +124,5 @@
         </div>
     </div>
 </main>
-
-<jsp:include page="/duofooter.jsp" />
 </body>
 </html>

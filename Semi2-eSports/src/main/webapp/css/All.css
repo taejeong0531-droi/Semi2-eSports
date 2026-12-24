@@ -1,11 +1,11 @@
-<%@ page language="java" contentType="text/css; charset=UTF-8" pageEncoding="UTF-8"%>
-
+@charset "UTF-8";
 /* 1. 기본 초기화 & 공통 배경 */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
+
 
 body {
     font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;

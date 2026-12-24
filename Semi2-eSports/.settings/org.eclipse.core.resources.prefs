@@ -1,4 +1,5 @@
 eclipse.preferences.version=1
-encoding//src/main/webapp/css/Allcss.jsp=UTF-8
-encoding//src/main/webapp/css/css.jsp=UTF-8
+encoding//src/main/webapp/css/All.css=UTF-8
+encoding//src/main/webapp/css/AllHeader.jsp=UTF-8
+encoding//src/main/webapp/css/index.css=UTF-8
 encoding//src/main/webapp/member/myPage.jsp=UTF-8

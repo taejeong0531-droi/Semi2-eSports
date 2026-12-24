@@ -23,11 +23,7 @@
 <head>
 <meta charset="UTF-8">
 <title>좌석 예매</title>
-<<<<<<< Updated upstream
-<link rel="stylesheet" href="css/seat.css">
-=======
 <link rel="stylesheet" href="<%= ctx %>/css/seat.css">
->>>>>>> Stashed changes
 <style>
     *, *::before, *::after { box-sizing: border-box; }
 

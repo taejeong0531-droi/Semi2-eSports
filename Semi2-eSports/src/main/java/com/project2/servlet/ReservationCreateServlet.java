@@ -14,8 +14,10 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import com.project2.db.Project2DB;
+import com.project2.member.memberDAO;
 
 @WebServlet("/reservationCreate")
 public class ReservationCreateServlet extends HttpServlet {
@@ -29,8 +31,18 @@ public class ReservationCreateServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        // [임시] 로그인 연동 전 테스트용 회원 번호 (reservation.member_idx NOT NULL 대응)
-        long memberIdx = 1L;
+        Long memberIdx = resolveMemberIdx(request);
+        if (memberIdx == null) {
+            String matchParam = request.getParameter("matchId");
+            String target = request.getContextPath() + "/seat/seatSelect"
+                    + (matchParam != null && !matchParam.trim().isEmpty()
+                            ? "?matchId=" + matchParam.trim()
+                            : "");
+            String loginUrl = request.getContextPath() + "/member/login.jsp?redirect="
+                    + URLEncoder.encode(target, "UTF-8");
+            response.sendRedirect(loginUrl);
+            return;
+        }
 
         int matchId;
         try {
@@ -68,7 +80,7 @@ public class ReservationCreateServlet extends HttpServlet {
         String checkReservedSql =
                 "SELECT COUNT(*) FROM reservation WHERE match_idx = ? AND seat_idx = ?";
         String insertReservationSql =
-                "INSERT INTO reservation (reservation_id, match_idx, seat_idx, member_idx, reserved_at) " +
+                "INSERT INTO reservation (res_idx, match_idx, seat_idx, member_idx, res_at) " +
                 "VALUES (seq_reservation.NEXTVAL, ?, ?, ?, SYSDATE)";
 
         Connection conn = null;
@@ -124,8 +136,17 @@ public class ReservationCreateServlet extends HttpServlet {
             }
 
             conn.commit();
+            
+            String seatsParam = URLEncoder.encode(String.join(", ", seatCodes), "UTF-8");
+            String gameNameParam = URLEncoder.encode(request.getParameter("gameName") != null ? request.getParameter("gameName") : "eSports", "UTF-8");
+            String matchTitleParam = URLEncoder.encode(request.getParameter("matchTitle") != null ? request.getParameter("matchTitle") : ("경기 #" + matchId), "UTF-8");
+            
             response.sendRedirect(
-                    request.getContextPath() + "/seatSelect?matchId=" + matchId + "&booked=1"
+                    request.getContextPath()
+                    + "/seat/seatSelect_ok.jsp"
+                    + "?gameName=" + gameNameParam
+                    + "&matchTitle=" + matchTitleParam
+                    + "&seats=" + seatsParam
             );
 
         } catch (Exception e) {
@@ -152,6 +173,40 @@ public class ReservationCreateServlet extends HttpServlet {
         }
     }
 
+    private Long resolveMemberIdx(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return null;
+        }
+
+        Object idxObj = session.getAttribute("memberIdx");
+        if (idxObj instanceof Number) {
+            return ((Number) idxObj).longValue();
+        }
+        if (idxObj != null) {
+            try {
+                return Long.parseLong(idxObj.toString().trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        Object idObj = session.getAttribute("memberId");
+        if (idObj != null && !idObj.toString().trim().isEmpty()) {
+            try {
+                memberDAO memberDao = new memberDAO();
+                Integer foundIdx = memberDao.getMemberIdxByUserId(idObj.toString().trim());
+                if (foundIdx != null) {
+                    session.setAttribute("memberIdx", foundIdx);
+                    return foundIdx.longValue();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        return null;
+    }
+
     private void redirectWithError(
             HttpServletRequest request,
             HttpServletResponse response,
@@ -160,7 +215,7 @@ public class ReservationCreateServlet extends HttpServlet {
     ) throws IOException {
         String encoded = URLEncoder.encode(message, "UTF-8");
         response.sendRedirect(
-                request.getContextPath() + "/seatSelect?matchId=" + matchId + "&error=" + encoded
+                request.getContextPath() + "/seat/seatSelect?matchId=" + matchId + "&error=" + encoded
         );
     }
 }
