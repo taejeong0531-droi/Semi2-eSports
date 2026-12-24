@@ -1,5 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.*, com.project2.seat.seatDAO, com.project2.match.MatchDTO" %>
 <%@ page import="java.util.*, java.text.SimpleDateFormat, com.project2.seat.seatDAO, com.project2.match.MatchDTO, com.project2.team.TeamDAO, com.project2.team.TeamDTO" %>
 <%
     request.setCharacterEncoding("UTF-8");
@@ -10,9 +9,22 @@
     boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
 
     List<MatchDTO> matchList = new ArrayList<>();
+    Map<Integer, String> teamNameMap = new HashMap<>();
+    SimpleDateFormat matchFmt = new SimpleDateFormat("MM/dd HH:mm");
+
     if (isGameSelected) {
         seatDAO dao = new seatDAO();
         matchList = dao.getMatchesByGame(Integer.parseInt(game_idx));
+
+        TeamDAO teamDao = new TeamDAO();
+        ArrayList<TeamDTO> teamList = teamDao.TeamNameList();
+        if (teamList != null) {
+            for (TeamDTO td : teamList) {
+                if (td.getTeam_name() != null) {
+                    teamNameMap.put(td.getTeam_idx(), td.getTeam_name().trim());
+                }
+            }
+        }
     }
 
     // 1. 경기 번호(matchId) 결정
@@ -37,23 +49,6 @@
     String err = request.getParameter("err");
 
     String[] rows = {"A","B","C","D","E"," ","F","G","H","I","J","K","L","M"};
-    
-    Map<Integer, String> teamNameMap = new HashMap<>();
-    SimpleDateFormat matchFmt = new SimpleDateFormat("MM/dd HH:mm");
-    if (isGameSelected) {
-        seatDAO dao = new seatDAO();
-        matchList = dao.getMatchesByGame(Integer.parseInt(game_idx));
-
-        TeamDAO teamDao = new TeamDAO();
-        ArrayList<TeamDTO> teamList = teamDao.TeamNameList();
-        if (teamList != null) {
-            for (TeamDTO td : teamList) {
-                if (td.getTeam_name() != null) {
-                    teamNameMap.put(td.getTeam_idx(), td.getTeam_name().trim());
-                }
-            }
-        }
-    }
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -374,14 +369,14 @@
             <a href="<%= ctx %>/admin/match/Match.jsp" class="admin-menu-btn">대회 / 경기 관리</a>
             <a href="<%= ctx %>/admin/player/PlayerAdd.jsp" class="admin-menu-btn">팀 관리</a>
             <a href="<%= ctx %>/admin/ranking/RankingAdd.jsp" class="admin-menu-btn">랭킹 관리</a>
-            <a href="<%= ctx %>/seat/seatManage.jsp" class="admin-menu-btn is-active">좌석 예매 현황 &amp; 수정</a>
+            <a href="<%= ctx %>/admin/seat/seatManage.jsp" class="admin-menu-btn is-active">좌석 예매 현황 &amp; 수정</a>
             <a href="<%= ctx %>/admin/board/boardManage.jsp" class="admin-menu-btn">커뮤니티 관리</a>
         </div>
     </div>
 
     <div class="filter-bar">
         <div class="controls">
-            <form method="get" action="<%= ctx %>/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
+            <form method="get" action="<%= ctx %>/admin/seat/seatManage.jsp" style="margin:0; display:inline-flex; gap:8px;">
                 <select id="game" name="game" onchange="this.form.submit()">
                     <option value="" <%= !isGameSelected ? "selected" : "" %>>-- 선택 --</option>
                     <option value="1" <%= "1".equals(game_idx) ? "selected" : "" %>>리그 오브 레전드</option>
@@ -391,7 +386,7 @@
 
             <div class="controls" <%= !isGameSelected ? "hidden" : "" %>>
                 <form method="get" action="<%= ctx %>/seatManage" style="margin:0;">
-                    <input type="hidden" name="game" value="<%= request.getParameter("game") != null && !"null".equals(request.getParameter("game")) ? request.getParameter("game") : "" %>">
+                    <input type="hidden" name="game" value="<%= isGameSelected ? game_idx : "" %>">
                     <select id="matchId" name="matchId" onchange="this.form.submit()" required>
                         <option value="" disabled <%= (matchIdParam == null || matchIdParam.trim().isEmpty()) ? "selected" : "" %>>-- 경기 선택 --</option>
                         <%
@@ -422,7 +417,7 @@
         </div>
 
         <div class="controls">
-            <a href="<%= ctx %>/seat/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
+            <a href="<%= ctx %>/seat/seatSelect?matchId=<%= matchId %>" target="_blank">사용자 화면 미리보기</a>
         </div>
     </div>
 

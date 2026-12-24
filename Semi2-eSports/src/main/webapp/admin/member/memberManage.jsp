@@ -64,7 +64,7 @@
             }
         }
 
-        response.sendRedirect(ctx + "/member/memberManage.jsp?msg=" + URLEncoder.encode(resultMsg, "UTF-8"));
+        response.sendRedirect(ctx + "/admin/member/memberManage.jsp?msg=" + URLEncoder.encode(resultMsg, "UTF-8"));
         return;
     }
 
@@ -178,14 +178,14 @@
     <% if (editTarget != null) { %>
     <div class="box" style="border-color:#c8aa6e;">
         <h2>회원 수정 (#<%= editTarget.get("MEMBER_IDX") %> - 아이디/비밀번호/이름만 수정)</h2>
-        <form action="<%= ctx %>/member/memberManage.jsp" method="post" class="inline-form">
+        <form action="<%= ctx %>/admin/member/memberManage.jsp" method="post" class="inline-form">
             <input type="hidden" name="action" value="edit">
             <input type="hidden" name="memberIdx" value="<%= editTarget.get("MEMBER_IDX") %>">
             <input type="text" name="userId" value="<%= editTarget.get("USER_ID") %>" placeholder="아이디" required>
             <input type="text" name="newPw" placeholder="새 비밀번호(선택)">
             <input type="text" name="userName" value="<%= editTarget.get("USER_NAME") %>" placeholder="이름" required>
             <button type="submit" class="btn-sm">저장</button>
-            <a href="<%= ctx %>/member/memberManage.jsp" class="btn-sm">취소</a>
+            <a href="<%= ctx %>/admin/member/memberManage.jsp" class="btn-sm">취소</a>
         </form>
     </div>
     <% } %>
@@ -234,8 +234,8 @@
                 <td><%= nickname != null ? nickname : "-" %></td>
                 <td><%= userRole != null ? userRole : "USER" %></td>
                 <td>
-                    <a href="<%= ctx %>/member/memberManage.jsp?editIdx=<%= idxObj %>" class="btn-sm">수정</a>
-                    <form action="<%= ctx %>/member/memberManage.jsp" method="post" style="display:inline;"
+                    <a href="<%= ctx %>/admin/member/memberManage.jsp?editIdx=<%= idxObj %>" class="btn-sm">수정</a>
+                    <form action="<%= ctx %>/admin/member/memberManage.jsp" method="post" style="display:inline;"
                           onsubmit="return confirm('정말 이 회원을 삭제하시겠습니까?');">
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="memberIdx" value="<%= idxObj %>">

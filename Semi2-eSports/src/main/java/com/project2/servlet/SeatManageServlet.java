@@ -84,7 +84,7 @@ public class SeatManageServlet extends HttpServlet {
         request.setAttribute("reservedSeats", reservedSeats);
         request.setAttribute("reserverMap", reserverMap);
 
-        RequestDispatcher rd = request.getRequestDispatcher("/seat/seatManage.jsp");
+        RequestDispatcher rd = request.getRequestDispatcher("/admin/seat/seatManage.jsp");
         rd.forward(request, response);
     }
 

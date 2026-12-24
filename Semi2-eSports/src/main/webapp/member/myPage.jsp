@@ -33,22 +33,11 @@
     // 변수명 충돌 방지용 member_id
     String member_id = memberId;
     List myReservations = Collections.emptyList();
-    List myPosts = Collections.emptyList();
-
     try {
         memberDAO mDao = new memberDAO();
-
-        List fetchedReservations = mDao.getMyReservations(member_id);
-        if (fetchedReservations != null) {
-            myReservations = fetchedReservations;
-        }
-
-        Integer memberIdx = mDao.getMemberIdxByUserId(member_id);
-        if (memberIdx != null && memberIdx.intValue() > 0) {
-            List fetchedPosts = mDao.getMyPostsByIdx(memberIdx.intValue());
-            if (fetchedPosts != null) {
-                myPosts = fetchedPosts;
-            }
+        List fetched = mDao.getMyReservations(member_id);
+        if (fetched != null) {
+            myReservations = fetched;
         }
     } catch (Exception e) {
         e.printStackTrace();
@@ -233,39 +222,30 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>12</td>
-                        <td class="text-left"><a href="<%= ctx %>/board/boardContent.jsp?boardIdx=12"></a></td>
-                        <td>2026-12-19</td>
-                        <td>42</td>
-                    </tr>
-
-                    <% if (myPosts == null || myPosts.isEmpty()) { %>
+                    <% if (myBoards == null || myBoards.isEmpty()) { %>
                         <tr>
-                            <td colspan="4" style="text-align: center; padding: 20px; color: #8892a4;">
+                            <td colspan="6" style="text-align: center; padding: 20px; color: #8892a4;">
                                 작성한 게시글이 없습니다.
                             </td>
                         </tr>
                     <% } else {
-                        for (int i = 0; i < myPosts.size(); i++) {
-                            Map post = (Map) myPosts.get(i);
-                            Object boardIdx = post.get("BOARD_IDX");
-                            Object title = post.get("TITLE");
-                            Object regDateObj = post.get("REG_DATE");
-                            String regDateStr = (regDateObj instanceof java.util.Date)
-                                ? sdf.format((java.util.Date) regDateObj).substring(0, 10)
-                                : "-";
-                            Object readCount = post.get("READ_COUNT");
+                        for (BoardDTO b : myBoards) {
+                            String cat = b.getCategory();
+                            String catClass = "cat-free";
+                            if ("NOTICE".equals(cat)) catClass = "cat-notice";
+                            else if ("MATCH".equals(cat)) catClass = "cat-match";
                     %>
                         <tr>
-                            <td><%= boardIdx %></td>
+                            <td><%= b.getBoardIdx() %></td>
+                            <td><span class="cat-pill <%= catClass %>"><%= cat != null ? cat : "-" %></span></td>
                             <td class="text-left">
-                                <a href="../board/boardView.jsp?idx=<%= boardIdx %>">
-                                    <%= title != null ? title : "(제목 없음)" %>
+                                <a href="<%= ctx %>/board/boardContent.jsp?boardIdx=<%= b.getBoardIdx() %>">
+                                    <%= b.getTitle() %>
                                 </a>
                             </td>
-                            <td><%= regDateStr %></td>
-                            <td><%= readCount != null ? readCount : 0 %></td>
+                            <td><%= b.getHitCnt() %></td>
+                            <td><%= b.getLikeCnt() %></td>
+                            <td><%= b.getRegDate() %></td>
                         </tr>
                     <%  }
                        } %>
