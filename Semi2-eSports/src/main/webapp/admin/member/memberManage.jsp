@@ -157,16 +157,11 @@
 </head>
 <body>
 
-    <div class="header">
-        <h1><span class="badge">ADMIN</span>회원 관리 (추가 / 수정 / 삭제)</h1>
-        <a href="<%= ctx %>/admin/admin.jsp">[ 관리자 메인 ]</a>
-        &nbsp;|&nbsp;
-        <a href="<%= ctx %>/index.jsp">[ 메인 화면 ]</a>
-    </div>
+    <%@include file="../adminheader.jsp" %>
 
     <div class="box">
         <h2>회원 추가 (USER 전용)</h2>
-        <form action="<%= ctx %>/member/memberManage.jsp" method="post" class="inline-form">
+        <form action="<%= ctx %>/admin/member/memberManage.jsp" method="post" class="inline-form">
             <input type="hidden" name="action" value="add">
             <input type="text" name="userId" placeholder="아이디" required>
             <input type="text" name="userPw" placeholder="비밀번호" required>
