@@ -57,6 +57,35 @@ public class PlayerDAO {
 	}
 	
 	
+	/** 선수 추가 (성공 1, 같은 팀에 같은 이름이 있으면 -2, 오류 -1) */
+	public int insertPlayer(PlayerDTO dto) {
+		String checkSql = "SELECT COUNT(*) FROM player WHERE team_idx = ? AND LOWER(player_nick) = LOWER(?)";
+		String insertSql = "INSERT INTO player (player_idx, team_idx, player_nick, position, player_pic) "
+				+ "VALUES (seq_player_idx.nextval, ?, ?, ?, ?)";
+
+		try (Connection conn = com.project2.db.Project2DB.getConn()) {
+			try (PreparedStatement ps = conn.prepareStatement(checkSql)) {
+				ps.setInt(1, dto.getTeam_idx());
+				ps.setString(2, dto.getPlayer_nick());
+				try (ResultSet rs = ps.executeQuery()) {
+					if (rs.next() && rs.getInt(1) > 0) {
+						return -2;
+					}
+				}
+			}
+			try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+				ps.setInt(1, dto.getTeam_idx());
+				ps.setString(2, dto.getPlayer_nick());
+				ps.setString(3, dto.getPosition());
+				ps.setString(4, dto.getPlayer_pic());
+				return ps.executeUpdate();
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			return -1;
+		}
+	}
+
 	/** rows 한 줄 : {player_idx, team_idx, kills, deaths, assists, cs}
 	 *  이미 있는 기록은 수정, 없으면 추가 */
 	public boolean saveSetStats(int matchIdx, int setNo, List<int[]> rows) {
@@ -95,16 +124,54 @@ public class PlayerDAO {
 	}
 	
 	
+	/** 세트 경기 시간(분) 조회. 입력 전이면 0, 결과가 등록되지 않은 세트면 -1 */
+	public double getPlayMin(int matchIdx, int setNo) {
+		String sql = "SELECT play_min FROM match_set_result WHERE match_idx = ? AND set_no = ?";
+
+		try (Connection conn = com.project2.db.Project2DB.getConn();
+			 PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, matchIdx);
+			ps.setInt(2, setNo);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					return rs.getDouble(1);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return -1;
+	}
+
+	/** 세트 경기 시간(분) 저장. 결과가 등록되지 않은 세트면 0 */
+	public int savePlayMin(int matchIdx, int setNo, double playMin) {
+		String sql = "UPDATE match_set_result SET play_min = ? WHERE match_idx = ? AND set_no = ?";
+
+		try (Connection conn = com.project2.db.Project2DB.getConn();
+			 PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setDouble(1, playMin);
+			ps.setInt(2, matchIdx);
+			ps.setInt(3, setNo);
+			return ps.executeUpdate();
+		} catch (Exception e) {
+			e.printStackTrace();
+			return -1;
+		}
+	}
+
+	/** {세트 수, KDA, 분당 CS, 킬 관여율}. 경기 시간이 입력된 세트가 없으면 분당 CS는 -1 */
 	public double[] getPlayerStat(int playerIdx) {
 	    String sql =
 	        "SELECT COUNT(*), "
 	      + " (SUM(s.kills) + SUM(s.assists)) / GREATEST(SUM(s.deaths), 1), "
-	      + " AVG(s.cs), "
+	      + " NVL(SUM(CASE WHEN r.play_min > 0 THEN s.cs END) "
+	      + "     / SUM(CASE WHEN r.play_min > 0 THEN r.play_min END), -1), "
 	      + " (SUM(s.kills) + SUM(s.assists)) / NULLIF(SUM(t.team_kills), 0) * 100 "
 	      + "FROM player_stat s "
 	      + "JOIN (SELECT match_idx, set_no, team_idx, SUM(kills) AS team_kills "
 	      + "      FROM player_stat GROUP BY match_idx, set_no, team_idx) t "
 	      + "  ON t.match_idx = s.match_idx AND t.set_no = s.set_no AND t.team_idx = s.team_idx "
+	      + "LEFT JOIN match_set_result r ON r.match_idx = s.match_idx AND r.set_no = s.set_no "
 	      + "WHERE s.player_idx = ?";
 
 	    try (Connection conn = com.project2.db.Project2DB.getConn();
