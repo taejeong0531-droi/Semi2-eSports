@@ -71,76 +71,6 @@
         margin: 16px auto 0;
     }
 
-    /* 관리자 페이지 스타일 헤더 & 관리 메뉴 */
-    .admin-header-box {
-        background-color: #161a24;
-        border: 1px solid #c8aa6e;
-        padding: 15px 20px;
-        margin-bottom: 12px;
-        text-align: center;
-    }
-    .admin-header-box h1 {
-        margin: 0 0 8px 0;
-        font-size: 22px;
-        color: #f0e6d2;
-    }
-    .admin-badge {
-        background-color: #e2012d;
-        color: #ffffff;
-        font-size: 12px;
-        padding: 2px 6px;
-        margin-right: 8px;
-        vertical-align: middle;
-    }
-    .admin-header-links {
-        display: inline-flex;
-        gap: 14px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-    .admin-home-link {
-        color: #ffffff;
-        text-decoration: none;
-        font-size: 14px;
-    }
-    .admin-home-link:hover {
-        color: #c8aa6e;
-    }
-    .admin-nav-box {
-        background-color: #161a24;
-        border: 1px solid #333333;
-        padding: 16px 20px;
-        margin-bottom: 16px;
-    }
-    .admin-nav-title {
-        margin: 0 0 12px 0;
-        font-size: 16px;
-        color: #c8aa6e;
-    }
-    .admin-menu-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-    }
-    .admin-menu-btn {
-        display: inline-block;
-        padding: 10px 16px;
-        background-color: #232a3a;
-        border: 1px solid #555555;
-        color: #ffffff;
-        text-decoration: none;
-        font-size: 14px;
-    }
-    .admin-menu-btn:hover {
-        background-color: #2e374d;
-        border-color: #c8aa6e;
-    }
-    .admin-menu-btn.is-active {
-        background-color: #2e374d;
-        border-color: #c8aa6e;
-    }
-
     .filter-bar {
         display: flex;
         justify-content: space-between;
@@ -355,24 +285,7 @@
 <body>
 
 <div class="container">
-    <div class="admin-header-box">
-        <h1><span class="admin-badge">ADMIN</span>Semi2 eSports 관리자 페이지</h1>
-        <div class="admin-header-links">
-            <a href="<%= ctx %>/index.jsp" class="admin-home-link">[ 메인 화면으로 돌아가기 ]</a>
-            <a href="<%= ctx %>/admin/admin.jsp" class="admin-home-link">[ 관리자 페이지로 돌아가기 ]</a>
-        </div>
-    </div>
-
-    <div class="admin-nav-box">
-        <h2 class="admin-nav-title">관리 메뉴</h2>
-        <div class="admin-menu-list">
-            <a href="<%= ctx %>/admin/match/Match.jsp" class="admin-menu-btn">대회 / 경기 관리</a>
-            <a href="<%= ctx %>/admin/player/PlayerAdd.jsp" class="admin-menu-btn">팀 관리</a>
-            <a href="<%= ctx %>/admin/ranking/RankingAdd.jsp" class="admin-menu-btn">랭킹 관리</a>
-            <a href="<%= ctx %>/admin/seat/seatManage.jsp" class="admin-menu-btn is-active">좌석 예매 현황 &amp; 수정</a>
-            <a href="<%= ctx %>/admin/board/boardManage.jsp" class="admin-menu-btn">커뮤니티 관리</a>
-        </div>
-    </div>
+    <%@include file="../adminheader.jsp" %>
 
     <div class="filter-bar">
         <div class="controls">
