@@ -1,83 +1,115 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%@ page import="java.util.*, java.io.File, com.project2.team.*" %>
+<%@ include file="../board/adminAuth.jsp" %>
+<%
+  ArrayList<TeamDTO> teamList = new TeamDAO().TeamNameList();
+
+  // img/playerImg 폴더에 있는 사진 파일 이름 목록
+  List<String> picList = new ArrayList<String>();
+  String picDir = application.getRealPath("/img/playerImg");
+  File[] picFiles = (picDir != null) ? new File(picDir).listFiles() : null;
+  if (picFiles != null) {
+    for (File f : picFiles) {
+      if (f.isFile()) picList.add(f.getName());
+    }
+    Collections.sort(picList);
+  }
+%>
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<title>선수추가</title>
+  <meta charset="UTF-8">
+  <title>선수 추가</title>
+  <link rel="stylesheet" type="text/css" href="../../css/admin.css">
+  <link rel="stylesheet" type="text/css" href="../../css/adminForm.css">
 </head>
 <body>
-<h2>선수추가</h2>
-<form name="playerAdd" action="PlayerAdd_ok.jsp" method="post">
-  <label>소속팀</label>
-  <select name="team_idx" id="teamSelect" onchange="syncTeamLogo()" required>
-    <option value="" data-logo="">--팀선택!--</option>
-    <option value="1" data-logo="../img/images/teams/T1.png">T1</option>
-    <option value="2" data-logo="../img/images/teams/Geng.png">GenG</option>
-    <option value="3" data-logo="../img/images/teams/Hanwa.png">HLE</option>
-    <option value="4" data-logo="../img/images/teams/Bnk.png">BNK</option>
-    <option value="5" data-logo="../img/images/teams/DnSoop.png">DNSoopers</option>
-    <option value="6" data-logo="../img/images/teams/DplusKia.png">DplusKia</option>
-    <option value="7" data-logo="../img/images/teams/Brion.png">HanjinBrion</option>
-    <option value="8" data-logo="../img/images/teams/Kiwoom.png">KiwoomDRX</option>
-    <option value="9" data-logo="../img/images/teams/Kt.png">KtRolster</option>
-    <option value="12" data-logo="../img/images/teams/NongShim.png">NongShimRedForce</option>
-  </select>
-  <br>
+<%@include file="../adminheader.jsp" %>
 
-  <label>선수이름</label>
-  <input type="text" name="player_nick" required>
-  <br>
+<div class="admin-form-wrap">
+  <div class="sub-nav">
+    <a href="../player/PlayerAdd.jsp" class="is-active">선수 추가</a>
+    <a href="../ranking/RankingAdd.jsp">경기 결과 등록</a>
+    <a href="../player/PlayerStatAdd.jsp">선수 기록 입력</a>
+  </div>
 
-  <label>포지션</label>
-  <select name="position" required>
-    <option value="">--포지션선택!--</option>
-    <option value="mid">미드</option>
-    <option value="jungle">정글</option>
-    <option value="top">탑</option>
-    <option value="adc">원딜</option>
-    <option value="sup">서폿</option>
-  </select>
-  <br>
+  <form name="playerAdd" action="PlayerAdd_ok.jsp" method="post">
+    <fieldset>
+      <legend>선수 추가</legend>
 
-  <label>선수설명</label>
-  <input type="text" name="title" placeholder="한줄 소개 또는 타이틀">
-  <br>
+      <div class="form-row">
+        <label for="teamSelect">소속팀</label>
+        <select name="team_idx" id="teamSelect" required>
+          <option value="">-- 팀 선택 --</option>
+          <% if (teamList != null) {
+               for (TeamDTO t : teamList) { %>
+          <option value="<%= t.getTeam_idx() %>"><%= t.getTeam_name() %></option>
+          <%   }
+             } %>
+        </select>
+      </div>
 
-  <label>팀로고</label>
-  <input type="hidden" name="player_logo" id="playerLogo">
-  <img id="teamLogoPreview" src="" alt="팀로고 미리보기" style="height:40px; object-fit:contain; display:none; vertical-align:middle;">
-  <span id="teamLogoText">팀을 선택하면 자동 적용됩니다.</span>
-  <br>
+      <div class="form-row">
+        <label for="playerNick">선수 이름</label>
+        <input type="text" name="player_nick" id="playerNick" maxlength="50" required>
+      </div>
 
-  <label>선수사진</label>
-  <input type="text" name="player_pic" placeholder="..img/playerImg/faker.png">
-  <br>
+      <div class="form-row">
+        <label for="position">포지션</label>
+        <select name="position" id="position" required>
+          <option value="">-- 포지션 선택 --</option>
+          <option value="top">탑</option>
+          <option value="jgl">정글</option>
+          <option value="mid">미드</option>
+          <option value="adc">원딜</option>
+          <option value="sup">서폿</option>
+        </select>
+      </div>
 
-  <input type="submit" value="확인">
-</form>
+      <div class="form-row">
+        <label for="playerPic">선수 사진</label>
+        <select name="player_pic" id="playerPic">
+          <option value="">-- 사진 없음 --</option>
+          <% for (String pic : picList) { %>
+          <option value="/img/playerImg/<%= pic %>"><%= pic %></option>
+          <% } %>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <span>미리보기</span>
+        <div class="pic-preview">
+          <img id="picPreview" alt="선수 사진 미리보기" style="display:none;">
+          <span id="picText" class="form-hint">사진을 선택하면 여기에 표시됩니다.</span>
+        </div>
+      </div>
+
+      <input type="submit" value="선수 추가">
+    </fieldset>
+  </form>
+</div>
 
 <script>
-function syncTeamLogo() {
-  const select = document.getElementById("teamSelect");
-  const selected = select.options[select.selectedIndex];
-  const logoUrl = selected ? (selected.dataset.logo || "") : "";
+const playerPic = document.getElementById("playerPic");
 
-  document.getElementById("playerLogo").value = logoUrl;
+function showPic() {
+  const img = document.getElementById("picPreview");
+  const txt = document.getElementById("picText");
 
-  const img = document.getElementById("teamLogoPreview");
-  const txt = document.getElementById("teamLogoText");
-
-  if (logoUrl) {
-    img.src = logoUrl;
-    img.style.display = "inline-block";
-    txt.textContent = logoUrl;
+  if (playerPic.value) {
+    img.src = "<%= request.getContextPath() %>" + playerPic.value;
+    img.style.display = "block";
+    txt.style.display = "none";
   } else {
     img.removeAttribute("src");
     img.style.display = "none";
-    txt.textContent = "팀을 선택하면 자동 적용됩니다.";
+    txt.style.display = "inline";
   }
 }
+
+playerPic.addEventListener("change", showPic);
+showPic();
 </script>
 </body>
 </html>

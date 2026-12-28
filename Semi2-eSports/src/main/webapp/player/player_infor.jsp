@@ -10,7 +10,7 @@
   PlayerDTO p = pdao.getPlayerByIdx(playerIdx);
   TeamDTO t = (p != null) ? new TeamDAO().selectTeamByIdx(p.getTeam_idx()) : null;
 
-  // {세트 수, KDA, 평균 CS, 킬 관여율}
+  // {세트 수, KDA, 분당 CS, 킬 관여율}
   double[] stat = (p != null) ? pdao.getPlayerStat(playerIdx) : null;
   boolean hasStat = stat != null && stat[0] > 0;
 
@@ -78,7 +78,7 @@
   <h2>선수 지표 <span>PLAYER STATS</span></h2>
   <div class="stats">
     <div class="box"><small>KDA</small><b><%= hasStat ? String.format("%.1f", stat[1]) : "-" %></b></div>
-    <div class="box"><small>평균 CS</small><b><%= hasStat ? String.format("%.1f", stat[2]) : "-" %></b></div>
+    <div class="box"><small>분당 CS</small><b><%= hasStat && stat[2] >= 0 ? String.format("%.1f", stat[2]) : "-" %></b></div>
     <div class="box"><small>킬 관여율</small><b><%= hasStat ? Math.round(stat[3]) + "%" : "-" %></b></div>
   </div>
 
@@ -93,7 +93,6 @@
     </a>
     <div class="row"><span>포지션</span><b><%= posName %></b></div>
     <div class="row"><span>지역</span><b>대한민국</b></div>
-    <div class="row"><span>기준 기록</span><b><%= hasStat ? (int) stat[0] + "세트" : "기록 없음" %></b></div>
   </div>
 
   <% if (!posDesc.isEmpty()) { %>

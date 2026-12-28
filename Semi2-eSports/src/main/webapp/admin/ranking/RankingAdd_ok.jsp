@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="com.project2.match.*, com.project2.matchresult.*" %>
+<%@ include file="../board/adminAuth.jsp" %>
 <% request.setCharacterEncoding("UTF-8"); %>
 <jsp:useBean id="mrdto" class="com.project2.matchresult.MatchResultDTO" />
 <jsp:setProperty name="mrdto" property="*" />
@@ -26,7 +27,8 @@ if (valid && (s1 == need || s2 == need)) {
     int result = new MatchResultDAO().insertMatchResult(mrdto, sets);
 
     if (result > 0) {
-        response.sendRedirect("../../ranking/ranking.jsp");
+        // 결과 저장 후 같은 경기의 1세트 선수 기록 입력으로 이동
+        response.sendRedirect("../player/PlayerStatAdd.jsp?match_idx=" + mrdto.getMatch_idx() + "&set_no=1");
         return;
     }
     msg = (result == -2) ? "이미 결과가 등록된 경기입니다." : "등록에 실패했습니다.";
