@@ -176,6 +176,33 @@
 	.match-right-meta { width: 110px; flex-shrink: 0; display: flex; justify-content: flex-end; }
 	.match-status { font-size: 13px; font-weight: 700; color: var(--accent); }
 	.match-box.is-disabled .match-status { color: var(--muted); }
+	
+	html {
+		-webkit-text-size-adjust: 100%;
+		font-size: 16px;
+	}
+	
+	.site-header,
+	.site-footer,
+	.duo-header,
+	.duo-footer,
+	header.site-header,
+	footer.site-footer {
+		width: calc(100% - 32px) !important;
+		max-width: 1200px !important;
+		margin-left: auto !important;
+		margin-right: auto !important;
+		box-sizing: border-box !important;
+		font-size: 14px !important;
+	}
+	
+	.site-header .header-inner,
+	.duo-header .header-inner {
+		width: 100% !important;
+		max-width: none !important;
+		box-sizing: border-box !important;
+	}
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 </style>
 </head>
 <body>
