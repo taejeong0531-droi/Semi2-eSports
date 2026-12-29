@@ -4,8 +4,11 @@
     request.setCharacterEncoding("UTF-8");
     String ctx = request.getContextPath();
 
-    // 게임 선택 파라미터 수신 (최초 진입 시 null -> 경기 일정 영역 숨김)
     String game_idx = request.getParameter("game");
+    if (game_idx == null || game_idx.trim().isEmpty()) {
+        Object gameAttr = request.getAttribute("game");
+        if (gameAttr != null) game_idx = String.valueOf(gameAttr);
+    }
     boolean isGameSelected = ("1".equals(game_idx) || "2".equals(game_idx));
 
     List<MatchDTO> matchList = new ArrayList<>();
@@ -419,6 +422,7 @@
             </div>
             <form action="<%= ctx %>/seatManage" method="post" id="applySeatForm">
                 <input type="hidden" name="action" value="apply">
+                <input type="hidden" name="game" value="<%= (game_idx != null) ? game_idx : "" %>">
                 <input type="hidden" name="matchId" value="<%= matchId %>">
                 <input type="hidden" name="changesJson" id="changesJsonInput" value="[]">
                 <div class="panel-actions">
