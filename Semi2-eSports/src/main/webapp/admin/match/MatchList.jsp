@@ -67,9 +67,9 @@
 						<colgroup>
 							<col style="width: 7%;">   <!-- MATCH_IDX -->
 							<col style="width: 11%;">  <!-- GAME_NAME -->
-							<col style="width: 13%;">  <!-- VENUE_NAME -->
-							<col style="width: 17%;">  <!-- TEAM1_NAME -->
-							<col style="width: 17%;">  <!-- TEAM2_NAME -->
+							<col style="width: 15%;">  <!-- VENUE_NAME -->
+							<col style="width: 15%;">  <!-- TEAM1_NAME -->
+							<col style="width: 15%;">  <!-- TEAM2_NAME -->
 							<col style="width: 11%;">  <!-- MATCH_DATE -->
 							<col style="width: 9%;">   <!-- ROUND_NAME -->
 							<col style="width: 7%;">   <!-- BEST_OF -->
