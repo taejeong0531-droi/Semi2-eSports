@@ -20,6 +20,8 @@
 
 	String game = request.getParameter("game");
 	if (game == null || game.isBlank()) game = "lol";
+	boolean isValGame = "val".equalsIgnoreCase(game.trim());
+	String activeGame = isValGame ? "val" : "lol";
 
 	String tab = request.getParameter("tab");
 	if (tab == null || tab.isBlank()) tab = "date";
@@ -125,30 +127,41 @@
 	MatchDTO liveMatch = null;
 	MatchDTO nextMatchAfterNow = null;
 	ArrayList<MatchDTO> lolList = new ArrayList<MatchDTO>();
+	ArrayList<MatchDTO> valList = new ArrayList<MatchDTO>();
 	ArrayList<MatchDTO> dateMatches = new ArrayList<MatchDTO>();
 	Map<String, ArrayList<MatchDTO>> allByDateMap = new LinkedHashMap<String, ArrayList<MatchDTO>>();
 
-	// 1차: LoL 필터 + 상단 LIVE/다음경기 요약 추출 + 주간/월간 카운트
+	// 1차: 게임별 분류 + 선택된 게임 기준 LIVE/다음경기 요약 및 주간/월간 카운트 집계
 	for (int i = 0; i < allList.size(); i++) {
 		MatchDTO m = allList.get(i);
 		String gName = (m.getGameName() == null) ? "" : m.getGameName().trim().toLowerCase();
 
-		boolean isLol = gName.isEmpty()
+		boolean isVal = gName.contains("val")
+			|| gName.contains("발로")
+			|| gName.contains("vct")
+			|| gName.contains("챌린저스");
+		boolean isLol = !isVal && (gName.isEmpty()
 			|| gName.contains("lol")
 			|| gName.contains("리그")
-			|| gName.contains("lck");
+			|| gName.contains("lck"));
 
-		if ("lol".equalsIgnoreCase(game) && !isLol) {
+		if (isVal) {
+			valList.add(m);
+		} else if (isLol) {
+			lolList.add(m);
+		}
+
+		// 현재 선택된 게임과 다르면 요약·캘린더 카운트에서 제외
+		if (isValGame != isVal) {
 			continue;
 		}
-		lolList.add(m);
 
 		String status = (m.getStatus() == null) ? "" : m.getStatus().trim();
 		Date mDate = m.getMatchDate();
 		String matchDay = (mDate != null) ? dayFmt.format(mDate) : "";
 
-		boolean isLiveStatus = "진행중".equals(status) || "LIVE".equalsIgnoreCase(status);
-		boolean isFinishedStatus = "종료".equals(status) || "FINISHED".equalsIgnoreCase(status);
+		boolean isLiveStatus = "진행중".equals(status) || "진행 중".equals(status) || "LIVE".equalsIgnoreCase(status);
+		boolean isFinishedStatus = "종료".equals(status) || "COMPLETED".equalsIgnoreCase(status) || "FINISHED".equalsIgnoreCase(status);
 
 		if (liveMatch == null && isLiveStatus) {
 			liveMatch = m;
@@ -173,12 +186,12 @@
 		}
 	}
 
-
 	// 2차: 탭 분기 (상단 요약과 중복 노출 허용)
 	// - tab=all: 예정 / 진행중 / 종료 모두 날짜별로 묶음
 	// - tab=date: 선택한 날짜(기본 오늘)만 날짜 그룹 헤더 없이 출력
-	for (int i = 0; i < lolList.size(); i++) {
-		MatchDTO m = lolList.get(i);
+	ArrayList<MatchDTO> targetList = isValGame ? valList : lolList;
+	for (int i = 0; i < targetList.size(); i++) {
+		MatchDTO m = targetList.get(i);
 		Date mDate = m.getMatchDate();
 		String matchDay = (mDate != null) ? dayFmt.format(mDate) : "";
 
@@ -201,15 +214,18 @@
 
 	MatchResultDAO dao = new MatchResultDAO();
 	int lolGameIdx = 1;
+	int valGameIdx = 2;
 	ArrayList<RankingDTO> lollist = dao.getRankingByGame(lolGameIdx);
+	ArrayList<RankingDTO> vallist = dao.getRankingByGame(valGameIdx);
+	ArrayList<RankingDTO> rankingList = isValGame ? vallist : lollist;
 %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <title>MatchSchedule.jsp</title>
+<link rel="stylesheet" href="<%= ctxPath %>/css/main.css">
 
-<link rel="stylesheet" href="../../css/main.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -325,7 +341,6 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 .cal-ul.active-day { border-color: var(--accent); background: rgba(163, 230, 53, 0.12); }
 .cal-ul.active-day li:last-child { color: var(--accent); font-weight: 700; }
 .cal-button { white-space: nowrap; }
-
 
 /* [복원] 본문 2단 레이아웃 */
 .main-layout { display: flex; gap: 20px; margin-top: 18px; align-items: flex-start; }
@@ -513,31 +528,45 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 .cal-cell.selected { border-color: var(--accent); }
 .cal-cell-count { font-size: 11px; color: var(--accent); font-weight: 700; }
 </style>
-
-
-
 </head>
 <body>
 
 <%@include file="../duoheader.jsp" %>
 
-
 <!-- 상단 배너 -->
-<section class="hi-banner">
-	<div>
-		<div class="banner-eyebrow">
-			<img alt="LCK" src="../img/banner/lck.jpg" class="main_img">
-			<span>SEASON 2026 / LCK FINALS</span>
+<% if (isValGame) { %>
+	<section class="hi-banner">
+		<div>
+			<div class="banner-eyebrow">
+				<img alt="VCT" src="<%= ctxPath %>/img/banner/val.jpg" class="main_img">
+				<span>SEASON 2026 / 챌린저스 코리아</span>
+			</div>
+			<h2>프로 e스포츠 경기 일정</h2>
+			<p class="banner-sub">발로란트 · 2026 챌린저스 코리아</p>
+			<p class="banner-venue">SEOUL / 잠실 비타500 콜로세움</p>
 		</div>
-		<h2>프로 e스포츠 경기 일정</h2>
-		<p class="banner-sub">리그 오브 레전드 · 2026 우리은행 LCK 파이널</p>
-		<p class="banner-venue">SEOUL / KSPO DOME</p>
-	</div>
-	<div class="banner-date-box">
-		<span class="banner-today-pill">기준일 · TODAY</span>
-		<div class="banner-date-num"><%= todayStr.substring(5).replace('-', '.') %></div>
-	</div>
-</section>
+		<div class="banner-date-box">
+			<span class="banner-today-pill">기준일 · TODAY</span>
+			<div class="banner-date-num"><%= todayStr.substring(5).replace('-', '.') %></div>
+		</div>
+	</section>
+<% } else { %>
+	<section class="hi-banner">
+		<div>
+			<div class="banner-eyebrow">
+				<img alt="LCK" src="<%= ctxPath %>/img/banner/lck.jpg" class="main_img">
+				<span>SEASON 2026 / LCK FINALS</span>
+			</div>
+			<h2>프로 e스포츠 경기 일정</h2>
+			<p class="banner-sub">리그 오브 레전드 · 2026 우리은행 LCK 파이널</p>
+			<p class="banner-venue">SEOUL / LoL PARK</p>
+		</div>
+		<div class="banner-date-box">
+			<span class="banner-today-pill">기준일 · TODAY</span>
+			<div class="banner-date-num"><%= todayStr.substring(5).replace('-', '.') %></div>
+		</div>
+	</section>
+<% } %>
 
 <!-- 캘린더 라인 -->
 <section class="cal">
@@ -551,7 +580,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 			boolean isSelected = weekDates[d].equals(selDate) && "date".equals(tab);
 		%>
 		<a class="cal-ul <%= isSelected ? "active-day" : "" %>"
-		   href="<%= baseUrl %>?game=<%= game %>&tab=date&date=<%= weekDates[d] %>&year=<%= realYear %>&month=<%= realMonth %>">
+		   href="<%= baseUrl %>?game=<%= activeGame %>&tab=date&date=<%= weekDates[d] %>&year=<%= realYear %>&month=<%= realMonth %>">
 			<ul class="cal-ul" style="border:none; padding:0; background:none;">
 				<li><%= weekDays[d] %></li>
 				<li><%= weekNums[d] %></li>
@@ -562,7 +591,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 	</div>
 
 	<div class="cal-button">
-		<button type="button" onclick="location.href='<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= currentYear %>&month=<%= currentMonth %>&modal=cal'">캘린더 보기</button>
+		<button type="button" onclick="location.href='<%= baseUrl %>?game=<%= activeGame %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= currentYear %>&month=<%= currentMonth %>&modal=cal'">캘린더 보기</button>
 	</div>
 </section>
 
@@ -570,8 +599,8 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 <section class="main-layout">
 	<aside class="left-side">
 		<div class="left-side-div">
-			<img alt="LCK 로고" src="<%= ctxPath %>/img/banner/lck.jpg" class="team-logo" onerror="this.style.display='none'">
-			<span>POWER RANKINGS</span>
+			<img alt="랭킹 로고" src="<%= ctxPath %>/img/banner/<%= isValGame ? "val.jpg" : "lck.jpg" %>" class="team-logo" onerror="this.style.display='none'">
+			<span><%= isValGame ? "VAL POWER RANKINGS" : "LOL POWER RANKINGS" %></span>
 		</div>
 		<table>
 			<tr>
@@ -581,16 +610,16 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 			</tr>
 
 			<%
-				if (lollist == null || lollist.isEmpty()) {
+				if (rankingList == null || rankingList.isEmpty()) {
 			%>
 			<tr>
 				<td colspan="3">랭킹 데이터가 없습니다.</td>
 			</tr>
 			<%
 				} else {
-					for (int i = 0; i < lollist.size(); i++) {
+					for (int i = 0; i < rankingList.size(); i++) {
 						if (i >= 8) break;
-						RankingDTO dto = lollist.get(i);
+						RankingDTO dto = rankingList.get(i);
 						String rankStr = String.format("%d", dto.getRank());
 						String logo = dto.getTeamLogo();
 						if (logo != null && logo.trim().startsWith("../")) {
@@ -690,7 +719,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 						</ul>
 					</div>
 					<div class="live-footer">
-						<span><%= summaryMatch.getGameName() != null ? summaryMatch.getGameName() : "리그 오브 레전드" %> Bo<%= summaryMatch.getBestOf() %></span>
+						<span><%= summaryMatch.getGameName() != null ? summaryMatch.getGameName() : (isValGame ? "발로란트" : "리그 오브 레전드") %> Bo<%= summaryMatch.getBestOf() %></span>
 					</div>
 				</div>
 			</div>
@@ -708,9 +737,9 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 		<section class="schedule-block">
 			<div class="card-head">
 				<div class="card-tabs">
-					<a href="<%= baseUrl %>?game=<%= game %>&tab=date&date=<%= selDate.isBlank() ? todayStr : selDate %>"
+					<a href="<%= baseUrl %>?game=<%= activeGame %>&tab=date&date=<%= selDate.isBlank() ? todayStr : selDate %>"
 					   class="<%= "date".equals(tab) ? "active" : "" %>"><%= displayDateLabel %></a>
-					<a href="<%= baseUrl %>?game=<%= game %>&tab=all"
+					<a href="<%= baseUrl %>?game=<%= activeGame %>&tab=all"
 					   class="<%= "all".equals(tab) ? "active" : "" %>">전체 일정</a>
 				</div>
 				<span><%= "all".equals(tab) ? "ALL MATCHES BY DATE" : "SELECTED DATE" %></span>
@@ -968,9 +997,9 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 	<div class="modal-card">
 		<div class="modal-head">
 			<div class="modal-nav">
-				<a href="<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= prevYear %>&month=<%= prevMonth %>&modal=cal">◀ 이전 달</a>
+				<a href="<%= baseUrl %>?game=<%= activeGame %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= prevYear %>&month=<%= prevMonth %>&modal=cal">◀ 이전 달</a>
 				<h3><%= currentYear %>년 <%= currentMonth %>월 경기 캘린더</h3>
-				<a href="<%= baseUrl %>?game=<%= game %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= nextYear %>&month=<%= nextMonth %>&modal=cal">다음 달 ▶</a>
+				<a href="<%= baseUrl %>?game=<%= activeGame %>&tab=<%= tab %>&date=<%= selDate %>&year=<%= nextYear %>&month=<%= nextMonth %>&modal=cal">다음 달 ▶</a>
 			</div>
 			<button type="button" onclick="closeModal('calModal')">닫기</button>
 		</div>
@@ -994,7 +1023,7 @@ button:hover { background: #263b5e; border-color: var(--accent); }
 				boolean isSel = dStr.equals(selDate);
 			%>
 				<a class="cal-cell <%= isToday ? "today" : "" %> <%= isSel ? "selected" : "" %>"
-				   href="<%= baseUrl %>?game=<%= game %>&tab=date&date=<%= dStr %>&year=<%= currentYear %>&month=<%= currentMonth %>">
+				   href="<%= baseUrl %>?game=<%= activeGame %>&tab=date&date=<%= dStr %>&year=<%= currentYear %>&month=<%= currentMonth %>">
 					<span><%= day %></span>
 					<% if (cnt > 0) { %>
 						<span class="cal-cell-count"><%= cnt %>경기</span>
