@@ -1,23 +1,31 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.*, com.project2.match.MatchDTO" %>
+<%@ include file="../board/adminAuth.jsp" %>
 <jsp:useBean id="mdao" class="com.project2.match.MatchDAO" />
 <%
-	ArrayList<MatchDTO> matchList = mdao.MatchAllList();
+    ArrayList<MatchDTO> matchList = mdao.MatchAllList();
 %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <title>경기 결과 등록</title>
-  <style>
-    .form-row { margin-bottom: 12px; }
-    .form-row label { display: block; margin-bottom: 4px; font-weight: bold; }
-  </style>
+  <link rel="stylesheet" type="text/css" href="../../css/admin.css">
+  <link rel="stylesheet" type="text/css" href="../../css/adminForm.css?v=2">
 </head>
 <body>
-  <h2>경기 결과 등록</h2>
+<%@include file="../adminheader.jsp" %>
+
+<div class="admin-form-wrap">
+  <div class="sub-nav">
+    <a href="../player/PlayerAdd.jsp">선수 추가</a>
+    <a href="../ranking/RankingAdd.jsp" class="is-active">경기 결과 등록</a>
+    <a href="../player/PlayerStatAdd.jsp">선수 기록 입력</a>
+  </div>
 
   <form action="RankingAdd_ok.jsp" method="post">
+    <fieldset>
+      <legend>경기 결과 등록</legend>
     <div class="form-row">
       <label for="matchSelect">경기 선택</label>
       <select id="matchSelect" name="match_idx" required>
@@ -28,12 +36,8 @@
               String t1Name = (m.getTeam1Name() != null) ? m.getTeam1Name() : ("팀#" + m.getTeam1Idx());
               String t2Name = (m.getTeam2Name() != null) ? m.getTeam2Name() : ("팀#" + m.getTeam2Idx());
         %>
-          <option value="<%= m.getMatchIdx() %>"
-                  data-t1="<%= m.getTeam1Idx() %>"
-                  data-t2="<%= m.getTeam2Idx() %>"
-                  data-t1-name="<%= t1Name %>"
-                  data-t2-name="<%= t2Name %>">
-            <%= m.getMatchIdx() %>경기: <%= t1Name %> vs <%= t2Name %>
+          <option value="<%= m.getMatchIdx() %>">
+            <%= (m.getGameName() != null) ? "[" + m.getGameName() + "] " : "" %><%= m.getMatchIdx() %>경기: <%= t1Name %> vs <%= t2Name %>
             <%= (m.getRoundName() != null) ? " (" + m.getRoundName() + ")" : "" %>
           </option>
         <%
@@ -48,45 +52,21 @@
     </div>
 
     <% for (int i = 1; i <= 5; i++) { %>
-		<div class="form-row">
-		  <label><%= i %>세트 승자</label>
-		  <select name="set_winner">
-		    <option value="">-- 안 함 --</option>
-		    <option value="1">1팀(왼쪽)</option>
-		    <option value="2">2팀(오른쪽)</option>
-		  </select>
-		</div>
-		<% } %>
+      <div class="form-row">
+        <label for="set<%= i %>"><%= i %>세트 승자</label>
+        <select name="set_winner" id="set<%= i %>">
+          <option value="">-- 안 함 --</option>
+          <option value="1">1팀(왼쪽)</option>
+          <option value="2">2팀(오른쪽)</option>
+        </select>
+      </div>
+    <% } %>
+      <p class="form-hint">승리 팀은 세트 결과로 자동 계산됩니다.</p>
+    </fieldset>
 
-    <div class="form-row">
-      <label for="winnerSelect">승리 팀</label>
-      <select id="winnerSelect" name="winner_team_idx" required>
-        <option value="">-- 경기를 먼저 선택하세요 --</option>
-      </select>
-    </div>
-    
-    <button type="submit">결과 등록</button>
+    <button type="submit">결과 등록 후 선수 기록 입력</button>
   </form>
+</div>
 
-  <script>
-    const matchSelect = document.getElementById("matchSelect");
-    const winnerSelect = document.getElementById("winnerSelect");
-
-    matchSelect.addEventListener("change", function () {
-      const opt = this.options[this.selectedIndex];
-      winnerSelect.innerHTML = '<option value="">-- 승리 팀 선택 --</option>';
-
-      if (!opt || !opt.value) return;
-
-      const t1 = opt.dataset.t1;
-      const t2 = opt.dataset.t2;
-      const t1Name = opt.dataset.t1Name;
-      const t2Name = opt.dataset.t2Name;
-
-      winnerSelect.insertAdjacentHTML("beforeend", `<option value="\${t1}">\${t1Name}</option>`);
-      winnerSelect.insertAdjacentHTML("beforeend", `<option value="\${t2}">\${t2Name}</option>`);
-      winnerSelect.insertAdjacentHTML("beforeend", `<option value="DRAW">무승부</option>`);
-    });
-  </script>
 </body>
 </html>

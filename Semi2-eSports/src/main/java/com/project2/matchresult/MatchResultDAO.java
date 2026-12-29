@@ -128,7 +128,7 @@ public class MatchResultDAO {
 	            up.executeUpdate();
 	        }
 	        
-	        String setSql = "INSERT INTO match_set_result VALUES "
+	        String setSql = "INSERT INTO match_set_result (set_result_idx, match_idx, set_no, winner_team_idx) VALUES "
 	                + "(seq_match_set_result.nextval, ?, ?, ?)";
 			  try (PreparedStatement sp = conn.prepareStatement(setSql)) {
 			      for (int i = 0; i < sets.size(); i++) {
