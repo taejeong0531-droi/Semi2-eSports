@@ -14,6 +14,8 @@
   for (MatchDTO m : matches) {
     if (m.getMatchIdx() == matchIdx) selected = m;
   }
+  // 선택한 경기의 게임에 따라 입력칸이 바뀜 (2 = 발로란트)
+  boolean isVal = selected != null && selected.getGameIdx() == 2;
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -21,7 +23,7 @@
   <meta charset="UTF-8">
   <title>선수 기록 입력</title>
   <link rel="stylesheet" type="text/css" href="../../css/admin.css">
-  <link rel="stylesheet" type="text/css" href="../../css/adminForm.css">
+  <link rel="stylesheet" type="text/css" href="../../css/adminForm.css?v=2">
 </head>
 <body>
 <%@include file="../adminheader.jsp" %>
@@ -42,7 +44,7 @@
       <% for (MatchDTO m : matches) {
            if ("취소".equals(m.getStatus())) continue; %>
         <option value="<%= m.getMatchIdx() %>" <%= m.getMatchIdx() == matchIdx ? "selected" : "" %>>
-          <%= m.getMatchIdx() %>경기: <%= m.getTeam1Name() %> vs <%= m.getTeam2Name() %> (<%= m.getStatus() %>)
+          [<%= m.getGameName() %>] <%= m.getMatchIdx() %>경기: <%= m.getTeam1Name() %> vs <%= m.getTeam2Name() %> (<%= m.getStatus() %>)
         </option>
       <% } %>
     </select>
@@ -60,7 +62,8 @@
   <form method="post" action="PlayerStatAdd_ok.jsp">
     <input type="hidden" name="match_idx" value="<%= matchIdx %>">
     <input type="hidden" name="set_no" value="<%= setNo %>">
-    <% double playMin = new PlayerDAO().getPlayMin(matchIdx, setNo); %>
+    <% if (!isVal) {
+         double playMin = new PlayerDAO().getPlayMin(matchIdx, setNo); %>
     <fieldset>
       <legend>경기 시간</legend>
       <% if (playMin < 0) { %>
@@ -73,6 +76,7 @@
         </div>
       <% } %>
     </fieldset>
+    <% } %>
     <div class="form-grid">
     <%
       int[] teams = { selected.getTeam1Idx(), selected.getTeam2Idx() };
@@ -86,7 +90,7 @@
         <p class="form-hint">등록된 선수가 없습니다.</p>
       <% } else { %>
         <table class="stat-table">
-          <tr><th>선수</th><th>포지션</th><th>킬</th><th>데스</th><th>어시</th><th>CS</th></tr>
+          <tr><th>선수</th><th>포지션</th><th>킬</th><th>데스</th><th>어시</th><%= isVal ? "<th>ACS</th><th>ADR</th>" : "<th>CS</th>" %></tr>
           <% for (PlayerDTO p : players) { %>
             <tr>
               <td><%= p.getPlayer_nick() %></td>
@@ -94,7 +98,12 @@
               <td><input type="number" min="0" name="k_<%= p.getPlayer_idx() %>"></td>
               <td><input type="number" min="0" name="d_<%= p.getPlayer_idx() %>"></td>
               <td><input type="number" min="0" name="a_<%= p.getPlayer_idx() %>"></td>
+              <% if (isVal) { %>
+              <td><input type="number" min="0" step="0.1" name="acs_<%= p.getPlayer_idx() %>"></td>
+              <td><input type="number" min="0" step="0.1" name="adr_<%= p.getPlayer_idx() %>"></td>
+              <% } else { %>
               <td><input type="number" min="0" name="cs_<%= p.getPlayer_idx() %>"></td>
+              <% } %>
             </tr>
           <% } %>
         </table>

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.*, com.project2.player.*" %>
+<%@ page import="java.util.*, com.project2.player.*, com.project2.team.*" %>
 <%@ include file="../board/adminAuth.jsp" %>
 <%
   request.setCharacterEncoding("UTF-8");
@@ -18,11 +18,18 @@
 
   nick = (nick == null) ? "" : nick.trim();
   pic = (pic == null) ? "" : pic.trim();
-  boolean posOk = position != null
-      && Arrays.asList("top", "jgl", "mid", "adc", "sup").contains(position);
-  boolean picOk = pic.isEmpty() || pic.matches("/img/playerImg/[^/\\\\<>\"']+");
 
-  if (teamIdx > 0 && !nick.isEmpty() && posOk && picOk) {
+  // 팀의 게임(2 = 발로란트)에 맞는 포지션, 사진 폴더인지 확인
+  TeamDTO team = (teamIdx > 0) ? new TeamDAO().selectTeamByIdx(teamIdx) : null;
+  boolean isVal = team != null && team.getGame_idx() == 2;
+  List<String> posList = isVal
+      ? Arrays.asList("duelist", "initiator", "controller", "sentinel")
+      : Arrays.asList("top", "jgl", "mid", "adc", "sup");
+  boolean posOk = position != null && posList.contains(position);
+  String picFolder = isVal ? "/img/valroplayerImg/" : "/img/playerImg/";
+  boolean picOk = pic.isEmpty() || pic.matches(picFolder + "[^/\\\\<>\"']+");
+
+  if (team != null && !nick.isEmpty() && posOk && picOk) {
     PlayerDTO dto = new PlayerDTO();
     dto.setTeam_idx(teamIdx);
     dto.setPlayer_nick(nick);

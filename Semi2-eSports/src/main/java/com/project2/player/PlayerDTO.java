@@ -8,6 +8,11 @@ public class PlayerDTO {
 	private String title;
 	private String player_logo;
 	private String player_pic;
+
+	// 화면 표시용 (player 테이블에는 없는 값)
+	private int game_idx;       // 1 = 롤, 2 = 발로란트
+	private String team_name;   // 무소속이면 null
+	private int stat_count;     // 입력된 경기 기록 수
 	
 	public PlayerDTO() {
 		// TODO Auto-generated constructor stub
@@ -80,6 +85,29 @@ public class PlayerDTO {
 	public void setPlayer_pic(String player_pic) {
 		this.player_pic = player_pic;
 	}
-	
+
+	public int getGame_idx() {
+		return game_idx;
+	}
+
+	public void setGame_idx(int game_idx) {
+		this.game_idx = game_idx;
+	}
+
+	public String getTeam_name() {
+		return team_name;
+	}
+
+	public void setTeam_name(String team_name) {
+		this.team_name = team_name;
+	}
+
+	public int getStat_count() {
+		return stat_count;
+	}
+
+	public void setStat_count(int stat_count) {
+		this.stat_count = stat_count;
+	}
 	
 }
