@@ -1,4 +1,4 @@
-package com.project2.db;
+  package com.project2.db;
 
 import javax.sql.*;
 import javax.naming.*;

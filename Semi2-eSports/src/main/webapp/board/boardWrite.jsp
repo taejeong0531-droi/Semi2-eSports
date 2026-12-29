@@ -1,88 +1,132 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.util.*" %>
+<%@ page import="java.text.SimpleDateFormat" %>
+<%@ page import="com.project2.match.MatchDAO, com.project2.match.MatchDTO" %>
 <%
-	request.setCharacterEncoding("UTF-8");
+    request.setCharacterEncoding("UTF-8");
 
-	Integer loginMemberIdx=(Integer)session.getAttribute("loginMemberIdx");
-	String loginRole=(String) session.getAttribute("loginRole");
-	if(loginMemberIdx==null) {
-%>
-<script>
-	alert("로그인 후 글을 작성할 수 있습니다.");
-	location.href="<%=request.getContextPath() %>/login.jsp";
-</script>
-<%
-		return;
-	}
-	boolean isAdmin="ADMIN".equalsIgnoreCase(loginRole);
+    String loginMemberId = (String) session.getAttribute("memberId");
+    String loginNickname = (String) session.getAttribute("nickname");
+    String loginRole = (String) session.getAttribute("role");
+    boolean isLoggedIn = (loginMemberId != null && !loginMemberId.isEmpty());
+
+    if (!isLoggedIn) {
+        out.println("<script>alert('로그인 후 이용할 수 있습니다.'); location.href='" + request.getContextPath() + "/member/login.jsp';</script>");
+        return;
+    }
+
+    String defaultCategory = request.getParameter("category");
+    if (defaultCategory == null || defaultCategory.isBlank()) {
+        defaultCategory = "FREE";
+    }
+
+    String selectedMatchIdx = request.getParameter("matchIdx");
+    if (selectedMatchIdx == null) selectedMatchIdx = "";
+
+    ArrayList<MatchDTO> matchList = new ArrayList<MatchDTO>();
+    try {
+        MatchDAO matDao = new MatchDAO();
+        ArrayList<MatchDTO> fetched = matDao.MatchAllList();
+        if (fetched != null) matchList = fetched;
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    SimpleDateFormat matchFmt = new SimpleDateFormat("MM/dd HH:mm");
+
+    String ctx = request.getContextPath();
+    String displayAuthor = (loginNickname != null && !loginNickname.isBlank()) ? loginNickname : loginMemberId;
+    boolean isAdmin = "ADMIN".equalsIgnoreCase(loginRole);
 %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-	<meta charset="UTF-8">
-	<title>글쓰기 - 통합 커뮤니티</title>
-	<link rel="stylesheet" href="<%= request.getContextPath() %>/css/community.css">
-	<style>
-		.es-form-card { background:#131924; border:1px solid #222b3a; border-radius:14px; padding:26px 28px; }
-		.es-field { margin-bottom:18px; }
-		.es-field label { display:block; font-size:13px; font-weight:700; color:#d5deee; margin-bottom:8px; }
-		.es-field select, .es-field input[type="text"], .es-field textarea {
-			width:100%; box-sizing:border-box; border-radius:8px; border:1px solid #222b3a;
-			background:#0b0f17; color:#e6edf7; font-size:14px; font-family:inherit;
-		}
-		.es-field select, .es-field input[type="text"] { height:42px; padding:0 12px; }
-		.es-field textarea { min-height:220px; padding:12px; resize:vertical; }
-		.es-form-btns { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
-		.es-btn-cancel {
-			display:inline-flex; align-items:center; height:40px; padding:0 16px; border-radius:8px;
-			border:1px solid #2d3b52; background:#18202e; color:#d5deee; text-decoration:none; font-size:14px; font-weight:600;
-		}
-	</style>
+<meta charset="UTF-8">
+<title>게시글 작성</title>
+<link rel="stylesheet" href="<%= ctx %>/css/main.css">
 </head>
-<body style="background:#0b0f17; margin:0;">
-	<div class="es-comm-wrap">
-		<div class="es-hero-card">
-			<div>
-				<div class="es-eyebrow">NEW POST · ANONYMOUS(<%="익명"+loginMemberIdx %>)</div>
-				<h2 class="es-hero-title">커뮤니티 글쓰기</h2>
-				<p class="es-hero-sub">게시글은 <strong>익명<%=loginMemberIdx %></strong>로 등록됩니다.</p>
-			</div>
-			<a href="boardList.jsp" class="es-btn-cancel">목록으로</a>
-		</div>
+<body>
+  <jsp:include page="/duoheader.jsp" />
 
-		<div class="es-form-card">
-			<form action="boardWrite_ok.jsp" method="post">
-				<div class="es-field">
-					<label for="category">말머리</label>
-					<select id="category" name="category" required>
-						<option value="CHEER">경기응원</option>
-						<option value="QNA">문의</option>
-						<%if(isAdmin) { %>
-							<option value="NOTICE">공지</option>
-						<%} %>
-					</select>
-				</div>
+  <div class="page-shell" style="margin-top: 16px;">
+    <section class="hero-banner">
+      <div>
+        <div class="hero-kicker">Community Hub · New Post</div>
+        <h1 class="hero-title">게시글 작성</h1>
+        <p class="hero-sub">작성자: <strong><%= displayAuthor %></strong> · 경기 후기, 자유 토론, 공지를 남겨보세요.</p>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">AUTHOR</div>
+        <div class="hero-stat-val"><%= displayAuthor %></div>
+      </div>
+    </section>
 
-				<div class="es-field">
-					<label for="match_idx">연동 경기 번호 (선택)</label>
-					<input type="text" id="match_idx" name="match_idx" placeholder="특정 경기와 연결하려면 경기 번호(예: 1) 입력, 없으면 비워두세요">
-				</div>
+    <main class="content-area">
+      <article class="post-card">
+        <form action="boardWrite_ok.jsp" method="post" class="form-card">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="category" class="form-label">말머리</label>
+              <select id="category" name="category" class="filter-select form-control" required onchange="toggleMatchSelect();">
+                <option value="FREE" <%= "FREE".equals(defaultCategory) ? "selected" : "" %>>자유</option>
+                <option value="MATCH" <%= "MATCH".equals(defaultCategory) ? "selected" : "" %>>경기</option>
+                <% if (isAdmin) { %>
+                  <option value="NOTICE" <%= "NOTICE".equals(defaultCategory) ? "selected" : "" %>>공지</option>
+                <% } %>
+              </select>
+            </div>
 
-				<div class="es-field">
-					<label for="title">제목</label>
-					<input type="text" id="title" name="title" maxlength="200" placeholder="제목을 입력하세요" required>
-				</div>
+            <div class="form-group">
+              <label for="matchIdx" class="form-label">경기 선택 (선택)</label>
+              <select id="matchIdx" name="matchIdx" class="filter-select form-control">
+                <option value="">선택 안 함</option>
+                <% for (MatchDTO m : matchList) {
+                    String mIdxStr = String.valueOf(m.getMatchIdx());
+                    String dateStr = (m.getMatchDate() != null) ? matchFmt.format(m.getMatchDate()) : "날짜미정";
+                    String t1 = (m.getTeam1Name() != null) ? m.getTeam1Name() : "";
+                    String t2 = (m.getTeam2Name() != null) ? m.getTeam2Name() : "";
+                    String round = (m.getRoundName() != null && !m.getRoundName().isBlank()) ? " · " + m.getRoundName() : "";
+                %>
+                  <option value="<%= mIdxStr %>" <%= mIdxStr.equals(selectedMatchIdx) ? "selected" : "" %>>
+                    [<%= dateStr %>] <%= t1 %> vs <%= t2 %><%= round %>
+                  </option>
+                <% } %>
+              </select>
+            </div>
+          </div>
 
-				<div class="es-field">
-					<label for="content">내용</label>
-					<textarea id="content" name="content" placeholder="내용을 입력하세요" required></textarea>
-				</div>
+          <div class="form-group">
+            <label for="title" class="form-label">제목</label>
+            <input type="text" id="title" name="title" required maxlength="150" placeholder="제목을 입력하세요" class="form-input">
+          </div>
 
-				<div class="es-form-btns">
-					<a href="boardList.jsp" class="es-btn-cancel">취소</a>
-					<button type="submit" class="es-btn-lime">등록하기</button>
-				</div>
-			</form>
-		</div>
-	</div>
+          <div class="form-group">
+            <label for="content" class="form-label">내용</label>
+            <textarea id="content" name="content" rows="12" required placeholder="내용을 입력하세요" class="form-textarea"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <a href="boardList.jsp" class="btn-ghost">목록으로</a>
+            <button type="submit" class="btn-lime">등록</button>
+          </div>
+        </form>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    function toggleMatchSelect() {
+      var category = document.getElementById('category').value;
+      var matchSelect = document.getElementById('matchIdx');
+      if (category === 'MATCH') {
+        matchSelect.disabled = false;
+      } else {
+        matchSelect.value = '';
+        matchSelect.disabled = true;
+      }
+    }
+    toggleMatchSelect();
+  </script>
+
+<jsp:include page="/duofooter.jsp" />
 </body>
 </html>

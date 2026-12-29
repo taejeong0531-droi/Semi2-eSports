@@ -1,0 +1,75 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.util.List, java.util.Map" %>
+<%@ page import="com.project2.member.memberDAO" %>
+<%
+    String ctx = request.getContextPath();
+    String memberId = (String) session.getAttribute("memberId");
+    if (memberId == null) {
+        memberId = (String) session.getAttribute("userId");
+    }
+    String role = (String) session.getAttribute("role");
+
+    if (memberId == null || !"ADMIN".equalsIgnoreCase(role)) {
+        response.sendRedirect(ctx + "/index.jsp");
+        return;
+    }
+
+    memberDAO memberDao = new memberDAO();
+    List memberList = memberDao.getAllMembers();
+%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Semi2 eSports - 관리자 페이지</title>
+<link rel="stylesheet" type="text/css" href="../css/admin.css">
+
+</head>
+<body>
+<%@include file="adminheader.jsp" %>
+    <div class="box">
+        <h2>회원 목록 (총 <%= memberList != null ? memberList.size() : 0 %>명)</h2>
+        <table>
+            <tr>
+                <th>번호</th>
+                <th>아이디</th>
+                <th>이름</th>
+                <th>닉네임</th>
+                <th>권한</th>
+            </tr>
+            <%
+                if (memberList == null || memberList.isEmpty()) {
+            %>
+            <tr>
+                <td colspan="5">가입된 회원이 없습니다.</td>
+            </tr>
+            <%
+                } else {
+                    for (int i = 0; i < memberList.size(); i++) {
+                        Object rowObj = memberList.get(i);
+                        if (!(rowObj instanceof Map)) continue;
+                        @SuppressWarnings("unchecked")
+                        Map<String, Object> m = (Map<String, Object>) rowObj;
+
+                        Object userId = m.get("USER_ID");
+                        Object userName = m.get("USER_NAME");
+                        Object nickname = m.get("NICKNAME");
+                        if (nickname == null) nickname = userName;
+                        Object userRole = m.get("ROLE");
+            %>
+            <tr>
+                <td><%= m.get("MEMBER_IDX") %></td>
+                <td><%= userId != null ? userId : "-" %></td>
+                <td><%= userName != null ? userName : "-" %></td>
+                <td><%= nickname != null ? nickname : "-" %></td>
+                <td><%= userRole != null ? userRole : "USER" %></td>
+            </tr>
+            <%
+                    }
+                }
+            %>
+        </table>
+    </div>
+
+</body>
+</html>

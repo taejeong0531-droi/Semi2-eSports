@@ -1,10 +1,10 @@
 package com.project2.team;
 
 public class TeamDTO {
-	int team_idx;
-	int game_idx;
-	String team_name;
-	String team_logo;
+	private int team_idx;
+	private int game_idx;
+	private String team_name;
+	private String team_logo;
 	
 	public TeamDTO() {
 		// TODO Auto-generated constructor stub

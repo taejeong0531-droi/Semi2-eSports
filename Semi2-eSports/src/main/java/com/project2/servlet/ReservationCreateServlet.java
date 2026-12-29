@@ -1,7 +1,13 @@
 package com.project2.servlet;
 
 import java.io.IOException;
-import java.sql.*;
+import java.net.URLEncoder;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -12,11 +18,14 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.project2.db.Project2DB;
+import com.project2.member.memberDAO;
+
 @WebServlet("/reservationCreate")
 public class ReservationCreateServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
-    private static final int MAX_SEATS_PER_BOOKING = 4; // 필요에 따라 조정
+    private static final int MAX_SEATS = 2;
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -24,33 +33,33 @@ public class ReservationCreateServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        // 1. 로그인 여부 확인
-        HttpSession session = request.getSession(false);
-        Object loginUserIdObj = (session != null) ? session.getAttribute("userId") : null;
-        if (loginUserIdObj == null) {
-            response.sendRedirect(request.getContextPath() + "/login.jsp?redirect=seatSelect");
+        Long memberIdx = resolveMemberIdx(request);
+        if (memberIdx == null) {
+            String matchParam = request.getParameter("matchId");
+            String target = request.getContextPath() + "/seat/seatSelect"
+                    + (matchParam != null && !matchParam.trim().isEmpty()
+                            ? "?matchId=" + matchParam.trim()
+                            : "");
+            String loginUrl = request.getContextPath() + "/member/login.jsp?redirect="
+                    + URLEncoder.encode(target, "UTF-8");
+            response.sendRedirect(loginUrl);
             return;
         }
-        long userId = Long.parseLong(String.valueOf(loginUserIdObj));
-
-        // 2. 파라미터 수신 및 검증
-        String matchIdParam = request.getParameter("matchId");
-        String selectedSeatsParam = request.getParameter("selectedSeats");
 
         int matchId;
         try {
-            matchId = Integer.parseInt(matchIdParam);
+            matchId = Integer.parseInt(request.getParameter("matchId"));
         } catch (Exception e) {
             redirectWithError(request, response, 1, "경기 정보가 올바르지 않습니다.");
             return;
         }
 
+        String selectedSeatsParam = request.getParameter("selectedSeats");
         if (selectedSeatsParam == null || selectedSeatsParam.trim().isEmpty()) {
             redirectWithError(request, response, matchId, "예매할 좌석을 선택해 주세요.");
             return;
         }
 
-        // 중복 코드 제거를 위해 Set 사용
         Set<String> seatCodes = new LinkedHashSet<>();
         for (String raw : selectedSeatsParam.split(",")) {
             String code = raw.trim();
@@ -59,84 +68,138 @@ public class ReservationCreateServlet extends HttpServlet {
             }
         }
 
-        if (seatCodes.isEmpty()) {
-            redirectWithError(request, response, matchId, "예매할 좌석을 선택해 주세요.");
+        if (seatCodes.isEmpty() || seatCodes.size() > MAX_SEATS) {
+            redirectWithError(
+                    request,
+                    response,
+                    matchId,
+                    "좌석은 1석 이상 " + MAX_SEATS + "석 이하로 선택해 주세요."
+            );
             return;
         }
 
-        if (seatCodes.size() > MAX_SEATS_PER_BOOKING) {
-            redirectWithError(request, response, matchId,
-                    "한 번에 최대 " + MAX_SEATS_PER_BOOKING + "석까지만 예매할 수 있습니다.");
-            return;
-        }
-
-        // 3. 트랜잭션 기반 중복 체크 및 예매 INSERT
-        String findSeatSql =
-                "SELECT seat_id, is_usable FROM seats WHERE seat_code = ?";
+        String selectSeatSql = "SELECT seat_idx, is_usable FROM seat WHERE seat_code = ?";
         String checkReservedSql =
-                "SELECT COUNT(*) FROM reservations WHERE match_id = ? AND seat_id = ? AND status = 'RESERVED'";
-        String insertResSql =
-                "INSERT INTO reservations (match_id, seat_id, user_id, status, reserved_at) " +
-                "VALUES (?, ?, ?, 'RESERVED', CURRENT_TIMESTAMP)";
+                "SELECT COUNT(*) FROM reservation WHERE match_idx = ? AND seat_idx = ?";
+        String insertReservationSql =
+                "INSERT INTO reservation (res_idx, match_idx, seat_idx, member_idx, res_at) " +
+                "VALUES (seq_reservation.NEXTVAL, ?, ?, ?, SYSDATE)";
 
         Connection conn = null;
+        Boolean prevAutoCommit = null;
+
         try {
-            conn = getConnection();
+            conn = Project2DB.getConn();
+            prevAutoCommit = conn.getAutoCommit();
             conn.setAutoCommit(false);
 
             for (String seatCode : seatCodes) {
-                long seatId;
+                long seatIdx;
                 String isUsable;
 
-                try (PreparedStatement pstmt = conn.prepareStatement(findSeatSql)) {
+                try (PreparedStatement pstmt = conn.prepareStatement(selectSeatSql)) {
                     pstmt.setString(1, seatCode);
                     try (ResultSet rs = pstmt.executeQuery()) {
                         if (!rs.next()) {
                             conn.rollback();
-                            redirectWithError(request, response, matchId,
-                                    "존재하지 않는 좌석(" + seatCode + ")이 포함되어 있습니다.");
+                            redirectWithError(request, response, matchId, "존재하지 않는 좌석입니다: " + seatCode);
                             return;
                         }
-                        seatId = rs.getLong("seat_id");
+                        seatIdx = rs.getLong("seat_idx");
                         isUsable = rs.getString("is_usable");
                     }
                 }
 
                 if (!"Y".equalsIgnoreCase(isUsable)) {
                     conn.rollback();
-                    redirectWithError(request, response, matchId,
-                            seatCode + " 좌석은 예매할 수 없는 좌석입니다.");
+                    redirectWithError(request, response, matchId, seatCode + " 좌석은 예매할 수 없는 좌석입니다.");
                     return;
                 }
 
                 try (PreparedStatement pstmt = conn.prepareStatement(checkReservedSql)) {
                     pstmt.setInt(1, matchId);
-                    pstmt.setLong(2, seatId);
+                    pstmt.setLong(2, seatIdx);
                     try (ResultSet rs = pstmt.executeQuery()) {
                         rs.next();
                         if (rs.getInt(1) > 0) {
                             conn.rollback();
-                            redirectWithError(request, response, matchId,
-                                    seatCode + " 좌석은 이미 다른 사용자가 예매했습니다.");
+                            redirectWithError(request, response, matchId, seatCode + " 좌석은 이미 예매된 좌석입니다.");
                             return;
                         }
                     }
                 }
 
-                try (PreparedStatement pstmt = conn.prepareStatement(insertResSql)) {
+                try (PreparedStatement pstmt = conn.prepareStatement(insertReservationSql)) {
                     pstmt.setInt(1, matchId);
-                    pstmt.setLong(2, seatId);
-                    pstmt.setLong(3, userId);
+                    pstmt.setLong(2, seatIdx);
+                    pstmt.setLong(3, memberIdx);
                     pstmt.executeUpdate();
                 }
             }
 
+            String gameName = "리그 오브 레전드";
+            String matchTitle = "경기 #" + matchId;
+
+            String matchSql =
+                    "SELECT ms.GAME_IDX, ms.ROUND_NAME, ms.MATCH_DATE, " +
+                    "       t1.TEAM_NAME AS TEAM1_NAME, t2.TEAM_NAME AS TEAM2_NAME " +
+                    "FROM MATCH_SCHEDULE ms " +
+                    "LEFT JOIN TEAM t1 ON ms.TEAM1_IDX = t1.TEAM_IDX " +
+                    "LEFT JOIN TEAM t2 ON ms.TEAM2_IDX = t2.TEAM_IDX " +
+                    "WHERE ms.MATCH_IDX = ?";
+
+            try (PreparedStatement pstmt = conn.prepareStatement(matchSql)) {
+                pstmt.setInt(1, matchId);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                        int gameIdx = rs.getInt("GAME_IDX");
+                        if (gameIdx == 2) {
+                            gameName = "발로란트";
+                        } else if (gameIdx == 3) {
+                            gameName = "FC 온라인";
+                        } else {
+                            gameName = "리그 오브 레전드";
+                        }
+
+                        String roundName = rs.getString("ROUND_NAME");
+                        String team1 = rs.getString("TEAM1_NAME");
+                        String team2 = rs.getString("TEAM2_NAME");
+                        Timestamp matchDate = rs.getTimestamp("MATCH_DATE");
+                        String datePart = (matchDate != null)
+                                ? new SimpleDateFormat("yyyy-MM-dd HH:mm").format(matchDate)
+                                : "";
+
+                        String teamsPart = (team1 != null && team2 != null) ? (team1 + " vs " + team2) : "";
+                        StringBuilder sb = new StringBuilder();
+                        if (roundName != null && !roundName.trim().isEmpty()) sb.append(roundName.trim());
+                        if (!teamsPart.isEmpty()) sb.append(sb.length() > 0 ? " (" + teamsPart + ")" : teamsPart);
+                        if (!datePart.isEmpty()) sb.append(" - ").append(datePart);
+                        if (sb.length() > 0) matchTitle = sb.toString();
+                    }
+                }
+            } catch (Exception matchEx) {
+                matchEx.printStackTrace();
+            }
+
             conn.commit();
 
-            // 예매 성공 후 내 예매 내역 또는 완료 페이지로 이동 (PRG 패턴)
-            response.sendRedirect(request.getContextPath() + "/myReservations?booked=success");
+            HttpSession session = request.getSession();
+            session.setAttribute("lastGameName", gameName);
+            session.setAttribute("lastMatchTitle", matchTitle);
 
-        } catch (SQLException e) {
+            String seatsParam = URLEncoder.encode(String.join(", ", seatCodes), "UTF-8");
+            String gameNameParam = URLEncoder.encode(gameName, "UTF-8");
+            String matchTitleParam = URLEncoder.encode(matchTitle, "UTF-8");
+
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/seat/seatSelect_ok.jsp"
+                    + "?gameName=" + gameNameParam
+                    + "&matchTitle=" + matchTitleParam
+                    + "&seats=" + seatsParam
+            );
+
+        } catch (Exception e) {
             if (conn != null) {
                 try {
                     conn.rollback();
@@ -145,12 +208,13 @@ public class ReservationCreateServlet extends HttpServlet {
                 }
             }
             e.printStackTrace();
-            redirectWithError(request, response, matchId,
-                    "예매 처리 중 오류가 발생했습니다. 다시 시도해 주세요.");
+            redirectWithError(request, response, matchId, "예매 처리 중 오류가 발생했습니다.");
         } finally {
             if (conn != null) {
                 try {
-                    conn.setAutoCommit(true);
+                    if (prevAutoCommit != null) {
+                        conn.setAutoCommit(prevAutoCommit);
+                    }
                     conn.close();
                 } catch (SQLException e) {
                     e.printStackTrace();
@@ -159,14 +223,49 @@ public class ReservationCreateServlet extends HttpServlet {
         }
     }
 
-    private void redirectWithError(HttpServletRequest request, HttpServletResponse response,
-                                   int matchId, String msg) throws IOException {
-        String encodedMsg = java.net.URLEncoder.encode(msg, "UTF-8");
-        response.sendRedirect(request.getContextPath() + "/seatSelect?matchId=" + matchId + "&error=" + encodedMsg);
+    private Long resolveMemberIdx(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return null;
+        }
+
+        Object idxObj = session.getAttribute("memberIdx");
+        if (idxObj instanceof Number) {
+            return ((Number) idxObj).longValue();
+        }
+        if (idxObj != null) {
+            try {
+                return Long.parseLong(idxObj.toString().trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        Object idObj = session.getAttribute("memberId");
+        if (idObj != null && !idObj.toString().trim().isEmpty()) {
+            try {
+                memberDAO memberDao = new memberDAO();
+                Integer foundIdx = memberDao.getMemberIdxByUserId(idObj.toString().trim());
+                if (foundIdx != null) {
+                    session.setAttribute("memberIdx", foundIdx);
+                    return foundIdx.longValue();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        return null;
     }
 
-    // 실제 프로젝트의 DB 커넥션 유틸로 교체하세요.
-    private Connection getConnection() throws SQLException {
-        throw new SQLException("DB 연결 메서드를 프로젝트 설정에 맞게 구현하세요.");
+    private void redirectWithError(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            int matchId,
+            String message
+    ) throws IOException {
+        String encoded = URLEncoder.encode(message, "UTF-8");
+        response.sendRedirect(
+                request.getContextPath() + "/seat/seatSelect?matchId=" + matchId + "&error=" + encoded
+        );
     }
 }

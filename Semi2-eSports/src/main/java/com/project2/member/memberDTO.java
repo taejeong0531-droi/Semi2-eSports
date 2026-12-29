@@ -1,6 +1,7 @@
 package com.project2.member;
 
 public class memberDTO {
+	private int memberIdx;
     private String userId;
     private String userPw;
     private String userName;
@@ -35,4 +36,23 @@ public class memberDTO {
     public void setRole(String role) {
         this.role = role;
     }
+
+	public int getMemberIdx() {
+		return memberIdx;
+	}
+
+	public void setMemberIdx(int memberIdx) {
+		this.memberIdx = memberIdx;
+	}
+
+	public memberDTO(int memberIdx, String userId, String userPw, String userName, String role) {
+		super();
+		this.memberIdx = memberIdx;
+		this.userId = userId;
+		this.userPw = userPw;
+		this.userName = userName;
+		this.role = role;
+	}
+
+
 }
