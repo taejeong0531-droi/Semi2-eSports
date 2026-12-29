@@ -14,7 +14,7 @@
 <style type="text/css">
 /* 헤더 레이아웃 */
 .site-header {
-    width: calc(100% - 32px);
+
     max-width: 1200px;
     margin: 24px auto 0;
     background: #101726;
@@ -110,7 +110,7 @@
                     <ul class="dropdown-menu">
                         <li><a href="<%= ctx %>/game/MatchSchedule.jsp?game=lol">LoL</a></li>
                         <li><a href="<%= ctx %>/game/MatchSchedule.jsp?game=val">발로란트</a></li>
-                        <li><a href="<%= ctx %>/game/MatchSchedule.jsp?game=ow">오버워치</a></li>
+                        <!-- <li><a href="<%= ctx %>/game/MatchSchedule.jsp?game=ow">오버워치</a></li> -->
                     </ul>
                 </div>
                 <a href="<%= ctx %>/ranking/ranking.jsp">랭킹</a>

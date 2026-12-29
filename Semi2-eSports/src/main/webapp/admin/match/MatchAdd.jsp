@@ -142,6 +142,9 @@ function checkMatchAdd() {
 								<option value="3라운드">3라운드</option>
 								<option value="4라운드">4라운드</option>
 								<option value="5라운드">5라운드</option>
+								<option value="1세트">1세트</option>
+								<option value="2세트">2세트</option>
+								<option value="3세트">3세트</option>
 								<option value="결승">결승</option>
 							</select>
 						</td>
