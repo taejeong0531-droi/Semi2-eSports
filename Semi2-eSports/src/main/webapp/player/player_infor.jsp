@@ -10,8 +10,11 @@
   PlayerDTO p = pdao.getPlayerByIdx(playerIdx);
   TeamDTO t = (p != null) ? new TeamDAO().selectTeamByIdx(p.getTeam_idx()) : null;
 
-  // {세트 수, KDA, 분당 CS, 킬 관여율}
-  double[] stat = (p != null) ? pdao.getPlayerStat(playerIdx) : null;
+  boolean isVal = p != null && p.getGame_idx() == 2;
+
+  // 롤 {세트 수, KDA, 분당 CS, 킬 관여율} / 발로란트 {세트 수, KDA, ACS, ADR}
+  double[] stat = null;
+  if (p != null) stat = isVal ? pdao.getValPlayerStat(playerIdx) : pdao.getPlayerStat(playerIdx);
   boolean hasStat = stat != null && stat[0] > 0;
 
   String pos = (p != null && p.getPosition() != null) ? p.getPosition().toUpperCase() : "-";
@@ -59,9 +62,13 @@
   <p>선수 정보가 없습니다.</p>
 <% } else { %>
   <div class="top">
+    <% if (t != null) { %>
     <a href="../team/team_detail.jsp?team_idx=<%= p.getTeam_idx() %>">&larr; 팀 상세</a>
+    <% } else { %>
+    <a href="../ranking/ranking.jsp">&larr; 랭킹</a>
+    <% } %>
     <span class="mid">PLAYER PROFILE</span>
-    <span class="pill"><%= (t != null && t.getGame_idx() == 2) ? "VALORANT" : "LCK" %></span>
+    <span class="pill"><%= isVal ? "VALORANT" : "LCK" %></span>
   </div>
 
   <div class="hero">
@@ -78,19 +85,28 @@
   <h2>선수 지표 <span>PLAYER STATS</span></h2>
   <div class="stats">
     <div class="box"><small>KDA</small><b><%= hasStat ? String.format("%.1f", stat[1]) : "-" %></b></div>
+    <% if (isVal) { %>
+    <div class="box"><small>ACS (평균 전투 점수)</small><b><%= hasStat && stat[2] >= 0 ? String.format("%.1f", stat[2]) : "-" %></b></div>
+    <div class="box"><small>ADR (라운드당 피해량)</small><b><%= hasStat && stat[3] >= 0 ? String.format("%.1f", stat[3]) : "-" %></b></div>
+    <% } else { %>
     <div class="box"><small>분당 CS</small><b><%= hasStat && stat[2] >= 0 ? String.format("%.1f", stat[2]) : "-" %></b></div>
     <div class="box"><small>킬 관여율</small><b><%= hasStat ? Math.round(stat[3]) + "%" : "-" %></b></div>
+    <% } %>
   </div>
 
   <h2>선수 정보 <span>PLAYER INFO</span></h2>
   <div class="info">
+    <% if (t == null) { %>
+    <div class="row"><span>소속 팀</span><b>무소속</b></div>
+    <% } else { %>
     <a class="row" href="../team/team_detail.jsp?team_idx=<%= p.getTeam_idx() %>">
       <span>소속 팀</span>
       <b>
-        <% if (t != null && t.getTeam_logo() != null) { %><img src="<%= t.getTeam_logo() %>" alt=""><% } %>
-        <%= (t != null) ? t.getTeam_name() : "-" %> &rsaquo;
+        <% if (t.getTeam_logo() != null) { %><img src="<%= t.getTeam_logo() %>" alt=""><% } %>
+        <%= t.getTeam_name() %> &rsaquo;
       </b>
     </a>
+    <% } %>
     <div class="row"><span>포지션</span><b><%= posName %></b></div>
     <div class="row"><span>지역</span><b>대한민국</b></div>
   </div>

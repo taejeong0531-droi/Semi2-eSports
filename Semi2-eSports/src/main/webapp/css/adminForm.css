@@ -145,6 +145,46 @@
     text-align: center;
 }
 
+/* 선수 목록 : 검색 줄, 수정/삭제 버튼 */
+.list-filter {
+    margin-bottom: 10px;
+}
+
+.row-btns {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.row-btns form {
+    margin: 0;
+}
+
+.admin-form-wrap .row-btns a,
+.admin-form-wrap .row-btns button {
+    padding: 5px 12px;
+    background: #1b2b1e;
+    border: 1px solid #b6ff2c;
+    border-radius: 6px;
+    color: #d9ff7a;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.admin-form-wrap .row-btns .del-form button {
+    background: #2b1b1e;
+    border-color: #ff4655;
+    color: #ff9aa2;
+}
+
+.admin-form-wrap .row-btns button:disabled {
+    background: #121c24;
+    border-color: #354854;
+    color: #5c6b76;
+    cursor: not-allowed;
+}
+
 @media (max-width: 900px) {
     .form-grid { grid-template-columns: 1fr; }
 }

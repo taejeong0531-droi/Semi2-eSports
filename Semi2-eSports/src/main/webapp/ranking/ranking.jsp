@@ -22,11 +22,16 @@
 </head>
 <style>
     body {
-	width: 1200px;
+	max-width: 1200px;   /* 창이 좁으면 같이 줄어듦 */
 	margin: 10px auto;
 	background: #0b101b;
 	color: #eef2f7;
 	}
+    /* 상단 메뉴가 항상 헤더 박스 안에 들어가게 함 (여백을 너비에 포함, 좁으면 줄바꿈) */
+    .site-header, .site-header .header-inner { box-sizing: border-box; }
+    .site-header .header-left, .site-header .header-right { min-width: 0; }
+    .site-header .header-right { justify-content: flex-end; }
+    .site-header .member-badge { overflow-wrap: anywhere; }
     .banner {
         background-color: #1c221d;
         padding: 20px;

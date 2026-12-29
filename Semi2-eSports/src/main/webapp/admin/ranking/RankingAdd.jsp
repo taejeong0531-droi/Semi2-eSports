@@ -11,7 +11,7 @@
   <meta charset="UTF-8">
   <title>경기 결과 등록</title>
   <link rel="stylesheet" type="text/css" href="../../css/admin.css">
-  <link rel="stylesheet" type="text/css" href="../../css/adminForm.css">
+  <link rel="stylesheet" type="text/css" href="../../css/adminForm.css?v=2">
 </head>
 <body>
 <%@include file="../adminheader.jsp" %>
@@ -37,7 +37,7 @@
               String t2Name = (m.getTeam2Name() != null) ? m.getTeam2Name() : ("팀#" + m.getTeam2Idx());
         %>
           <option value="<%= m.getMatchIdx() %>">
-            <%= m.getMatchIdx() %>경기: <%= t1Name %> vs <%= t2Name %>
+            <%= (m.getGameName() != null) ? "[" + m.getGameName() + "] " : "" %><%= m.getMatchIdx() %>경기: <%= t1Name %> vs <%= t2Name %>
             <%= (m.getRoundName() != null) ? " (" + m.getRoundName() + ")" : "" %>
           </option>
         <%

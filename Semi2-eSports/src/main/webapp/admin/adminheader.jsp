@@ -95,7 +95,11 @@
 <div class="admin-header-wrap">
     <div class="header">
         <h1><span class="badge">ADMIN</span>Semi2 eSports 관리자 페이지</h1>
-        <a href="<%= adminCtx %>/index.jsp">[ 메인 화면으로 돌아가기 ]</a>
+        <a href="<%= adminCtx %>/index.jsp">[ 메인 화면 ]</a>
+        <a href="<%= adminCtx %>/game/MatchSchedule.jsp" ">[ 경기 일정 ]</a>
+        <a href="<%= adminCtx %>/ranking/ranking.jsp" ">[ 랭킹 ]</a>
+        <a href="<%= adminCtx %>/seat/matchSelect.jsp" ">[ 좌석 예매 ]</a>
+        <a href="<%= adminCtx %>/board/boardList.jsp" ">[ 커뮤니티 ]</a>
     </div>
 
     <div class="box">
