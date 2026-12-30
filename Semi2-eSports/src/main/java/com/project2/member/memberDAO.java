@@ -287,13 +287,14 @@ public class memberDAO {
     public List getMyReservationsByIdx(int memberIdx) {
         List list = new ArrayList();
         String sql =
-            "SELECT r.res_idx, r.match_idx, r.seat_idx, r.member_idx, r.res_at, " +
-            "       s.seat_code, m.match_date, m.round_name " +
-            "FROM reservation r " +
-            "LEFT JOIN seat s ON r.seat_idx = s.seat_idx " +
-            "LEFT JOIN match_schedule m ON r.match_idx = m.match_idx " +
-            "WHERE r.member_idx = ? " +
-            "ORDER BY r.res_idx DESC";
+        	    "SELECT r.res_idx, r.match_idx, r.seat_idx, r.member_idx, r.res_at, " +
+        	    "       s.seat_code, m.match_date, m.round_name, g.game_name " +
+        	    "FROM reservation r " +
+        	    "LEFT JOIN seat s ON r.seat_idx = s.seat_idx " +
+        	    "LEFT JOIN match_schedule m ON r.match_idx = m.match_idx " +
+        	    "LEFT JOIN game g ON m.game_idx = g.game_idx " +
+        	    "WHERE r.member_idx = ? " +
+        	    "ORDER BY r.res_idx DESC";
 
         try (Connection conn = Project2DB.getConn();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -310,6 +311,7 @@ public class memberDAO {
                     row.put("RES_AT", rs.getTimestamp("res_at"));
                     row.put("SEAT_CODE", rs.getString("seat_code"));
                     row.put("ROUND_NAME", rs.getString("round_name"));
+                    row.put("GAME_NAME", rs.getString("game_name"));
                     row.put("MATCH_DATE", rs.getTimestamp("match_date"));
                     row.put("STATUS", "예매완료");
                     list.add(row);
