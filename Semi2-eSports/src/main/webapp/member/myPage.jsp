@@ -4,6 +4,7 @@
 <%@ page import="java.text.SimpleDateFormat" %>
 <%@ page import="com.project2.member.memberDAO" %>
 <%@ page import="com.project2.board.BoardDAO, com.project2.board.BoardDTO" %>
+<%@ page import="com.project2.match.MatchDAO, com.project2.match.MatchDTO" %>
 <%
     String ctx = request.getContextPath();
 
@@ -56,6 +57,21 @@
 
     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
     long nowMs = System.currentTimeMillis();
+
+    // 경기 번호 -> 경기 정보 맵 (match-chip 표시용)
+    Map<Integer, MatchDTO> matchMap = new HashMap<Integer, MatchDTO>();
+    try {
+        MatchDAO matDao = new MatchDAO();
+        ArrayList<MatchDTO> matchList = matDao.MatchAllList();
+        if (matchList != null) {
+            for (MatchDTO m : matchList) {
+                matchMap.put(m.getMatchIdx(), m);
+            }
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    SimpleDateFormat matchFmt = new SimpleDateFormat("MM/dd HH:mm");
 %>
 <!DOCTYPE html>
 <html>
@@ -109,6 +125,19 @@
     .profile-actions {
         display: flex;
         gap: 8px;
+    }
+    .match-chip {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #b7ff2b;
+        background: rgba(183, 255, 43, 0.12);
+        border: 1px solid rgba(183, 255, 43, 0.45);
+        border-radius: 999px;
+        vertical-align: middle;
+        white-space: nowrap;
     }
 </style>
 </head>
@@ -234,6 +263,19 @@
                             String catClass = "cat-free";
                             if ("NOTICE".equals(cat)) catClass = "cat-notice";
                             else if ("MATCH".equals(cat)) catClass = "cat-match";
+
+                            String matchLabel = null;
+                            if (b.getMatchIdx() != null) {
+                                MatchDTO matched = matchMap.get(b.getMatchIdx());
+                                if (matched != null) {
+                                    String dStr = (matched.getMatchDate() != null) ? matchFmt.format(matched.getMatchDate()) : "";
+                                    String t1 = (matched.getTeam1Name() != null) ? matched.getTeam1Name() : "";
+                                    String t2 = (matched.getTeam2Name() != null) ? matched.getTeam2Name() : "";
+                                    matchLabel = (dStr.isEmpty() ? "" : dStr + " ") + t1 + " vs " + t2;
+                                } else {
+                                    matchLabel = "경기 #" + b.getMatchIdx();
+                                }
+                            }
                     %>
                         <tr>
                             <td><%= b.getBoardIdx() %></td>
@@ -242,6 +284,9 @@
                                 <a href="<%= ctx %>/board/boardContent.jsp?boardIdx=<%= b.getBoardIdx() %>">
                                     <%= b.getTitle() %>
                                 </a>
+                                <% if (matchLabel != null) { %>
+                                    <span class="match-chip"><%= matchLabel %></span>
+                                <% } %>
                             </td>
                             <td><%= b.getHitCnt() %></td>
                             <td><%= b.getLikeCnt() %></td>
