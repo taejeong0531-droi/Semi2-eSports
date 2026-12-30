@@ -110,6 +110,59 @@
         display: flex;
         gap: 8px;
     }
+        /* 게임명 뱃지 (기본: 알약/동그라미 느낌 + 형광 테두리) */
+    .game-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        margin-right: 7px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        line-height: 1.2;
+        vertical-align: middle;
+        white-space: nowrap;
+        border: 1px solid rgba(200, 170, 110, 0.55);
+        background: rgba(200, 170, 110, 0.14);
+        color: #f0e6d2;
+        box-shadow: 0 0 10px rgba(200, 170, 110, 0.22);
+    }
+
+    /* 앞쪽 작은 점(동그라미 포인트) */
+    .game-chip::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 6px currentColor;
+    }
+
+    /* 종목별 형광 컬러 */
+    .game-chip.game-lol {
+        color: #5ef2ff;
+        background: rgba(94, 242, 255, 0.12);
+        border-color: rgba(94, 242, 255, 0.55);
+        box-shadow: 0 0 12px rgba(94, 242, 255, 0.28);
+    }
+
+    .game-chip.game-val {
+        color: #ff6b8b;
+        background: rgba(255, 107, 139, 0.13);
+        border-color: rgba(255, 107, 139, 0.55);
+        box-shadow: 0 0 12px rgba(255, 107, 139, 0.28);
+    }
+
+    .game-chip.game-fc {
+        color: #7dff9b;
+        background: rgba(125, 255, 155, 0.12);
+        border-color: rgba(125, 255, 155, 0.52);
+        box-shadow: 0 0 12px rgba(125, 255, 155, 0.25);
+    }
+    
+    
 </style>
 </head>
 <body>
@@ -182,7 +235,40 @@
                     %>
                         <tr>
                             <td><%= resIdx %></td>
-                            <td><%= gameName != null ? gameName : ("경기 #" + res.get("MATCH_IDX")) %></td>
+					<%
+							    Object matchTitleObj = res.get("MATCH_TITLE");
+							    Object gameNameObj   = res.get("GAME_NAME");
+							
+							    String displayMatchTitle = (matchTitleObj != null && !matchTitleObj.toString().trim().isEmpty())
+							        ? matchTitleObj.toString().trim()
+							        : (gameNameObj != null && !gameNameObj.toString().trim().isEmpty()
+							            ? gameNameObj.toString().trim()
+							            : ("경기 #" + res.get("MATCH_IDX")));
+							
+							    String gameNameStr = (gameNameObj != null) ? gameNameObj.toString().trim() : "";
+							    String chipClass = "game-chip";
+							    String lowerGame = gameNameStr.toLowerCase();
+							    if (gameNameStr.contains("리그") || gameNameStr.contains("롤") || lowerGame.contains("league")) {
+							        chipClass += " game-lol";
+							    } else if (gameNameStr.contains("발로란트") || lowerGame.contains("val")) {
+							        chipClass += " game-val";
+							    } else if (lowerGame.contains("fc") || gameNameStr.contains("피파")) {
+							        chipClass += " game-fc";
+							    }
+							
+							    String vsText = displayMatchTitle;
+							    if (!gameNameStr.isEmpty() && displayMatchTitle.startsWith(gameNameStr)) {
+							        vsText = displayMatchTitle.substring(gameNameStr.length()).trim();
+							    }
+							%>
+							<td class="text-left">
+							    <% if (!gameNameStr.isEmpty()) { %>
+							        <span class="<%= chipClass %>"><%= gameNameStr %></span>
+							    <% } %>
+							    <span><%= !vsText.isEmpty() ? vsText : displayMatchTitle %></span>
+							</td>
+
+
                             <td><%= matchDateStr %></td>
                             <td><%= seatCode != null ? seatCode : res.get("SEAT_IDX") %></td>
                             <td><span class="badge badge-blue"><%= status != null ? status : "예매완료" %></span></td>
