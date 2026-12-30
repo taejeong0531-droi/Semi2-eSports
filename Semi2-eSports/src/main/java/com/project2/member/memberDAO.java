@@ -288,13 +288,18 @@ public class memberDAO {
         List list = new ArrayList();
         String sql =
         	    "SELECT r.res_idx, r.match_idx, r.seat_idx, r.member_idx, r.res_at, " +
-        	    "       s.seat_code, m.match_date, m.round_name, g.game_name " +
+        	    "       s.seat_code, m.match_date, g.game_name, " +
+        	    "       t1.team_name AS team1_name, t2.team_name AS team2_name " +
         	    "FROM reservation r " +
         	    "LEFT JOIN seat s ON r.seat_idx = s.seat_idx " +
         	    "LEFT JOIN match_schedule m ON r.match_idx = m.match_idx " +
         	    "LEFT JOIN game g ON m.game_idx = g.game_idx " +
+        	    "LEFT JOIN team t1 ON m.team1_idx = t1.team_idx " +
+        	    "LEFT JOIN team t2 ON m.team2_idx = t2.team_idx " +
         	    "WHERE r.member_idx = ? " +
         	    "ORDER BY r.res_idx DESC";
+
+
 
         try (Connection conn = Project2DB.getConn();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -302,20 +307,38 @@ public class memberDAO {
             ps.setInt(1, memberIdx);
 
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Map row = new HashMap();
-                    row.put("RES_IDX", rs.getInt("res_idx"));
-                    row.put("MATCH_IDX", rs.getInt("match_idx"));
-                    row.put("SEAT_IDX", rs.getInt("seat_idx"));
-                    row.put("MEMBER_IDX", rs.getInt("member_idx"));
-                    row.put("RES_AT", rs.getTimestamp("res_at"));
-                    row.put("SEAT_CODE", rs.getString("seat_code"));
-                    row.put("ROUND_NAME", rs.getString("round_name"));
-                    row.put("GAME_NAME", rs.getString("game_name"));
-                    row.put("MATCH_DATE", rs.getTimestamp("match_date"));
-                    row.put("STATUS", "예매완료");
-                    list.add(row);
-                }
+            	while (rs.next()) {
+            	    Map row = new HashMap();
+            	    String gameName = rs.getString("game_name");
+            	    String team1Name = rs.getString("team1_name");
+            	    String team2Name = rs.getString("team2_name");
+
+            	    String matchTitle = "";
+            	    if (gameName != null && !gameName.trim().isEmpty()) {
+            	        matchTitle += gameName.trim();
+            	    }
+            	    if (team1Name != null && !team1Name.trim().isEmpty() && team2Name != null && !team2Name.trim().isEmpty()) {
+            	        matchTitle += (matchTitle.isEmpty() ? "" : " ") + team1Name.trim() + " vs " + team2Name.trim();
+            	    }
+
+            	    row.put("RES_IDX", rs.getInt("res_idx"));
+            	    row.put("MATCH_IDX", rs.getInt("match_idx"));
+            	    row.put("SEAT_IDX", rs.getInt("seat_idx"));
+            	    row.put("MEMBER_IDX", rs.getInt("member_idx"));
+            	    row.put("RES_AT", rs.getTimestamp("res_at"));
+            	    row.put("SEAT_CODE", rs.getString("seat_code"));
+            	    row.put("MATCH_TITLE", matchTitle);
+            	    row.put("GAME_NAME", gameName);
+            	    row.put("TEAM1_NAME", team1Name);
+            	    row.put("TEAM2_NAME", team2Name);
+            	    row.put("MATCH_DATE", rs.getTimestamp("match_date"));
+            	    row.put("STATUS", "예매완료");
+            	    list.add(row);
+            
+
+            	}
+
+                
             }
         } catch (Exception e) {
             e.printStackTrace();
