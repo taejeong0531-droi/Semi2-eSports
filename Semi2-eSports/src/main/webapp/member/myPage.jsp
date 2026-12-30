@@ -170,7 +170,7 @@
                         for (int i = 0; i < myReservations.size(); i++) {
                             Map res = (Map) myReservations.get(i);
                             Object resIdx = res.get("RES_IDX");
-                            Object roundName = res.get("ROUND_NAME");
+                            Object gameName = res.get("GAME_NAME");
                             Object matchDateObj = res.get("MATCH_DATE");
                             String matchDateStr = (matchDateObj instanceof java.util.Date)
                                 ? sdf.format((java.util.Date) matchDateObj)
@@ -182,7 +182,7 @@
                     %>
                         <tr>
                             <td><%= resIdx %></td>
-                            <td><%= roundName != null ? roundName : ("경기 #" + res.get("MATCH_IDX")) %></td>
+                            <td><%= gameName != null ? gameName : ("경기 #" + res.get("MATCH_IDX")) %></td>
                             <td><%= matchDateStr %></td>
                             <td><%= seatCode != null ? seatCode : res.get("SEAT_IDX") %></td>
                             <td><span class="badge badge-blue"><%= status != null ? status : "예매완료" %></span></td>
